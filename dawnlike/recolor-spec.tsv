@@ -1,0 +1,260 @@
+# recolor-spec.tsv — which colours of each base sprite are "the material", and which ladder they ride.
+#
+# Consumed by spritebake.js. Four tab-separated columns, plus an optional fifth:
+#
+#   base      sprite name in named/ (or edits/, which wins) — no .png
+#   out       output name; ramp rows get "-{tier}" appended, single rows are used verbatim
+#   ramp      metal | wood | cloth | leather | single, or `<ramp>:<tier>` for a single tier
+#             (e.g. cloth:silk) — emits one file named exactly `out`, for families whose tiers
+#             each draw a different base sprite
+#   colours   the material colours, i.e. the ones the ladder repaints. Everything else in the
+#             sprite passes through untouched — the #140c1c outline, a leather grip, a gem, the
+#             wooden haft under a steel head. Order does not matter; the tool sorts dark -> light
+#             and spreads them over the ramp's four stops.
+#               #rrggbb      let the tool place this colour on the ramp
+#               #rrggbb@n    pin it to stop n (0 = darkest, 3 = lightest). Two colours pinned to
+#                            the same stop merge — which is how the striped blades get de-striped.
+#               #src>#dst    a FIXED colour: same at every tier, exempt from both the ramp and
+#                            the haft darkening. Use for trim that is neither the item's material
+#                            nor a wooden haft — a helmet's dyed crest, say. On `single` rows every
+#                            colour takes this form.
+#   role      OPTIONAL, and almost always omitted. The output's own role. Baked outputs have no
+#             manifest row, so the packer normally derives an output's role — and from it, which
+#             sheet the output packs into — from its BASE. That is right for a ladder, where an oak
+#             longbow is still a longbow, and wrong for a row that repaints a sprite into a
+#             *different thing*: a water splash recolored to blood is not a water splash. Set this
+#             only in the second case. Leaving it empty keeps the inheriting behaviour every tier
+#             row relies on.
+#
+# Tiers: metal = bronze iron steel mithril shadowsteel · wood = oak maple hickory yew ebony
+#        cloth = linen wool quilted silk brocade · leather = soft padded hard studded dragon-hide
+#
+# ---------------------------------------------------------------------------------------------
+# LIST EVERY COLOUR THAT IS PART OF THE OBJECT. A tone left out passes through untouched, so it
+# keeps its original hue at every tier, and one tier then reads as three different metals — olive axe
+# heads and blue dagger edges beside brown ones. Only the haft, the
+# #140c1c outline and deliberate trim belong outside the list. Check a whole tier at once with
+# `node spritebake.js tier bronze` — a per-item ladder will not reveal this.
+#
+# Standing rules for this file:
+#   - Leather and quilted BODIES are hand-tuned, not ramped: their base art already carries the
+#     material, and a ramp repaints over it. Their accessory ladders are tuned to land on the same
+#     colours so a set still matches.
+#   - The cloth ramp runs SIX stops, so the cloak's six-tone gradient survives the recolor.
+#   - Each wood tier leaves brown in a different direction, since DB16 holds only three browns.
+#     Wood rows never use the ramp floor — it sinks the lower limb of every bow.
+#   - The club and stave are wood, not metal. Head/hands/feet follow their body family's own ladder.
+#   - Every metal tier holds to a single hue family across all items on it.
+# Open: whether yew reading green is wanted — it is the only green in the set.
+# ---------------------------------------------------------------------------------------------
+
+# === weapons: metal ladder ====================================================================
+# Blades and heads sit on the grey->cyan->white band; hafts and grips stay brown and are excluded.
+
+# Dagger
+ShortWep_athame	ShortWep_stiletto	metal	#4d494d@0 #757161@2 #6dc3cb@2 #dfefd7@3 #30346d   # de-stripe: olive band merges onto the light tone
+ShortWep_dagger	ShortWep_main-gauche	metal	#4d494d #6dc3cb #dfefd7 #597dcf
+ShortWep_silver-saber	ShortWep_curved-dagger	metal	#4d494d #757161 #6dc3cb #dfefd7 #30346d #597dcf
+
+# Finesse sword
+ShortWep_stiletto	ShortWep_rapier	metal	#4d494d #757161 #6dc3cb #dfefd7 #597dcf
+MedWep_scimitar	MedWep_katana	metal	#4d494d #6dc3cb #dfefd7 #30346d #597dcf
+MedWep_short-sword	MedWep_gladius	metal	#4d494d #6dc3cb #dfefd7 #30346d #597dcf
+
+# 1H sword
+LongWep_tsurugi	LongWep_scimitar	metal	#4d494d #6dc3cb #dfefd7 #30346d
+MedWep_katana	MedWep_sabre	metal	#4d494d #6dc3cb #dfefd7 #30346d #597dcf
+LongWep_long-sword	LongWep_longsword	metal	#4d494d #6dc3cb #dfefd7 #597dcf
+
+# 2H sword
+LongWep_two-handed-sword	LongWep_zweihander	metal	#4d494d #597dcf #6dc3cb #dfefd7 #30346d
+LongWep_broadsword	LongWep_broadsword	metal	#4d494d #597dcf #6dc3cb #dfefd7 #30346d
+LongWep_lance	LongWep_greatsword	metal	#4d494d #757161 #6dc3cb #dfefd7 #30346d #597dcf
+
+# 1H axe — the spiked variant's base is hand-edited in edits.js: the battle-axe's lower-right blade
+# is replaced with a spike grafted off the pick-axe, leaving one blade and one point.
+MedWep_battle-axe-spiked	MedWep_spiked-axe	metal	#4d494d #8696a2 #6dc3cb #dfefd7 #757161
+MedWep_battle-axe	MedWep_battle-axe	metal	#4d494d #8696a2 #6dc3cb #dfefd7 #757161
+MedWep_axe	MedWep_boarding-axe	metal	#4d494d #8696a2 #6dc3cb #dfefd7 #757161
+
+# 2H axe
+LongWep_angled-poleaxe	LongWep_greataxe	metal	#4d494d #8696a2 #6dc3cb #dfefd7 #757161
+LongWep_long-poleaxe	LongWep_bardiche	metal	#4d494d #8696a2 #6dc3cb #dfefd7
+LongWep_beaked-polearm	LongWep_halberd	metal	#dbd75d@2 #dfefd7@3 #4d494d   # head is the pale band; shaft brown stays
+
+# 1H mace — the club is a length of wood, so it takes the wood ladder while its siblings take metal
+ShortWep_morning-star	ShortWep_morning-star	metal	#4d494d #757161 #8696a2 #dfefd7 #6dc3cb
+ShortWep_club	ShortWep_club	wood	#4d494d@1 #864d30@2 #d37d2c@3 #d3aa9a@3
+ShortWep_flail	ShortWep_flail	metal	#4d494d #757161 #8696a2 #dfefd7 #6dc3cb
+
+# 2H mace
+LongWep_war-hammer	LongWep_warhammer	metal	#4d494d #757161 #8696a2 #6dc3cb
+LongWep_mace	LongWep_greatmace	metal	#4d494d #757161 #8696a2 #dfefd7 #597dcf
+LongWep_pronged-polearm	LongWep_lucerne	metal	#dbd75d@2 #dfefd7@3 #4d494d
+
+# Thrown
+ShortWep_crysknife	ShortWep_knives	metal	#4d494d@0 #757161@2 #8696a2@2 #6dc3cb@3 #30346d   # de-stripe, as the athame
+Ammo_shuriken	Ammo_stars	metal	#8696a2 #6dc3cb #dfefd7
+LongWep_vulgar-polearm	LongWep_javelin	metal	#dbd75d@2 #dfefd7@3 #4d494d
+
+# 2H staff — the scepter is metal; stave and branch are wooden. The stave's base is the
+# de-sparkled silver-spear from edits/ (the stock sprite scatters magic-glint pixels).
+LongWep_silver-spear-plain	LongWep_stave	wood	#4d494d@1 #757161@2 #8696a2@2 #6dc3cb@2 #dfefd7@3
+LongWep_pole-sickle	LongWep_scepter	metal	#dbd75d@2 #dfefd7@3 #4d494d
+
+# === weapons: wood ladder =====================================================================
+# Every wood row pins its darkest tone to stop 1, never stop 0. On a three-tone base the automatic
+# spread drops the darkest onto the ramp's floor, which sank the lower limb of every bow into near
+# black; starting at stop 1 lifts the whole piece.
+Ammo_shortbow	Ammo_shortbow	wood	#864d30@1 #d37d2c@2 #dbd75d@3
+Ammo_longbow	Ammo_longbow	wood	#864d30@1 #d37d2c@2 #d3aa9a@3
+Ammo_rifle	Ammo_tactical-crossbow	wood	#864d30@1 #d37d2c@2 #d3aa9a@3
+Ammo_crossbow	Ammo_siege-crossbow	wood	#864d30@1 #d37d2c@2 #d3aa9a@3
+LongWep_quarterstaff	LongWep_branch	wood	#864d30@1 #d37d2c@2 #d3aa9a@3
+
+# === body armour: the three metal families ride the full ramp =================================
+Armor_shockfrost-mail	Armor_mail	metal	#4d494d #757161 #8696a2 #6dc3cb #30346d
+Armor_wyvern-armor	Armor_scale	metal	#4d494d #864d30 #d37d2c #d3aa9a #30346d
+Armor_full-plate	Armor_plate	metal	#30346d@0 #4d494d@1 #757161@2 #597dcf@2 #8696a2@3 #6dc3cb@4 #dfefd7@5   # 7 tones over 6 stops: the one merge is the two smallest (3px + 4px)
+
+# === body armour: cloth and leather, one tier per row =========================================
+# These two families draw a different base sprite per tier — a cloak, a robe, a hauberk — so unlike
+# mail/scale/plate they can't emit five outputs from one base. They still take their colours from
+# the family ramp via `cloth:<tier>` / `leather:<tier>`, which is the whole point: head, hands and
+# feet ride the same ramps, so a linen cap and a linen robe now resolve to the same palette.
+# Every tone but the #140c1c outline is listed, so nothing survives at its original hue.
+Armor_hill-cloak	Armor_cloth-linen	cloth:linen	#452434 #30346d #4d494d #864d30 #d37d2c #d3aa9a
+Armor_hill-cloak	Armor_cloth-wool	cloth:wool	#452434 #30346d #4d494d #864d30 #d37d2c #d3aa9a
+Armor_hill-cloak	Armor_cloth-quilted	single	#864d30>#452434 #d37d2c>#30346d #d3aa9a>#597dcf
+Armor_hill-cloak	Armor_cloth-silk	cloth:silk	#452434 #30346d #4d494d #864d30 #d37d2c #d3aa9a
+Armor_royal-outfit	Armor_cloth-brocade	cloth:brocade	#452434 #30346d #4d494d #864d30 #d3aa9a #dbd75d #dfefd7
+# Leather and quilted are deliberately NOT on their family ramp. These sprites are already good —
+# a ramp repaints the whole piece and loses what makes them work (the collar, belt and seam that
+# give a cuirass depth; the grey underlayer that makes the quilted robe read violet). Their maps
+# nudge only the tones that carry the tier and leave the rest of the sprite alone. That is the right
+# tool when the base art is doing the work; the ramp is for families built by recolouring one shape.
+Armor_bronze-armor	Armor_leather-soft	single	#864d30>#d37d2c #d37d2c>#d3aa9a #d3aa9a>#dfefd7
+Armor_colorwind-mail	Armor_leather-padded	single	#864d30>#d37d2c #d37d2c>#d3aa9a #6dc3cb>#dbd75d
+Armor_bronze-armor	Armor_leather-hard	single	#864d30>#452434 #d37d2c>#864d30 #d3aa9a>#d37d2c
+Armor_colorwind-mail	Armor_leather-studded	single	#864d30>#452434 #d37d2c>#864d30 #6dc3cb>#757161
+Armor_scale-armor	Armor_leather-dragon-hide	single	#864d30>#4d494d #757161>#4d494d #8696a2>#757161 #6dc3cb>#8696a2
+
+# === shields: three classes, five tiers each ==================================================
+# One sprite per weight class, each riding the ladder that matches its material. The wooden
+# shield keeps its iron boss and rim: those are fittings, not the shield body, so they stay out
+# of the colour list and pass through at every tier.
+Shield_small-shield	Shield_leather	leather	#864d30 #d37d2c #d3aa9a #452434>#452434 #4d494d>#4d494d #30346d>#30346d   # rim declared as trim: a buckler is leather bound in a fixed dark edge
+Shield_dwarvish-shield	Shield_wood	wood	#864d30@0 #d37d2c@1 #d3aa9a@3 #4d494d>#4d494d #757161>#757161 #8696a2>#8696a2 #6dc3cb>#6dc3cb   # pinned to stops 0/1/3: stop 2 lands on the greys that ARE the iron rim, which would erase it
+Shield_large-shield	Shield_metal	metal	#452434@0 #30346d@0 #4d494d@0 #757161@2 #8696a2@3 #6dc3cb@3 #dfefd7@5   # only stops {0,2,3,5} are distinct in ALL five tiers. The emblem darks group at 0 so they stay separate from the body at 2 — putting them on 1 merged them into it at bronze and steel
+
+# === head / hands / feet: follow the body family's OWN ladder =================================
+# A cloth cap is linen->brocade, not bronze->shadowsteel: these pieces have to read as the same
+# material as the body armour they accompany, so cloth and leather ride their own ladders and only
+# the three metal families take `metal`. Tier names then line up with the body's exactly.
+Hat_headband	Hat_cloth	cloth	#757161 #6dc3cb #dfefd7
+# Only padded and studded are speckled, because only those two tiers have a speckled BODY
+# (they come off colorwind-mail; soft/hard come off bronze-armor and dragon hide off scale-armor).
+Hat_elven-leather-helm	Hat_leather-soft	leather:soft	#864d30 #d37d2c #d3aa9a
+Hat_elven-leather-helm-hide	Hat_leather-padded	leather:padded	#864d30 #d37d2c #d3aa9a
+Hat_elven-leather-helm	Hat_leather-hard	leather:hard	#864d30 #d37d2c #d3aa9a
+Hat_elven-leather-helm-hide	Hat_leather-studded	leather:studded	#864d30 #d37d2c #d3aa9a
+Hat_elven-leather-helm	Hat_leather-dragon-hide	leather:dragon-hide	#864d30 #d37d2c #d3aa9a
+Hat_orcish-helm	Hat_mail	metal	#757161 #8696a2 #6dc3cb #dfefd7 #30346d #4d494d
+Hat_crested-helm	Hat_scale	metal	#4d494d #757161 #8696a2 #6dc3cb #dfefd7 #30346d #dbd75d>#d34549 #d3aa9a>#d37d2c #d37d2c>#452434 #864d30>#452434   # the crest is a dyed horsehair mane, not metal: fixed red at every tier
+Hat_visored-helm	Hat_plate	metal	#4d494d #757161 #8696a2 #dfefd7 #30346d #6dc3cb
+Glove_surgical-glove	Glove_cloth	cloth	#4d494d #597dcf #6dc3cb #dfefd7
+Glove_leather-glove	Glove_leather-soft	leather:soft	#864d30 #d37d2c #d3aa9a
+Glove_leather-glove-hide	Glove_leather-padded	leather:padded	#864d30 #d37d2c #d3aa9a
+Glove_leather-glove	Glove_leather-hard	leather:hard	#864d30 #d37d2c #d3aa9a
+Glove_leather-glove-hide	Glove_leather-studded	leather:studded	#864d30 #d37d2c #d3aa9a
+Glove_leather-glove	Glove_leather-dragon-hide	leather:dragon-hide	#864d30 #d37d2c #d3aa9a
+Glove_iron-gauntlet	Glove_mail	metal	#4d494d #864d30 #d37d2c #30346d
+Glove_iron-gauntlet-scale	Glove_scale	metal	#4d494d #864d30 #d37d2c #30346d   # edits.js: dimpled back of hand
+Glove_clumsy-mitt	Glove_plate	metal	#452434@0 #4d494d@1 #864d30@2 #d37d2c@3 #d3aa9a@3   # a mitten: bulky, fingers fused. Pinned because its two largest areas otherwise share a stop and 72% of the glove goes flat
+Boot_leather-shoes	Boot_cloth	cloth	#864d30 #d37d2c #d3aa9a   # #4d494d is the sole, structural
+Boot_tailored-shoes	Boot_leather-soft	leather:soft	#864d30 #d37d2c #d3aa9a
+Boot_tailored-shoes-hide	Boot_leather-padded	leather:padded	#864d30 #d37d2c #d3aa9a
+Boot_tailored-shoes	Boot_leather-hard	leather:hard	#864d30 #d37d2c #d3aa9a
+Boot_tailored-shoes-hide	Boot_leather-studded	leather:studded	#864d30 #d37d2c #d3aa9a
+Boot_tailored-shoes	Boot_leather-dragon-hide	leather:dragon-hide	#864d30 #d37d2c #d3aa9a
+Boot_leather-boots-hide	Boot_mail	metal	#4d494d #864d30 #d37d2c #d3aa9a #30346d   # speckled: on a mail boot the texture reads as rings
+Boot_bog-waders	Boot_scale	metal	#30346d #4d494d #346524 #757161 #6daa2c #8696a2 #dbd75d
+Boot_exquisite-boots	Boot_plate	metal	#30346d@0 #4d494d@1 #757161@2 #d37d2c@3 #8696a2@3 #d3aa9a@4 #dbd75d@5 #dfefd7@5   # 8 tones over 6 stops: both merges take the smallest tones, leaving the 28px body its own step
+
+# === light: the lantern is the only tiered light ==============================================
+# The stock sprite draws its hood and fuel reservoir in the SAME warm tones as the flame between
+# them, so a hex-to-hex recolor moved both or neither — every tier came out gold. edits.js repaints
+# the two fittings into greys first (`Light_brass-lantern-frame`), which leaves a clean split: three
+# grey tones are the brass, four warm ones are the fire. The fire is declared as trim and burns
+# identically at every tier — a shadowsteel lantern is a dark frame around the same flame, not a
+# dark flame. Stops 2/3/5, NOT 0/2/3/5: stop 0 is #452434 at bronze, iron and shadowsteel alike, so
+# anything pinned there leaves the posts — the largest area in the sprite — unchanged across three
+# of the five tiers. Starting at 2 puts them on #864d30 / #4d494d / #757161 / #597dcf / #30346d.
+# Bronze lands the fittings back on #d37d2c / #d3aa9a, so the bronze tier IS the brass lantern.
+
+Light_brass-lantern-frame	Light_lantern	metal	#452434@2 #757161@3 #8696a2@5 #864d30>#864d30 #d37d2c>#d37d2c #dbd75d>#dbd75d #dfefd7>#dfefd7
+
+# === effects: the two status hexes the sheet has no art for ====================
+# COMBAT.md "VFX sprite-role map" binds one `little-*` overlay per status a monster can carry, and
+# the upstream sheet is two short: nothing reads as *bleeding* and nothing reads as *poisoned*.
+# Both are the engine of a class rather than decoration — the Warrior's Deep Wounds spreads stacks
+# off a dying bleeder, and the Rogue's Fan of Blades spreads the full Envenom stack — so you have to
+# be able to read which bodies in a pack are wounded. That makes them the one place the effects pass
+# adds art.
+#
+# They are RECOLORS and not hand edits on purpose: a recolor cannot touch IDAT (`verify` asserts it),
+# so the shape has to already be right, and in both cases it is. `little-flood` is a mass with
+# droplets falling out of it — in reds that is dripping blood. `little-flame` is a rising wisp — in
+# greens that is venom. Keeping them here rather than in edits.js is what holds DAWNLIKE.md's
+# "Art to author — none": nothing below is drawn, only repainted.
+#
+# Both bases are `as-is+recolor`: each still ships as its own hex (*burning*, and the water splash),
+# while serving as the base for the one beside it.
+
+Effect_little-flood_0	Effect_little-blood_0	single	#4d494d>#140c1c #757161>#452434 #597dcf>#452434 #8696a2>#864d30 #6dc3cb>#d34549 #dfefd7>#d3aa9a	fx/hex-bleeding
+Effect_little-flood_1	Effect_little-blood_1	single	#4d494d>#140c1c #757161>#452434 #597dcf>#452434 #8696a2>#864d30 #6dc3cb>#d34549 #dfefd7>#d3aa9a	fx/hex-bleeding
+
+# The flame's two cool tones are its smoke specks and exist only on frame 0, so the frames carry
+# different maps rather than one map that warns on half its colours.
+Effect_little-flame_0	Effect_little-venom_0	single	#30346d>#140c1c #4d494d>#140c1c #864d30>#346524 #d34549>#346524 #d37d2c>#6daa2c #d3aa9a>#6daa2c #dfefd7>#dbd75d	fx/hex-poisoned
+Effect_little-flame_1	Effect_little-venom_1	single	#864d30>#346524 #d34549>#346524 #d37d2c>#6daa2c #d3aa9a>#6daa2c #dfefd7>#dbd75d	fx/hex-poisoned
+
+# === ui: the two quality-ladder frames DB16 cannot spell ===
+#
+# The item-quality border runs seven rungs — [EQUIPMENT.md] "The quality ladder" —
+# `gray -> white -> green -> blue -> purple -> orange -> yellow`. Five of those are already frame
+# colours on the GUI sheet. **Orange is in DB16 and simply has no frame; purple is not in DB16 at
+# all**, which [EQUIPMENT.md] already concedes for the cloth ramp ("the palette holds no true
+# purple"). Epic therefore moves to **cyan**: it is the one unused hue, it reads clearly lighter than
+# Rare's blue at a 1px border, and it keeps red free to mean danger rather than value. The
+# colorblind-safe rarity pip ([UI.md] "HUD & screens") carries the redundant encoding either way.
+#
+# `gray-black` is the base for both because its bevel is neutral — it is the only frame holding
+# neither target colour, so neither map merges a tone the shading still needs.
+#
+# The pieces carry different maps because they hold different colours: the edges are two-tone, the
+# corners four-tone, and `-c` is a solid near-black fill with nothing to repaint. It takes an
+# identity map so that every palette owns a complete ten-piece set and `packtheme.js` needs no
+# fallback for a centre tile it would otherwise have to borrow.
+
+GUI_gray-black-c	GUI_cyan-black-c	single	#140c1c>#140c1c	ui/panel-cyan-black
+GUI_gray-black-n	GUI_cyan-black-n	single	#8696a2>#6dc3cb	ui/panel-cyan-black
+GUI_gray-black-s	GUI_cyan-black-s	single	#8696a2>#6dc3cb	ui/panel-cyan-black
+GUI_gray-black-e	GUI_cyan-black-e	single	#8696a2>#6dc3cb	ui/panel-cyan-black
+GUI_gray-black-w	GUI_cyan-black-w	single	#8696a2>#6dc3cb	ui/panel-cyan-black
+GUI_gray-black-ne	GUI_cyan-black-ne	single	#8696a2>#6dc3cb #757161>#597dcf	ui/panel-cyan-black
+GUI_gray-black-nw	GUI_cyan-black-nw	single	#8696a2>#6dc3cb #757161>#597dcf	ui/panel-cyan-black
+GUI_gray-black-se	GUI_cyan-black-se	single	#8696a2>#6dc3cb #757161>#597dcf	ui/panel-cyan-black
+GUI_gray-black-sw	GUI_cyan-black-sw	single	#8696a2>#6dc3cb #757161>#597dcf	ui/panel-cyan-black
+GUI_gray-black-square	GUI_cyan-black-square	single	#8696a2>#6dc3cb #757161>#597dcf	ui/panel-cyan-black
+
+GUI_gray-black-c	GUI_orange-black-c	single	#140c1c>#140c1c	ui/panel-orange-black
+GUI_gray-black-n	GUI_orange-black-n	single	#8696a2>#d37d2c	ui/panel-orange-black
+GUI_gray-black-s	GUI_orange-black-s	single	#8696a2>#d37d2c	ui/panel-orange-black
+GUI_gray-black-e	GUI_orange-black-e	single	#8696a2>#d37d2c	ui/panel-orange-black
+GUI_gray-black-w	GUI_orange-black-w	single	#8696a2>#d37d2c	ui/panel-orange-black
+GUI_gray-black-ne	GUI_orange-black-ne	single	#8696a2>#d37d2c #757161>#864d30	ui/panel-orange-black
+GUI_gray-black-nw	GUI_orange-black-nw	single	#8696a2>#d37d2c #757161>#864d30	ui/panel-orange-black
+GUI_gray-black-se	GUI_orange-black-se	single	#8696a2>#d37d2c #757161>#864d30	ui/panel-orange-black
+GUI_gray-black-sw	GUI_orange-black-sw	single	#8696a2>#d37d2c #757161>#864d30	ui/panel-orange-black
+GUI_gray-black-square	GUI_orange-black-square	single	#8696a2>#d37d2c #757161>#864d30	ui/panel-orange-black

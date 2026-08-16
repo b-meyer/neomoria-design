@@ -1,0 +1,26 @@
+# All four DawnLike asset directories are COMMITTED — `dawnlike/named/` and `dawnlike/font/` (upstream),
+# `dawnlike/generated/` (our derivative sprites) and `dawnlike/packed/` (the six game-ready sheets plus
+# index.json). That is deliberate: this repo redistributes the art so others can use it, which CC-BY 4.0
+# explicitly permits with attribution. See CREDITS.md.
+#
+# Committing derived pixels means a second — and for `packed/`, a third — copy of the same art, so the
+# drift risk is real and is handled by checks rather than by exclusion. Both re-run the real tools and
+# fail if any byte moved, and they cover different failures:
+#
+#   node tools/check-generated.js   the sprite authoring chain (edits, glyphs, tier bakes)
+#   node tools/check-packed.js      the packing — plus the bounds and frame-adjacency invariants
+#
+# Run both before committing a pipeline change. Binding one more sprite shifts every later cell, so
+# `packed/` can go stale while `generated/` is still perfectly valid.
+#
+# Nothing here is ignored on licence grounds. Nothing needs to be.
+
+# Generated review/inspection renders — throwaway viewers, rebuilt on demand, not part of the art.
+dawnlike/review.html
+dawnlike/grid.png
+dawnlike/recolor-sheet.png
+
+# OS / editor noise
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,42 @@
+SCOPE — read this first
+=======================
+
+The MIT licence below covers the parts of this repository that are original work:
+the design documents (`docs/`, `README.md`, `CLAUDE.md`, `CREDITS.md`), the tools
+(`tools/*.js`, `dawnlike/*.js`), and the authored data (`dawnlike/recolor-spec.tsv`,
+`dawnlike/manifest.csv`).
+
+It does NOT cover the art. Everything under `dawnlike/named/`, `dawnlike/font/`,
+`dawnlike/generated/` and `dawnlike/packed/*.png`, plus `dawnlike/image_names.tsv`,
+is Creative Commons Attribution 4.0 International (CC-BY 4.0) and requires
+attribution to DragonDePlatino and DawnBringer. See CREDITS.md for the detail,
+including why our derivative sprites in `generated/` stay CC-BY rather than
+becoming MIT: they embed the original pixel data, which is not ours to relicense.
+
+`dawnlike/packed/index.json` is MIT with the tools — it records coordinates, not
+pixels.
+
+This scope note is descriptive. The licence text itself begins below.
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Blake Meyer
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR OTHER DEALINGS IN THE SOFTWARE.
