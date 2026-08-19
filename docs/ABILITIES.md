@@ -124,7 +124,7 @@ different question — *does this class's rotation fit in five taps?* — and a 
 mark the class down. Keeping those two questions apart is what stops the budget drifting into "this
 class is weaker because it has more buttons," which would be exactly backwards.
 
-**Deferred to the balance pass:** exact mana/stamina costs, damage numbers, cast/fail rates,
+**Now written** ([Magnitudes](#magnitudes--what-every-row-actually-costs-and-does)): mana/stamina costs, damage, cooldowns and durations for all 90 rows. Still deferred:
 cooldown turn counts (the *tiers* below are fixed; the numbers behind them are not), and any nudging
 of *which* even level a given ability lands on.
 
@@ -294,6 +294,201 @@ Two consequences the balance pass inherits:
 
 ---
 
+## Magnitudes — what every row actually costs and does
+
+> **This section pins numbers, on the same terms [GENERATION.md](GENERATION.md) does.** Every constant
+> carries a **starting value marked `†`**; the **tiers are the decision, the numbers are scaffolding**,
+> and every assertion is checked by the [balance harness](TECH.md#the-balance-harness).
+
+**Ninety abilities × four numbers each would be 360 hand-authored values.** Instead every row carries a
+**tier** on each axis and the tier resolves to a number — exactly as a creature carries an
+[archetype rather than a statline](MOBS.md#the-archetype-multipliers). Retuning the game is then
+retuning six tiers, not hunting through six kit tables.
+
+### Cost is a fraction of the class's *nominal* pool
+
+```
+nominal_pool(class, pool, clvl) = the pool the class's own GROWTH gives it at that clvl,
+                                  with nothing gear contributes
+cost(tier, class, pool, clvl)   = max(1, round(COST[tier] · nominal_pool(…)))
+```
+
+| Tier | Fraction | Warrior MP | Mage MP | Warrior SP | Rogue SP |
+|---|:--:|:--:|:--:|:--:|:--:|
+| **light** | 0.06 † | 2 | 8 | 5 | 8 |
+| **medium** | 0.12 † | 3 | 16 | 11 | 15 |
+| **heavy** | 0.25 † | 7 | 34 | 22 | 32 |
+| **channel** | 0.10 †/turn | 3 | 14 | 9 | 13 |
+
+*(at clvl 30. `nominal_pool` reads the [growth matrix](RACES-CLASSES.md#stat-growth--the-matrix) through
+the pool formulas in [Resources](STATS.md#resources--three-first-class-pools) — it used to read a
+per-class `/lvl` rate, and those no longer exist.)*
+
+**Two properties are the whole reason cost is not a flat table**, and the first was found by the
+harness rather than by review:
+
+- **The same tier is a different number per class, because it is priced against *that class's* pool.**
+  A flat table priced for a caster makes the **Warrior unable to cast its own capstone** — Unstoppable
+  once came out at 49 MP against a 40 MP pool. The Warrior and Rogue hold deliberately shallow Mana
+  pools, so a stance has to be priced against *those*: at clvl 30 a heavy costs the Warrior **7 MP**
+  and the Mage **34**, and both are a quarter of what that class actually has.
+
+  > **This is why `nominal_pool` had to be re-based rather than left alone.** It formerly read
+  > `POOL_BASE + class.growth[pool] · clvl`; with the per-class rates deleted that expression loses its
+  > only per-class term, so every cost would have gone flat **and identical across all six classes** —
+  > precisely the failure this bullet exists to prevent. Reading the matrix instead keeps the property
+  > and needs no new number.
+- **The gear half of the pool is excluded, so gear buys casts.** `nominal_pool` counts only what
+  growth gives you, while the *actual* pool also carries what gear adds
+  ([Resources](STATS.md#resources--three-first-class-pools)). A Mage that invests in INT therefore gets
+  **more casts of the same spell**, which is what makes a casting stat pay twice — for power and for
+  endurance.
+
+### The other axes
+
+| Axis | Tiers |
+|---|---|
+| **Cooldown** | `cd:—` 0 · **`cd:short`** 4 † · **`cd:med`** 10 † · **`cd:long`** 25 † turns |
+| **Damage** | `light` 0.6× · `aoe` 0.8× · **`standard` 1.3×** · `heavy` 1.9× · `burst` 2.6× — of a **basic attack** ([Step 2](RESOLUTION.md#step-2--damage)) |
+| **DoT tick** | **0.30×** † of a basic attack, per turn, for the row's duration |
+| **Duration** | `brief` 2 · `short` 4 · `med` 8 · `long` 15 † turns |
+| **Heal** | `light` 0.15 · `medium` 0.30 · `large` 0.50 † — of **max Health** |
+| **Mitigation** | `light` 0.10 · `medium` 0.20 · `heavy` 0.35 † — of **incoming damage**, while the ward is up; stacked wards multiply their leftovers and cap at **`MIT_CAP` 0.50** † |
+| **Control** | `soft` 0.35 · `hard` 1.00 † — the share of the target's **actions denied**, for the row's duration, if it beats the [save](RESOLUTION.md#landing-one--potency-against-save) |
+
+> **Mitigation and Control were the two missing axes, and their absence was silently un-scoring a third
+> of the game.** With only the five above, a row that costs a resource, runs a cooldown and puts up a
+> ward resolved to *nothing* — and **32 of the 71 active rows are exactly that shape**. The classes it
+> hit are not random: they are the ones whose budget is concentrated on those axes. The **Paladin's
+> Defense 5 is five ward rows**, the **Priest's Utility 5** is wards and cleanses, and the **Ranger's
+> Utility 4** is snares. Scored without them, the Paladin measured as the *fourth* most durable class
+> in the game while holding the roster's only Defense 5; scored with them it is the first, by a factor
+> of two ([the class pass](TECH.md#the-balance-harness)).
+>
+> **Mitigation is a fraction of incoming damage rather than a place in the pipeline**, which is what
+> lets a ward compose with the resist ladder and with Armor instead of needing its own step in
+> [attack resolution](RESOLUTION.md#attack-resolution--the-five-steps). `MIT_CAP` is the same promise
+> [`ARMOR_SOFT`](RESOLUTION.md#step-5--mitigation) makes from the other side: **no stack of wards is
+> immunity**, and without it the Paladin holds three at once and arrives at 75% reduction.
+>
+> **Control is "how much of a turn does this take away", which is the one reading that makes a root, a
+> slow and a sleep commensurable** — they differ in *how much*, not in kind. It is also why control is
+> scored here and **not** on the Defense axis: taking an enemy's turn away is
+> [Utility](RACES-CLASSES.md#role-budget--the-balancing-guide) by the role budget's own definition, and
+> measuring durability against a *single* creature let a hard-control row read as outright immunity.
+
+**Some rows are none of the above, and they say so.** A `kind` — `mobility` · `tempo` · `stealth` ·
+`buff` · `debuff` · `summon` · `cleanse` — is what a Blink, an Unstoppable, a Vanish or a Remove Curse
+carries instead of a magnitude. These are real effects that a damage-and-durability model cannot score,
+and naming the kind is how the harness reports *"not modelled"* honestly rather than counting them as
+broken rows. **Every one of the 71 active rows now resolves to a magnitude or declares a kind.**
+
+**Damage is a multiple of your basic attack rather than an absolute**, so an ability scales with the
+weapon and stat it is used with and never needs its own `iLvl` curve. `cd:short` is deliberately
+shorter than a standard fight (**4 turns against 2.6–4.0 to kill**,
+[survivability](MOBS.md#what-survivability-actually-measures)) and `cd:long` deliberately longer, which
+is what makes the two read as *rotation* and *emergency*.
+
+> **`standard` is 1.3× and not 1.0×, and that floor holds up the whole table.** A basic attack is
+> **free**; an ability that costs a resource and lands the same damage is worth nothing, so no damage
+> row may be priced at or below a swing. Setting it at 1.0 was caught by
+> [the Balor scoring](MOBS.md#the-balor-scored-against-all-six-kits): the Mage and Rogue auto-attacked
+> for 90–100% of the fight, because every single-target row they owned was worse than swinging.
+>
+> **`light` and `aoe` sit below 1.0 deliberately and are not exceptions.** A `light` row's damage is in
+> its **DoT**, not its hit — Rend and Envenom are worth a turn for the 0.30×/turn they leave behind,
+> which over an 8-turn duration is 2.4 basic attacks on top of the 0.6 they land. And `aoe` is
+> **per target** on a row that hits several, so it is correctly *worse* against one.
+
+### The assignment
+
+Cost tier · damage · cooldown · duration, per row. `—` is "not applicable"; passives cost nothing and
+are gated by their trigger ([Gate](#gate)).
+
+| # | Warrior | | # | Rogue | |
+|:--:|---|---|:--:|---|---|
+| 2 | Power Attack | `med` · burst | 2 | Backstab | `med` · burst |
+| 4 | Rend | `light` · light · dur 8 | 4 | Poison Blade | `light` · dur 8 · buff |
+| 6 | Cleave | `med` · aoe | 6 | Smoke Bomb | `med` · cd 4 · dur 4 · stealth |
+| 8 | Shield Bash | `med` · light · dur 2 · ctrl:hard | 8 | Shadowstep | `light` · cd 4 · mobility |
+| 10 | Charge | `med` · standard · cd 4 · dur 2 · ctrl:soft | 10 | Opportunist | *passive* |
+| 12 | Sunder Armor | `light` · light · dur 8 · debuff | 12 | Caltrops | `med` · cd 4 · dur 8 · ctrl:soft |
+| 14 | Deep Wounds | *passive* | 14 | Fan of Blades | `med` · aoe |
+| 16 | Taunt | `med` · cd 4 · dur 4 · ctrl:soft | 16 | Envenom | `light` · light · dur 8 |
+| 18 | Bulwark | `med` · cd 4 · dur 2 · mit:heavy | 18 | Cloak of Shadows | `med` · cd 10 · dur 2 · stealth |
+| 20 | Whirlwind | `channel` · aoe / turn | 20 | Vanish | `med` · cd 25 · dur 2 · stealth |
+| 22 | Execute | `heavy` · heavy | 22 | Shadow Dance | *passive* |
+| 24 | Mortal Strike | `heavy` · burst · dur 8 | 24 | Burst of Speed | `heavy` · cd 25 · dur 2 · tempo |
+| 26 | Bloodthirst | *passive* | 26 | Find the Gap | *passive* |
+| 28 | Sudden Death | *passive* | 28 | Shadow Walk | `med` · cd 4 · mobility |
+| 30 | Unstoppable | `heavy` · cd 25 · dur 4 · tempo | 30 | Assassinate | `heavy` · burst |
+
+| # | Ranger | | # | Paladin | |
+|:--:|---|---|:--:|---|---|
+| 2 | Aimed Shot | `med` · standard | 2 | Smite | `med` · standard |
+| 4 | Hunter's Mark | `light` · dur 15 · debuff | 4 | Lay on Hands | `med` · cd 10 · heal 0.30 |
+| 6 | Multishot | `med` · aoe | 6 | Shield of Faith | `med` · cd 10 · dur 8 · mit:heavy |
+| 8 | Entangle | `med` · dur 4 · ctrl:hard | 8 | Aura of Valor | `med` · cd 10 · buff |
+| 10 | Animal Companion | `heavy` · cd 25 · summon | 10 | Cleansing Light | `med` · cd 10 · heal 0.30 |
+| 12 | Kill Zone | *passive* | 12 | Aura of Warding | `med` · cd 10 · dur 8 · mit:medium |
+| 14 | Snare Trap | `med` · cd 4 · dur 8 · ctrl:soft | 14 | Rebuke | `med` · light · cd 4 · dur 4 |
+| 16 | Elemental Arrows | `med` · dur 8 · buff | 16 | Hammer of Light | `med` · aoe · cd 4 |
+| 18 | Marked Shot | `med` · heavy · dur 15 | 18 | Righteous Fury | *passive* |
+| 20 | Cure Wounds | `med` · cd 10 · heal 0.30 | 20 | Aura of Courage | `med` · cd 10 · buff |
+| 22 | Thornburst | `med` · aoe · cd 4 · dur 4 | 22 | Consecrate | `med` · light · cd 10 · dur 8 |
+| 24 | Volley | `heavy` · aoe | 24 | Aura of Retribution | *passive* |
+| 26 | Elemental Mastery | *passive* | 26 | Holy Shield | `med` · cd 10 · dur 8 · mit:medium |
+| 28 | Pack Bond | *passive* | 28 | Redemption | *passive* |
+| 30 | Greater Companion | `heavy` · cd 25 · summon | 30 | Hammer of Wrath | `heavy` · heavy · cd 25 |
+
+| # | Mage | | # | Priest | |
+|:--:|---|---|:--:|---|---|
+| 2 | Firebolt | `light` · standard | 2 | Cure Light Wounds | `light` · cd 4 · heal 0.15 |
+| 4 | Frost Bolt | `light` · standard · dur 4 | 4 | Bless | *passive* |
+| 6 | Blink | `med` · cd 25 · mobility | 6 | Searing Judgment | `med` · light · dur 8 |
+| 8 | Sleep | `med` · cd 4 · dur 4 · ctrl:hard | 8 | Cleanse | `light` · cd 4 · cleanse |
+| 10 | Poison Cloud | `med` · aoe · dur 8 | 10 | Holy Nova | `med` · aoe · cd 4 · heal 0.15 |
+| 12 | Fireball | `heavy` · aoe | 12 | Protection from Evil | `med` · cd 10 · dur 8 · mit:medium |
+| 14 | Arcane Barrage | *passive* | 14 | Spirit Shell | *passive* |
+| 16 | Chain Lightning | `heavy` · aoe | 16 | Remove Curse | `heavy` · cd 25 · cleanse |
+| 18 | Resist Element | `med` · cd 10 · dur 8 · mit:medium | 18 | Turn Undead | `med` · light · cd 4 · dur 4 |
+| 20 | Cone of Cold | `heavy` · aoe · dur 4 | 20 | Heal | `heavy` · cd 10 · heal 0.50 |
+| 22 | Teleport | `heavy` · cd 25 · mobility | 22 | Restoration | `med` · cd 10 · cleanse |
+| 24 | Slow | `med` · cd 4 · dur 4 · ctrl:soft | 24 | Condemnation | *passive* |
+| 26 | Arcane Siphon | *passive* | 26 | Divine Conduit | *passive* |
+| 28 | Spell Penetration | *passive* | 28 | Sanctuary | `heavy` · cd 25 · dur 2 · mit:heavy |
+| 30 | Cataclysm | `heavy` · heavy · cd 10 | 30 | Day of Judgment | `heavy` · heavy · cd 25 |
+
+### The self-check
+
+| Assertion | What its failure looks like without the check |
+|---|---|
+| Every ability is **affordable at the level it is granted** | A level-up handing you something you cannot cast — visible at exactly one level, and nowhere else |
+| Every ability affords **at least 3 uses** from a full pool when granted | A row that is technically castable and practically ornamental |
+| All six kits carry exactly 15 slots, one per even level 2–30 | A kit quietly short a rung, or two on the same level |
+| Every non-passive draws SP or MP | An ability costing a resource its class does not run on |
+| **No Mage or Priest ability costs Stamina** | The `†` claim that their SP buys sprinting and nothing else, silently false |
+| The Warrior can hold Whirlwind **8–30 turns** (it holds 25) | The one channel in the game being either free or unusable |
+| `cd:short` recycles inside a standard fight and `cd:long` does not | Rotation and emergency reading as the same thing |
+
+**The thinnest row per class**, at the level it arrives — the number the balance pass will move first:
+
+| Class | Thinnest row | Uses when granted | At clvl 30 |
+|---|---|:--:|:--:|
+| **Warrior** | Unstoppable (30) | 4 | 4 |
+| **Rogue** | Burst of Speed (24) | 3 | 4 |
+| **Ranger** | Animal Companion (10) | 4 | 7 |
+| **Paladin** | Hammer of Wrath (30) | 6 | 6 |
+| **Mage** | Teleport (22) | 6 | 10 |
+| **Priest** | Remove Curse (16) | 6 | 9 |
+
+*(The Warrior's capstone and the Rogue's tempo spike sit at 3–4 uses by construction: they are the
+rows their kits are built to spend everything on. Everything else sits higher because those pools are
+what they are — and every one of these rises with gear, since [cost excludes the gear half of the
+pool](#cost-is-a-fraction-of-the-classs-nominal-pool).)*
+
+---
+
 ## Ability groups — several kit slots, one hotkey
 
 A group shares **one hotkey** among several related rows. It buys no power — every one of those rows was
@@ -435,6 +630,14 @@ trade 2H reach for a shield mid-fight, the one class decision that turns `needs 
 | 28 | **Sudden Death** *(passive)* | **Execute fires on any *bleeding* foe, whatever its HP** — the finisher stops waiting on the health bar and starts keying off the wound you opened, though its damage still scales as that bar drops; an Execute **kill refunds its cost** | `passive` · `on-kill`, `vs bleeding` | passive · ↳ **Execute** · ↳ **the bleed line** |
 | 30 | **Unstoppable** *(capstone)* | *(stance)* Immune *stun/slow* + **haste** (extra action/turn, [Turn economy](STATS.md#turn-economy--1-action--1-turn)), short duration — the last member of Stances, so the capstone lands on a button the Warrior has held since clvl 16 | `MP` · `hotkey-group`, `cd:long` | self |
 
+> **Charge's *movement* is not scored by the balance harness, and the Warrior's numbers are an
+> over-estimate because of it.** The row resolves as damage plus a root; the harness has no positions
+> to move through, so the one ability in the kit whose stated purpose is closing contributes nothing to
+> closing ([the balance harness](TECH.md#the-balance-harness)). Every measured Warrior approach cost is therefore a
+> **ceiling**, exactly as the [Rogue's](#rogue--stealth-burst--escape) are for the mirror-image reason.
+> The Paladin is the honest case in that comparison: it carries **no gap-closer at all** and walks the
+> whole distance, which is part of why it is the only Defense 5 in the roster.
+
 > **Resource rhythm — SP is the swing, MP is the stance.** Every maneuver costs **Stamina** *except*
 > the three **stances** — **Bulwark, Taunt, Unstoppable** — which draw the Warrior's small **MP** pool
 > ([Resources](STATS.md#resources--three-first-class-pools)). *Stance* here names something you **spend**, never a state you wear:
@@ -474,8 +677,8 @@ trade 2H reach for a shield mid-fight, the one class decision that turns `needs 
 > escape-shaped half Mobility does not count ([Rogue](#rogue--stealth-burst--escape)). Letting one row fund
 > two axes is what Σ=12 forbids, and a capstone bundling two effects is where that is easiest to do by
 > accident. It **sits third for Stamina, behind both skirmishers** — the pool double-weights DEX,
-> so the DEX-primary Rogue and Ranger out-carry a STR-primary Warrior no matter what its `/lvl` growth
-> says ([Resources](STATS.md#resources--three-first-class-pools)). Utility 2 is four narrow tools (Sunder
+> so the DEX-primary Rogue and Ranger out-carry a STR-primary Warrior no matter how much STR its
+> growth column buys ([Resources](STATS.md#resources--three-first-class-pools)). Utility 2 is four narrow tools (Sunder
 > Armor, Shield Bash, Charge's root, and Taunt) that all exist to keep something in melee with it.
 > Whether it binds the weapon swap is the shield question — and it is a **tempo** question, not a
 > forfeit. Every Warrior carries both of its sets, 1H+shield and 2H
@@ -489,14 +692,14 @@ trade 2H reach for a shield mid-fight, the one class decision that turns `needs 
 > engage, without giving up the swap.
 >
 > **Defense 4 is the one axis in the roster with no lever in this doc.** Exactly **one** of its four
-> points is kit — **Bulwark**, already on a timer and drawing an MP pool that *is* its `+1/lvl`
-> growth ([Resources](STATS.md#resources--three-first-class-pools)) — and the rest is HP and the armor window. Costs and cooldown
+> points is kit — **Bulwark**, already on a timer and drawing the shallowest Mana pool in the roster
+> ([Resources](STATS.md#resources--three-first-class-pools)) — and the rest is HP and the armor window. Costs and cooldown
 > tiers, the levers everywhere else in this doc, cannot reach any of it. If Warrior durability reads as a 5,
-> the knobs are **`HP/lvl`** ([Classes](RACES-CLASSES.md#classes)) and the **scale/plate window**
-> ([Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)), and note that a **Dwarf** Warrior compounds both at once — race `HP/lvl +1`
+> the knobs are its **CON growth column** ([the matrix](RACES-CLASSES.md#stat-growth--the-matrix)) and the **scale/plate window**
+> ([Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)), and note that a **Dwarf** Warrior compounds both at once — a race **×1.25 CON** lean on the roster's second-largest CON column
 > and armor-born free plate on top ([Races](RACES-CLASSES.md#races)). That stack is deliberately bounded:
-> the Dwarf's durability sits in `HP/lvl` and armor-born rather than in a CON line, precisely so
-> it cannot be amplified further by the CON that every class can chase on its gear. Which doc owns which axis is set out in
+> the Dwarf's lean is a PROPORTION of the class's own CON column rather than a flat grant, so it is
+> bounded by what the class already chose to buy. Which doc owns which axis is set out in
 > [Role budget](RACES-CLASSES.md#role-budget--the-balancing-guide).
 >
 > **Balance-pass watch — the swarm loop, not the single number.** Damage 4 is the axis most likely to
@@ -959,8 +1162,9 @@ and both are stairs decisions: you know before the fight whether you are holding
 > **Aura of Retribution's regen**, then **Holy Shield's reflect share**, then **Redemption's payout** —
 > not Consecrate, which is the kit's only zone and one of its exclusives.
 >
-> **The SP pool keeps all three of its consumers, and the capstone is why.** The Paladin's SP/lvl (+4,
-> [Classes](RACES-CLASSES.md#classes)) is provisioned for three abilities and sprinting, and **Hammer of
+> **The SP pool keeps all three of its consumers, and the capstone is why.** The Paladin's Stamina —
+> a shallow pool, since its growth goes to STR and CON rather than DEX
+> ([the matrix](RACES-CLASSES.md#stat-growth--the-matrix)) — is provisioned for three abilities and sprinting, and **Hammer of
 > Wrath does not take one of them away**: the `MP` detonation is a `cd:long` window on top of the
 > `cd:short` `SP` throw, not a replacement for it ([Ability anatomy & gating](#ability-anatomy--gating)). So a clvl-30 Paladin still
 > spends Stamina on Smite, Rebuke, Hammer of Light and walking, and the flavour still lands — the hammer
@@ -1028,8 +1232,8 @@ off anything.**
 
 > **Resource rhythm — one pool, and it is also your health bar.** Every Mage ability costs **Mana**
 > and nothing costs Stamina, so the Mage is the only class with a *single* combat resource — which is
-> exactly why the 0-MP bolt and Arcane Siphon exist. SP does nothing but let it sprint, and its low
-> SP/lvl means it can't sprint often ([Resources](STATS.md#resources--three-first-class-pools)).
+> exactly why the 0-MP bolt and Arcane Siphon exist. SP does nothing but let it sprint, and the
+> roster's shallowest Stamina pool means it can't sprint often ([Resources](STATS.md#resources--three-first-class-pools)).
 
 > **No self-Haste, and no absorbing ward.** The fragile Mage doesn't out-tempo the room and doesn't
 > soak: its answers to pressure are **control and escape**, which is the whole reason Defense sits at
@@ -1075,7 +1279,8 @@ off anything.**
 > proves too *cheap*, the levers are the per-spell costs above — not the groups.
 >
 > **Balance-pass watch — the *other* direction, at clvl 6–10.** The cooldown tiers cut both ways, and
-> the early Mage is the likeliest viability floor in the roster: lowest HP/lvl, no mitigation, one
+> the early Mage is the likeliest viability floor in the roster: the roster's smallest CON column at 6,
+> no mitigation, one
 > disable (Sleep, single-target) and **one escape on `cd:long`** (Blink), against Band I swarms and
 > breeders it cannot yet AoE — Poison Cloud is clvl 10 and Fireball 12
 > ([Depth & bands](PROGRESSION.md#depth--bands-50-levels)). Confirm the class is playable before Poison Cloud lands; the lever
@@ -1131,7 +1336,7 @@ situational row the class owns. Bind the tome swap over Wards for the shield bui
 | 10 | **Holy Nova** | *(radiance)* A radiant burst in the ring around you that **damages every adjacent foe and heals you** — the swarm answer a no-melee class otherwise never gets, it has to arrive before the first breeders do ([Depth & bands](PROGRESSION.md#depth--bands-50-levels)), and it is the **first member of the Radiance group** | `MP` · `hotkey-group`, `cd:short` | Radiant AoE |
 | 12 | **Protection from Evil** | *(ward)* Resist necrotic + fear — the head of the Priest's ward line, one of the game's three sources of resistance ([Damage types](COMBAT.md#damage-types)), and the **first member of the Wards group** | `MP` · `hotkey-group`, `cd:med` | Divine; self |
 | 14 | **Spirit Shell** *(passive)* | Healing past full **converts to a temporary ward** instead of being wasted, and every heal also **clears one *bodily* status** (the Fortitude line) — the overflow of an over-healing class becomes its armor. The *mental* half stays Cleanse's alone, so the heal line never absorbs the group member the kit is built around | `passive` · — | passive · ↳ **the heal line** |
-| 16 | **Remove Curse** | *(absolution)* Uncurse equipped gear — the only ability in the game that does, alongside the scroll and the Temple ([Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common)) | `MP` · `hotkey-group`, `cd:long` | Divine |
+| 16 | **Remove Curse** | *(absolution)* Clears **every** curse on you — worn or carried — restoring each item to its true quality. The only ability in the game that does; the scroll matches it, the Temple does one item for gold ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)) | `MP` · `hotkey-group`, `cd:long` | Divine |
 | 18 | **Turn Undead** | A radiant rebuke that drives what it catches away — *feared*, plus damage; both extra vs Undead | `MP` · `cd:short` | Radiant; Will |
 | 20 | **Heal** | A large heal that also clears several *bodily* statuses. It **retires Cure Light Wounds** rather than sitting above it: from Spirit Shell onward, healing past full banks as a ward, so there is no such thing as over-healing a top-up and nothing left for the small one to be better at | `MP` · `cd:med` | Divine; self · ⤴ **Cure Light Wounds** |
 | 22 | **Restoration** | *(absolution)* Cure the temporary stat-*drained* debuff — the answer to Wraith drain (XP is never drained) | `MP` · `hotkey-group`, `cd:med` | Divine |
@@ -1233,7 +1438,7 @@ situational row the class owns. Bind the tome swap over Wards for the shield bui
 > never author burst for it.** Defense 4 is a heal line, a ward line closing into a bubble, an armor
 > built out of overheal and damage-as-healing — deep, and correctly one below the Paladin, who owns the
 > axis and buys it with wards rather than with armor or HP. **Mobility 1:** no
-> reposition, no escape, no haste, no kiting tool, and the second-lowest SP/lvl (+2), so it sprints
+> reposition, no escape, no haste, no kiting tool, and the second-shallowest Stamina pool, so it sprints
 > least too — the one class that never needs to move, because it wins by not dying where it stands.
 > **Watch in the balance pass:** Searing
 > Judgment + Condemnation + Divine Conduit + a chaining Holy Bolt is the combination that could push
@@ -1352,8 +1557,8 @@ once here: **a fourth is a design regression to argue down, not a synergy to cel
 |---|---|:--:|---|---|
 | **Warrior** | Whirlwind × Deep Wounds × Bloodthirst — one seeded wound spreads outward through the ring as bodies fall, and every bleeding death refunds Stamina and Health | **yes** — an `SP/turn` channel | **Orc** — Berserk ramps melee damage as HP drops, and being surrounded at low HP is the loop's own shape ([Races](RACES-CLASSES.md#races)) | Deep Wounds' spread |
 | **Priest** | Holy Nova × Divine Conduit × Spirit Shell — the ring takes radiant, a share of that heals you, and the overflow past full becomes a ward | **yes** — `MP` per Nova | *none sharp* — a deeper HP pool delays the overflow Spirit Shell banks, so the durable races dampen this loop rather than feed it | the Conduit's conversion share on AoE |
-| **Paladin** | Aura of Retribution × Holy Shield × Consecrate × Redemption — attackers are retaliated against and reflected onto, the ground burns them, each Undead/Demon death refunds Health *and* Mana, and the oath regenerates throughout | **no** | **Dwarf** — armor-born free plate and `HP/lvl +1` on the one loop that already pays you for standing still | Aura of Retribution's regen |
-| **Mage** | AoE × Arcane Siphon — a **resource** variant, not a survival one: more bodies means more Mana income, but nothing in it keeps the Mage alive | **yes** — `MP` per cast | **Elf** — INT +3 deepens the pool the Siphon is refunding into | Arcane Siphon's refund |
+| **Paladin** | Aura of Retribution × Holy Shield × Consecrate × Redemption — attackers are retaliated against and reflected onto, the ground burns them, each Undead/Demon death refunds Health *and* Mana, and the oath regenerates throughout | **no** | **Dwarf** — armor-born free plate and a **×1.25 CON** growth lean on the one loop that already pays you for standing still | Aura of Retribution's regen |
+| **Mage** | AoE × Arcane Siphon — a **resource** variant, not a survival one: more bodies means more Mana income, but nothing in it keeps the Mage alive | **yes** — `MP` per cast | **Elf** — INT +5 and a **×1.30** growth lean deepen the pool the Siphon is refunding into | Arcane Siphon's refund |
 
 **A race amplifier is a reason to check a loop in play, never a reason to re-price a row.** Race is
 scored nowhere in the role budget and has no lever anywhere in this doc
@@ -1528,9 +1733,12 @@ Where two classes deliberately share an *idea*, they do not share the mechanic:
 
 ## Next steps
 
-1. First-cut **cost/level/damage numbers** (balance pass, needs playable build) — including the
-   cooldown **turn counts** behind the `cd:short` / `cd:med` / `cd:long` tiers, and each class's own
-   damage + SP/MP-cost pass ([Resources](STATS.md#resources--three-first-class-pools)).
+1. ~~First-cut **cost/level/damage numbers**~~ — **done**, as a tier system rather than 360 authored
+   values ([Magnitudes](#magnitudes--what-every-row-actually-costs-and-does)): every row carries a cost,
+   damage, cooldown and duration tier, the `cd:short`/`cd:med`/`cd:long` turn counts are set, and the
+   harness asserts every ability is affordable at the level it is granted. **What remains is the
+   per-class *feel* pass** — moving individual rows between tiers once there is a build to play, which
+   is the part that genuinely needs one ([Resources](STATS.md#resources--three-first-class-pools)).
    - **Start with the three classes whose budget rests entirely on costs and timers.** The
      **Paladin's Defense 5**, the **Priest's Utility 5** and the **Mage's Damage 5** each reach the fight
      in full — every ability is castable (the loadout note above), and slot pressure is a check on
@@ -1552,8 +1760,10 @@ Where two classes deliberately share an *idea*, they do not share the mechanic:
      outright, the **Mage's Fire capstone is resisted** by the thing it exists to erase, and the
      **Rogue's conditions are denied** by a Boss/Unique that has already noticed it and resists control.
      That sorting puts the two lowest-scored Damage classes on top and a Damage 5 at the bottom, which
-     Σ=12 cannot see. Confirm all six kits can close the fight, and tune the Balor's own numbers to that
-     — never the kits, whose budgets are set against the whole descent rather than its last room.
+     Σ=12 cannot see. **This is now scored rather than pending** — all six close the fight at 12–26
+     turns, the Mage pays 2 potions for the fire resistance and everyone else pays 0–1, and the Balor's
+     numbers were set to that ([The Balor, scored against all six kits](MOBS.md#the-balor-scored-against-all-six-kits)).
+     The kits were not touched, per the rule.
 2. **Item design** pass — weapons/armor tables that the martial kits and proficiencies key off.
 
 ## References
@@ -1562,7 +1772,7 @@ Where two classes deliberately share an *idea*, they do not share the mechanic:
   an ability's **type and shape**, so no kit row owns a sprite and moving one costs no art
 - [STATS.md](STATS.md) — resources, save formula, combat pipeline
 - [MOBS.md](MOBS.md) — the monster families these abilities are tuned against
-- [RACES-CLASSES.md](RACES-CLASSES.md) — the classes & their matrix values (HP/MP/SP `/lvl` growth rates [Classes](RACES-CLASSES.md#classes), the role budget)
+- [RACES-CLASSES.md](RACES-CLASSES.md) — the classes & their matrix values (the [stat growth matrix](RACES-CLASSES.md#stat-growth--the-matrix), [Classes](RACES-CLASSES.md#classes), the role budget)
 - [PROGRESSION.md](PROGRESSION.md) — tier → clvl breakpoints ([Character leveling](PROGRESSION.md#character-leveling))
 - [UI.md](UI.md) — the ability screen ([HUD & screens](UI.md#hud--screens)), the five hotkeys, the group picker, and the button
   states the gates drive ([The combat control cluster](UI.md#the-combat-control-cluster))

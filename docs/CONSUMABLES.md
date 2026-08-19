@@ -105,7 +105,7 @@ hook to hang more on: the channel is what stops town recall being a panic button
 | Magic Mapping | Reveal the level layout |
 | Detect Monsters / Treasure / Traps | Information (Perception synergy) |
 | Light | Illuminate the area |
-| Remove Curse | Uncurse equipped gear |
+| Remove Curse | Clears every curse on you, worn or carried, restoring each item to its true quality ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)) |
 | Identify | ID one unidentified item (a gear piece, or reveal a consumable class) — a **supplementary** field option, *not* the primary path ([Identification of consumables](#identification-of-consumables)) |
 
 **Harmful** (read-ID gamble — [Identification of consumables](#identification-of-consumables))
@@ -159,12 +159,43 @@ find-a-better-one progression as the rest of gear without needing its own ladder
 > to a high-infravision race, so the light ladder and the race table compound; the fallback if that
 > compounds too hard is a flat `+N` tiles.
 
-| Item | Vision radius | Hardcore fuel behavior | Tiers |
-|------|---------------|------------------------|-------|
-| Torch | Small | **Consumable** — fixed burn time, then gone. Cheap and always available | none |
-| Lantern | Larger, by tier | **Refillable** — burns down, take an Oil Flask to it | 5 (bronze → shadowsteel) |
-| Magic Lamp | Largest | **Never runs out** — the light clock stops mattering | **Unique** |
-| Oil Flask | — | Refuels a lantern. **Not throwable** — it is fuel, nothing else | none |
+| Item | Radius cap | Efficiency | Hardcore fuel behavior | Tiers |
+|------|:--:|:--:|------------------------|-------|
+| Torch | **4** — and **no dial** | ×1.0 | **Consumable** — fixed burn time, then gone. Cheap and always available | none |
+| Lantern | **5 → 8** by tier | ×2.0 → ×5.0 | **Refillable** — burns down, take an Oil Flask to it | 5 (bronze → shadowsteel) |
+| Magic Lamp | **9** | — | **Never runs out** — the fuel clock stops mattering | **Unique** |
+| Oil Flask | — | — | Refuels a lantern. **Not throwable** — it is fuel, nothing else | none |
+
+### A light source is a dial, not a fixed radius
+
+**You choose the radius you run at, up to the source's cap, and both costs scale with that choice** —
+**Stealth** by `LIGHT_NOISE_PER_RADIUS` ([Detection](RESOLUTION.md#detection--stealth-against-perception)), and **fuel** by
+`turns = FUEL_UNITS · efficiency ÷ radius`. A better source raises the **cap** and the **efficiency**;
+the torch is the one fixed rung, because a burning stick has no knob.
+
+> **This is what stops a better lamp from being a downgrade.** At a flat radius per item, every
+> upgrade was strictly brighter and therefore strictly louder — so the classes that want to stay dark
+> would rather carry the worst light in the game, which is a broken ladder. With a dial, a
+> **lantern t5 dimmed to a torch's radius makes exactly the same noise and lasts five times as long**
+> (3,000 turns against 600). The upgrade is *always* an upgrade; what changes is which axis you spend
+> it on.
+>
+> **The dial is a setting, not a per-fight tap.** It is there so a build can *commit* to a way of
+> playing — you pick a level and live with it, the way you pick an armor window. It is deliberately
+> **not** a thing to fiddle with before each encounter: a dial you are rewarded for adjusting between
+> fights is a tax on the player's hands rather than a decision, and light is not important enough to
+> the game to be worth that.
+>
+> **And it is a decision only for the kits light armor makes quiet enough to have one.** Worn-armor
+> weight dominates Stealth by an order of magnitude — plate is **28 points** of noise against the
+> whole light ladder's 1.5–6.75 ([Detection](RESOLUTION.md#detection--stealth-against-perception)) — so a Warrior is at the notice
+> ceiling whatever it carries and dimming buys it nothing. That is the right answer, not a gap:
+> **heavy armor is loud, and being noticed is not a cost to a kit that wants the gap closed for it.**
+> An aware creature walks to you, and walking to things is what a melee turn is otherwise spent on.
+>
+> **The Magic Lamp is a Unique, not an "off" switch.** It removes the *fuel* half of the tradeoff and
+> keeps the *noise* half — the brightest and loudest thing in the game when open, and still the best
+> lamp on the floor when dimmed.
 
 **The Magic Lamp is the light slot's Unique** — the seventh rung above the five lantern tiers, exactly
 as a Unique sits above t5 on every other ladder ([Uniques & named items](EQUIPMENT.md#uniques--named-items)). It carries a proper
@@ -180,6 +211,73 @@ taking a slot from a real one, and it does not generate there. Its sprite is `Po
 which reads as a stoppered vessel of amber liquid with a wick; it is one of the two `Potion` sprites
 held **out of the appearance pool** ([The appearance pools](#the-appearance-pools)), so it is a named item like the food
 staples rather than something whose look scrambles per run.
+
+---
+
+## The clocks and the magnitudes
+
+> **This section pins numbers**, on [GENERATION.md's terms](GENERATION.md#notation): every constant
+> carries a **starting value marked `†`** and every assertion is checked by the
+> [balance harness](TECH.md#the-balance-harness). Both clocks are **Hardcore and Graybeard only**;
+> Casual has neither ([The clock / descent pressure](PROGRESSION.md#the-clock--descent-pressure)).
+
+| Clock | Constant | Value |
+|---|---|:--:|
+| **Hunger** | turns per ration | **900** † |
+| | starvation damage | **0.5 hp/turn** † |
+| **Light** | torch burn | **600 turns** † |
+| | lantern, per fill | **1,500 turns** † |
+| | Magic Lamp | **never** |
+| | refill cost | **25g** † |
+| **Darkness** | Perception penalty | **−6** † |
+| | accuracy penalty | **−4** † |
+
+**Light is the clock you feel; hunger is the clock you plan around.** A torch runs out inside a couple
+of floors and a ration lasts most of a band, so the light slot is what actually pushes you back to town
+in the early game — and that is why the light ladder is a *ladder* while food is a staple. The harness
+asserts the ordering, because reversing it would quietly make food the tighter constraint and turn the
+lantern tiers into decoration.
+
+### Light radius — the ladder
+
+| Source | Radius cap | Fuel |
+|---|:--:|---|
+| **Torch** | 4 — no dial | consumable — burns out |
+| **Lantern I–II** | 5–6 | refillable |
+| **Lantern III–IV** | 6–7 | refillable |
+| **Lantern V** | 8 | refillable |
+| **Magic Lamp** *(Unique)* | **9** | never needs filling |
+
+> **This ladder is also a combat dial, and that is the non-obvious half of it.** Vision gates
+> targeting, so the radius is how far apart a fight *starts* — and a creature out of reach spends its
+> turn closing. Every rung therefore buys the classes that fight at range a longer shooting window and
+> buys the melee half nothing at all
+> ([Engagement distance](RESOLUTION.md#engagement-distance--the-dial-that-was-setting-melee-against-ranged),
+> which owns the rule and the reference constant).
+>
+> **What that coupling does *not* do is add up to an imbalance.** Measured across the light ladder,
+> melee and ranged cost the same at the torch and the ratio never trends — so the radius is a real
+> combat dial without being a thumb on the scale. It looked otherwise until the measurement was scored
+> against the four classes the model can actually represent; the earlier figures were carrying the
+> Rogue and the Ranger, which it cannot.
+
+**In Casual the radius ladder still applies and the fuel column does not** — a better source reveals
+more tiles, and nothing ever runs dry ([Quality-of-life features](PLAN.md#quality-of-life-features)).
+That is what keeps the light slot a real upgrade path in both modes while only one of them carries the
+attrition.
+
+### Potion magnitudes
+
+Healing and mana potions restore a **fraction of the relevant maximum**, so a potion found on dlvl 2 is
+still worth carrying on dlvl 40 — the same reasoning that makes ability heals a fraction of max Health
+([Magnitudes](ABILITIES.md#magnitudes--what-every-row-actually-costs-and-does)):
+
+| Tier | Healing | Mana |
+|---|:--:|:--:|
+| **Minor** | 25% † | 25% † |
+| **Standard** | 45% † | 45% † |
+| **Greater** | 70% † | 70% † |
+| **Full** | 100% † | — |
 
 ---
 
@@ -328,8 +426,9 @@ scramble freely each run. Sprites are used **as-is** — no material ladder, not
 ---
 
 ## Deferred / next steps
-1. **Numbers:** heal/mana/stamina amounts, buff durations, fuel & hunger rates,
-   drop rates — balance pass. **Key drop rate** is the load-bearing one, and it is really a
+1. ~~**Numbers:** heal/mana amounts, fuel & hunger rates~~ — **done** in
+   [The clocks and the magnitudes](#the-clocks-and-the-magnitudes). **Remaining:** buff durations and
+   drop rates. **Key drop rate** is the load-bearing one, and it is really a
    *ratio*: keys are banked and spent at will ([Keys](#keys-key)), so what matters is **keys found per dive
    vs. locks encountered per dive** — tune it against the locked-door and locked-chest rates as one
    number ([Deferred to the balance / perf pass](DUNGEON.md#deferred-to-the-balance--perf-pass)). Too low and the caster lockout it exists to fix

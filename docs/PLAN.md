@@ -15,8 +15,9 @@ DawnLike's larger set is both better and less work than forcing the data back in
 1988 shape. Umoria is the inspiration and the spine, not the spec.
 
 > **Status:** Design phase — no code yet. Every core system has a breadth/system pass captured
-> in the focused docs ([Immediate next steps](#immediate-next-steps)); all *numbers* are deferred to a balance pass that needs a playable
-> build. Current state and start-here notes are in [Current state](#current-state--start-here); open questions in [Open questions & deferred work](#open-questions--deferred-work).
+> in the focused docs ([Immediate next steps](#immediate-next-steps)), and **every formula is now written with a provisional
+> constant behind it** ([the numbers pass](#the-numbers-pass--done-on-paper-and-what-genuinely-still-needs-a-build)) —
+> what waits on a playable build is the per-class feel pass and the measured constants, not the design. Current state and start-here notes are in [Current state](#current-state--start-here); open questions in [Open questions & deferred work](#open-questions--deferred-work).
 
 > **About this document (maintenance convention).** PLAN.md is the **north star**: it states the
 > project's **current intent**, not the history of how decisions were reached — read it as "what is
@@ -69,7 +70,8 @@ DawnLike's larger set is both better and less work than forcing the data back in
   in the game, not a constraint we squeeze Umoria into. We build the bestiary and item set
   from DawnLike's larger palette of sprites; Umoria tells us the *shape and feel*, DawnLike
   tells us the *cast*. The one deliberate must-have homage is the **Balor** as end-boss
-  (details deferred — see [Lineage](#lineage--what-we-keep-from-umoria-and-where-we-diverge)).
+  (its numbers are scored — [The Balor](MOBS.md#the-balor-scored-against-all-six-kits); see also
+  [Lineage](#lineage--what-we-keep-from-umoria-and-where-we-diverge)).
 - **Mobile web is the primary target.** The #1 deliverable is an HTML/WebAssembly build
   that plays well **on a phone** — touch-first, **landscape-first**, in a mobile browser.
   Every design decision is validated on a phone first.
@@ -109,9 +111,10 @@ is the cast.
 
 **The spine we keep (recognizable Umoria lineage):**
 - Procedurally generated multi-level dungeon; a long, dangerous **descent to a Balor
-  end-boss** — the signature homage. *(Balor mechanics are deferred, [Open questions & deferred work](#open-questions--deferred-work)-B; its art and name are
-  settled — a DawnLike Demon sprite, and **Balor**, a public-domain Irish-myth demon chosen over
-  the trademark-encumbered "Balrog" per [Licensing & IP](#licensing--ip-hard-constraints).)*
+  end-boss** — the signature homage. *(Its art, name and **numbers** are settled — a DawnLike Demon
+  sprite, and **Balor**, a public-domain Irish-myth demon chosen over the trademark-encumbered
+  "Balrog" per [Licensing & IP](#licensing--ip-hard-constraints); the fight is scored against all six
+  kits in [The Balor](MOBS.md#the-balor-scored-against-all-six-kits). Only its **script** is open.)*
 - A classic character model: races, classes, core stats, experience/leveling, and the
   town/dungeon loop — **deviating** from Umoria's set (see
   [RACES-CLASSES.md](RACES-CLASSES.md) / [STATS.md](STATS.md)).
@@ -119,7 +122,7 @@ is the cast.
   turn, no blows/attack-speed** (no variable energy/speed race — tempo comes from Haste/Slow
   effects, [Turn economy](STATS.md#turn-economy--1-action--1-turn)).
 - The item pillars: weapons, armor, potions, scrolls, rings, amulets, caster implements
-  (wand/staff/tome); item identification; cursed items.
+  (wand/staff/tome); item identification; the curse flag.
 - Spellcasting (arcane/divine), status effects, resistances (from race + temporary effects —
   potions/spells — not gear).
 - Shops/town level for buying and selling.
@@ -422,23 +425,34 @@ already made are recorded in the design track, [Immediate next steps](#immediate
 
 ### Open decisions
 **None open.** The decisions that would otherwise live here are settled:
+- **A pool IS its stat term — no base, no floor, no per-class rate.** `k · stat`, and nothing else
+  ([Resources](STATS.md#resources--three-first-class-pools)). Class identity reaches a pool through the
+  [growth matrix](RACES-CLASSES.md#stat-growth--the-matrix) rather than through a rate of its own, which
+  is what let `classHP`/`classMP`/`classSP` be deleted outright; gear then tunes the same term to
+  roughly two-fifths of an endgame pool. Both alternatives were declined: a per-class rate says the same
+  thing twice, and scaling the stat term by level was a bigger change than the calibration it fixed.
 - **Mobile background = pause only.** Backgrounding is an in-memory **pause**; a not-running game
   always cold-starts at character select and loads a **fresh** current-depth level — there is **no
   same-layout resume** ([Descent structure](PROGRESSION.md#descent-structure), [Persistence & save format](TECH.md#persistence--save-format) / [Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)). All that remains is a **Phase-0 validation**
   that the pause behaves cleanly ([The one that overrides everything](#the-one-that-overrides-everything)) — a build check, not a decision.
 
 ### Undefined gaps — referenced but not yet designed (need a pass, not just a choice)
-- **The Balor** — only **mechanics** deferred now. *Locked:* uses an existing DawnLike **Demon**
-  sprite (as-is or recolored; no from-scratch art), a full-screen **red-tint** presence effect on
-  approach, **killing it ends the run (victory)**, and **no drop** ([Art & tileset](#art--tileset), [The roster](MOBS.md#the-roster-by-dawnlike-family),
-  [Depth & bands](PROGRESSION.md#depth--bands-50-levels)). Name settled as Balor.
+- **The Balor** — only its **script** is open now. *Locked:* an existing DawnLike **Demon** sprite
+  (as-is or recolored; no from-scratch art), a full-screen **red-tint** presence effect on approach,
+  **killing it ends the run (victory)**, **no drop** ([Art & tileset](#art--tileset), [The roster](MOBS.md#the-roster-by-dawnlike-family),
+  [Depth & bands](PROGRESSION.md#depth--bands-50-levels)), the name, and now the **numbers** — 900 HP,
+  17.6 damage, fire-resistant and radiant-vulnerable, scored against all six kits
+  ([The Balor](MOBS.md#the-balor-scored-against-all-six-kits)). What is undesigned is the **phases and
+  special actions** a Boss carries beyond its statblock ([Archetype behaviours](AI.md#archetype-behaviours)).
 - **Audio** — undesigned; deferred to **Phase 5** ([Roadmap](#roadmap-phased)). Design principle: the game is **fully
   playable muted** ([Quality-of-life features](#quality-of-life-features)), so sound is polish, not a requirement. Any audio must be permissively
   licensed ([Licensing & IP](#licensing--ip-hard-constraints)); source TBD.
-- **Dungeon generation** — **layout system now designed** ([DUNGEON.md](DUNGEON.md)): the gen
-  pipeline, three per-biome generator modes, depth-scaled sizing, rooms/vaults/rubble, stairs +
-  trap-doors, and the connectivity invariant. **Remaining:** the **town-hub tile authoring** (its
-  geography is designed — [Access & layout](TOWN.md#access--layout)) and the balance/perf numbers (sizes, frequencies, stair counts).
+- **Dungeon generation** — **designed through to the algorithm**: the system in
+  [DUNGEON.md](DUNGEON.md) (gen pipeline, three per-biome generator modes, depth-scaled sizing,
+  rooms/vaults/rubble, stairs + trap-doors, the connectivity invariant), and the algorithm itself in
+  [GENERATION.md](GENERATION.md) (pseudocode per stage, every formula, one per-biome constant table, and
+  the town's seeded assembly). **Remaining:** the balance/perf numbers — every constant ships a
+  provisional starting value, so what is open is tuning and measurement, not design.
 - **Named / Unique items** — the **catalogue is settled**: 43 designs, and the tier's rules
   (**band II and deeper, never band I**, no per-run limit, no lockout, a **0.1 → 0.3 weight** on the one
   quality curve, and **Black-Market-only** in town) are locked
@@ -446,28 +460,47 @@ already made are recorded in the design track, [Immediate next steps](#immediate
   slot's Unique, is finished — the 15 weapon Unique sprites, and whether the shield, hands and feet
   slots get Uniques at all ([Deferred / next steps](EQUIPMENT.md#deferred--next-steps) item 3).
 
-### Deferred to the balance/numbers pass — needs a playable build, not a decision
-- Combat/stat constants (modifier steepness, hit/evasion `k`, save formula, armor values,
-  item-power `BASE`/`K`).
-- XP curve + monster XP-by-depth.
-- Ability costs / durations / cooldowns / damage — **tuned per class** (each class gets its own
-  damage + SP/MP-cost pass, to keep the field even and sharpen identity, cf. the Σ=12 role-budget
-  parity) — and exact clvl unlock levels; incl. **Haste** duration, the **run** SP-cost-per-sprint,
-  the **per-class HP/MP/SP `/lvl` growth-rate** magnitudes (incl. the **Warrior/Rogue small-MP**
-  pool), and the **overload → Slowed** threshold/curve.
-- Weapon/armor numbers (dice ranges, accuracy modifiers, armor, weights, prices).
-- Item-rolling specifics: which stats roll on which slot, +N magnitude bands, per-quality drop
-  weights, gear ID-on-drop chance, the **smart-loot** bias weights (item-type + primary/secondary —
-  how hard to lean), and the **armor-family defense↔stat-line split** ([Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)/[Item generation & smart-loot](EQUIPMENT.md#item-generation--smart-loot)).
-- Consumable magnitudes, fuel/hunger rates; **Arrows off-hand effect magnitudes** (types locked, [Accessories & light](EQUIPMENT.md#accessories--light)).
-- Town economy: the CHR buy/sell **price formula**, starting-gold curve, per-shop stock size &
-  restock cadence, Black Market markup, uncurse fee, **Forge (re-roll) fee**, and stash size
-  ([Deferred / next steps](TOWN.md#deferred--next-steps)). *(Day/night is **parked**, not a pending number — [Utilities](TOWN.md#utilities).)*
-- **CHR dump-stat watch:** CHR is kept as the creation-only economy stat, but its value rests on
-  shop stock staying competitive with drops end-to-end ([Stock model](TOWN.md#stock-model--randomized--restocked--depth-scaled)) and a buy/sell
-  spread steep enough to feel. Watch it in the balance pass; if CHR is being universally dumped,
-  the levers are price-spread magnitude, the Black Market gate, or promoting a parked
-  intimidation/summon-potency hook (authority: [Parked / deferred](STATS.md#parked--deferred) dump-stat watch).
+### The numbers pass — **done on paper**, and what genuinely still needs a build
+
+**Every formula in the game is written and every constant carries a provisional `†` value.** The rule
+[GENERATION.md](GENERATION.md) set — *the formulas are the decision, the constants are scaffolding;
+changing a `†` is a balance edit, not a design one* — now governs the whole bible. Nothing here is
+blocked on a decision; the Godot work can be Godot work.
+
+| Area | Where | State |
+|---|---|---|
+| `mlvl(depth)`, XP curve, XP award, pool growth | [scaling spine](PROGRESSION.md#the-scaling-spine--mlvl-and-the-xp-curve) | done |
+| Contest, damage pipeline, resist tiers, crit, armor, statuses, detection, scheduler | [RESOLUTION.md](RESOLUTION.md) | done |
+| Monster statblocks, archetype multipliers, pack sizes, XP multipliers | [Statblocks](MOBS.md#statblocks--what-an-mlvl-buys) | done |
+| Monster behaviour, awareness, pathing, breeding caps | [AI.md](AI.md) | done |
+| Quality curve, `iLvl`, stat lines, smart-loot bias, drop volume | [LOOT.md](LOOT.md) | done |
+| Weapon dice/accuracy, armor values, shield classes | [weapon](EQUIPMENT.md#the-weapon-table) / [armor](EQUIPMENT.md#the-armor-table) tables | done |
+| All 90 ability costs, damage, cooldowns, durations | [Magnitudes](ABILITIES.md#magnitudes--what-every-row-actually-costs-and-does) | done |
+| CHR price formula, starting gold, fees, stock, markup | [The price formula](TOWN.md#the-price-formula) | done |
+| Hunger, light fuel, radii, potion magnitudes | [The clocks and the magnitudes](CONSUMABLES.md#the-clocks-and-the-magnitudes) | done |
+| Race and class budgets | [the matrix](RACES-CLASSES.md#the-raceclass-matrix-rough-values) | asserted |
+
+| The Balor, scored against all six kits | [The Balor](MOBS.md#the-balor-scored-against-all-six-kits) | done |
+| Arrow magnitudes, ID-on-drop, the armour defence↔line split | [arrows](EQUIPMENT.md#accessories--light) / [ID](LOOT.md#identification-on-drop) / [split](EQUIPMENT.md#the-defencestat-line-split) | done |
+| The tile-scale ladder and the map rung | [The scale ladder](TECH.md#the-scale-ladder--and-the-conflict-that-sets-it) | done |
+
+**What still needs a playable build**, and only these:
+
+- **The per-class *feel* pass.** Moving individual ability rows between tiers once there is something
+  to play. The *structural* half is done — [the Balor scoring](MOBS.md#the-balor-scored-against-all-six-kits)
+  found and fixed two rows that made three kits auto-attack — but which tier a row settles in is a
+  judgement about how a class feels in the hand, and nothing else in the list is
+  ([Next steps](ABILITIES.md#next-steps)).
+- **Frame rate and load time on a real mid-range phone** — the [Phase 0 gate](#the-one-that-overrides-everything)
+  itself, plus `SMOOTH_ITER` against the frame budget
+  ([Deferred](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide)). Genuinely hardware
+  questions. *How many tiles fit* was not one, and is settled.
+- **The CHR dump-stat watch is answered on paper and still worth watching in play.** A full descent's
+  selling is worth ~5,800g more at CHR 24 than at CHR 9 — about thirteen and a half deep Epic purchases
+  ([the dump-stat watch, answered](TOWN.md#the-dump-stat-watch-answered)) — so CHR is not a trap at
+  these constants. If the balance pass moves them, that is the figure to re-derive.
+
+*(Day/night is **parked**, not a pending number — [Utilities](TOWN.md#utilities).)*
 
 ### Content authoring — breadth done, specifics not
 - **Sprite-role map — distributed authoring + a manifest ledger.** Each topic doc **owns** the
@@ -509,7 +542,8 @@ already made are recorded in the design track, [Immediate next steps](#immediate
 > **Priority read:** **A** is resolved (background = pause-only; only a Phase-0 validation
 > remains). **B**'s remaining
 > design work is the **Unique naming** pass (dungeon generation is designed — DUNGEON.md; the
-> per-class ability lock-in is done — ABILITIES.md; Balor mechanics + audio are deferred by nature).
+> per-class ability lock-in is done — ABILITIES.md; the Balor's numbers are scored and only its script
+> and audio remain).
 > **C**/**D** shouldn't be touched until there's a playable build — chasing them now is guessing.
 > **E** gates the engine choice and is answered by starting Phase 0.
 
@@ -548,15 +582,16 @@ already made are recorded in the design track, [Immediate next steps](#immediate
    landscape, tested on a real phone. This is Phase 0's real goal — prove Godot is viable on
    mobile web before writing gameplay.
 7. Implement deterministic RNG + a minimal turn loop.
-8. Keep splitting detail into focused docs rather than bloating this plan. *(Design docs — **14**
-   (this plan + 13 topic docs): [DAWNLIKE.md](DAWNLIKE.md) tileset inventory, [COMBAT.md](COMBAT.md) shared combat
-   vocabulary, [MOBS.md](MOBS.md) monster
-   breadth pass, [RACES-CLASSES.md](RACES-CLASSES.md) player roster,
-   [STATS.md](STATS.md) stats/resources/combat system, [ABILITIES.md](ABILITIES.md)
+8. Keep splitting detail into focused docs rather than bloating this plan. *(Design docs — **18**
+   (this plan + 17 topic docs): [DAWNLIKE.md](DAWNLIKE.md) tileset inventory, [COMBAT.md](COMBAT.md) shared combat
+   vocabulary, [MOBS.md](MOBS.md) monster roster + statblocks and [AI.md](AI.md) monster behaviour,
+   [RACES-CLASSES.md](RACES-CLASSES.md) player roster,
+   [STATS.md](STATS.md) stats/resources/combat system + [RESOLUTION.md](RESOLUTION.md) the resolution algorithm, [ABILITIES.md](ABILITIES.md)
    class kits & spell lists, [EQUIPMENT.md](EQUIPMENT.md) weapons, armor & the item model
-   (quality/level & identification), [PROGRESSION.md](PROGRESSION.md) depth/descent/leveling,
+   (quality/level & identification) + [LOOT.md](LOOT.md) the loot-rolling algorithm, [PROGRESSION.md](PROGRESSION.md) depth/descent/leveling,
    [CONSUMABLES.md](CONSUMABLES.md) potions/scrolls/food/light,
-   [TOWN.md](TOWN.md) town & shops, [DUNGEON.md](DUNGEON.md) generation,
+   [TOWN.md](TOWN.md) town & shops, [DUNGEON.md](DUNGEON.md) dungeon content +
+   [GENERATION.md](GENERATION.md) the generation algorithm,
    [TECH.md](TECH.md) architecture/engineering, [UI.md](UI.md) UI/controls/presentation.)*
 9. **Doc hygiene — hold the line, it is already met.** Docs state the current design in place, with
    no dated stamps and no "why we changed it" change-history asides (the maintenance convention at
@@ -569,7 +604,12 @@ already made are recorded in the design track, [Immediate next steps](#immediate
 **Design track (parallel to build)** — breadth/system passes done; all numbers deferred to a
 balance pass. Each links its doc:
 - **Combat vocabulary** (damage types, statuses + saves, archetypes, summons) → [COMBAT.md](COMBAT.md)
-- **Monsters** → [MOBS.md](MOBS.md) (families, bands; tagged in the COMBAT vocabulary)
+- **Monsters** → [MOBS.md](MOBS.md) (families, bands; tagged in the COMBAT vocabulary) — every number a
+  creature has is `mlvl(depth)` through an [archetype multiplier](MOBS.md#the-archetype-multipliers), so
+  no creature carries a hand-authored statline
+- **Monster behaviour** — the awareness state machine (dormant → hunting → searching), one shared flow
+  field for the whole floor, per-archetype behaviour, and the deliberate near-absence of fleeing
+  → [AI.md](AI.md)
 - **Races & classes** (5 races × 6 classes, any combo) + rough matrix → [RACES-CLASSES.md](RACES-CLASSES.md)
 - **Stats / resources / combat** (6 stats incl. CHR; **each class has a primary + secondary stat**; HP/Mana/Stamina — every class uses all three, each pool = a **per-class growth rate × level + a universal stat term** (HP←CON · MP←INT+WIS/2 · SP←DEX+STR/2); **1 action = 1 turn** and **one attack per turn** — blows/attack-speed retired, multi-turn actions use reload/channel; tempo from Haste/Slow; armor → **Stealth/detection**, Evasion pure DEX) → [STATS.md](STATS.md)
 - **Class kits & arcane/divine spells** — **locked in per class**: six self-contained kits, **15 slots
@@ -582,7 +622,7 @@ balance pass. Each links its doc:
   condition and no ability targets an ally, because there are none → [ABILITIES.md](ABILITIES.md)
 - **Weapons & armor** (class primary weapons; wands/staffs as Mage implements; **main-hand/off-hand loadout windows + weapon-set swap**; **one attack/turn** with an **accuracy↔variance** spread per category; **ranged = bow (1/turn) / crossbow (fire-now, reload-next), firing is free — no ammo**; **thrown = non-consumable 2H set**; **Arrows = off-hand gear item, 6 physical effects**; **5 armor families** cloth→plate (the mechanical windows) with **cosmetic material tiers**; **shields = 3 weight classes** leather/wooden/metal, riding the same carry→Slowed and stealth axis as the body slot; mining cut to aesthetic) → [EQUIPMENT.md](EQUIPMENT.md)
 - **Depth / descent / leveling** (50 floors, regenerating, clvl 30 decoupled, combat-stats-from-gear, Casual/Hardcore, per-level checkpoint saves) → [PROGRESSION.md](PROGRESSION.md)
-- **Item quality × level + identification** (items carry **attack/armor/stats only** — no affixes/brands/resists; **7 quality tiers cursed→Unique**, iLvl 1–30; gear rolls a **primary + secondary(class secondary or CON) stat line**; **smart loot** biases rolls to your class; **material tiers are cosmetic** and now **sprite-bound**, with wand/tome/ring/amulet as **no-tier randomized-appearance** slots and **arrows no-tier *and* not randomized** (their icon's one axis is spent telling six effects apart); **every tier including Unique rolls off one weighted quality curve** — no side-channel chance, no hand-placement — where **Legendary and Unique are depth-gated out of band I** and Unique runs a 0.1 → 0.3 weight thereafter, with **no per-run limit and no lockout**; the family sets the armor window + body-armor's stat pool) → [Material tiers](EQUIPMENT.md#material-tiers--cosmetic-sprite-ladders)–[Gear identification](EQUIPMENT.md#gear-identification)
+- **Item quality × level + identification** (items carry **attack/armor/stats only** — no affixes/brands/resists; **6 quality tiers Common→Unique** with the **curse as an orthogonal flag over all of them**, iLvl 1–30; gear rolls a **primary + secondary(class secondary or CON) stat line**; **smart loot** biases rolls to your class; **material tiers are cosmetic** and now **sprite-bound**, with wand/tome/ring/amulet as **no-tier randomized-appearance** slots and **arrows no-tier *and* not randomized** (their icon's one axis is spent telling six effects apart); **every tier including Unique rolls off one weighted quality curve** — no side-channel chance, no hand-placement — where **Legendary and Unique are depth-gated out of band I** and Unique runs a 0.1 → 0.3 weight thereafter, with **no per-run limit and no lockout**; the family sets the armor window + body-armor's stat pool) → [Material tiers](EQUIPMENT.md#material-tiers--cosmetic-sprite-ladders)–[Gear identification](EQUIPMENT.md#gear-identification)
 - **Consumables** (potions/scrolls/food/light/**keys**/the **Waystone** — **exactly two item categories**,
   split **equip vs use**, so treasure is **gold on pickup**, never an item; **no consumable ammo**; the
   light slot is one ladder by fuel: consumable torch → five refillable lantern tiers → the **Magic Lamp
@@ -590,12 +630,15 @@ balance pass. Each links its doc:
   lock — door or chest — **stockpiled and spent where you choose**, the one item gold cannot buy, and
   what keeps a caster from being walled out of a vault) → [CONSUMABLES.md](CONSUMABLES.md)
 - **Town & shops** (**5 shops + Home**; randomized+restocked+depth-scaled stock; **no ordinary shop ever stocks a Unique — the Black Market alone can roll one, at very low odds**, which is CHR's endgame payoff; CHR economy; ID altar / uncurse / **Forge** / **stash** / **bed**; day/night parked) → [TOWN.md](TOWN.md)
-- **Cursed items** (the quality tier below common — negative stats + locks on equip) → [Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common)
+- **The curse** (a flat 15% flag riding *any* quality — locks the slot and delivers 75% until cured; the cure restores the item completely, so it costs gold and tempo, never the item) → [The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)
 - **Dungeon generation** — biomes + **layout system designed** (pipeline, per-biome generators,
-  depth-scaled sizing, stairs, vaults, connectivity); numbers deferred → [DUNGEON.md](DUNGEON.md)
+  depth-scaled sizing, stairs, vaults, connectivity) → [DUNGEON.md](DUNGEON.md)
+- **The generation algorithm** — pipeline pseudocode, a formula per stage, one per-biome constant table
+  covering every biome and sub-biome, and the town's **seed-assembled** DL0; constants provisional,
+  Phase-0-measured → [GENERATION.md](GENERATION.md)
 
 **Next:** the last of the [Open questions & deferred work](#open-questions--deferred-work)-B design work — the **Unique naming** pass.
-(*Dungeon generation*, *cursed items*, *town/shops*, *summons/companions*, and the *per-class ability
+(*Dungeon generation*, *the curse*, *town/shops*, *summons/companions*, and the *per-class ability
 lock-in* are **done**.) Then the balance pass (all numbers, once there's a playable
 build) — and the Phase 0 build itself.
 

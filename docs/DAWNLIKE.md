@@ -247,10 +247,13 @@ wands ✅, rings ✅, amulets ✅, food ✅, light sources ✅, money/gems ✅, 
 > - **The four lighting levels are free art for the FOV model.** A remembered-but-unlit tile can render
 >   `dim`/`dark` where a visible one renders `bright`/`lit` ([Rendering & camera](TECH.md#rendering--camera)),
 >   with no shader and no recolor.
-> - **Two peering dialects, not one.** `Wall` and `Pit` name their variants `left/right/up/down`;
->   `Floor` and `Hill` use compass notation (`-n`, `-e`, `-ne`, `-nse`, `-c`, `-alone`). Both encode the
->   same idea — which neighbours match — so a packer can derive Godot terrain **peering bits** from the
->   filename, the same trick that let `-young` derive its adult. It just has to speak both dialects.
+> - **Two peering dialects, and they are inverses of each other.** `Wall` and `Pit` name the sides that
+>   **connect** (`left/right/up/down`, plus `center` and `flat`); `Floor` and `Hill` use compass notation
+>   (`-n`, `-s`, `-w`, `-e` in that order, plus `-c`) naming the sides that are **edges**. So `-c` is
+>   solid interior and `-nswe` is an isolated tile — the reading that looks natural is the wrong one, and
+>   a packer that assumes one dialect for both produces a floor that is subtly inside-out. Both are still
+>   Godot terrain **peering bits** derivable from the filename, the same trick that let `-young` derive
+>   its adult; it just has to speak both dialects and invert one of them.
 >
 > So the binding unit is a **family**, not a sprite: pick 12-ish wall themes and floor themes per biome
 > and the 13 variants come along. That is why the biome table in [DUNGEON.md](DUNGEON.md) names *materials*
@@ -464,7 +467,7 @@ if any output moved by a byte. Run it before committing a pipeline change.
 Nothing is ignored on licence grounds, and nothing needs to be — `.gitignore` holds only the throwaway
 review renders. Everything else stays tracked and diff-reviewable: the tooling (`spritebake.js`,
 `mobs.js`, `npcs.js`, `terrain.js`, `effects.js`, `gui.js`, `edits.js`, `sdsfont.js`, `glyphbake.js`,
-`rename.js`, `packsheets.js`, `review.js`),
+`rename.js`, `packsheets.js`, `review.js`, `scenes.js`),
 the recolor spec, and the manifest ledger.
 
 ### Rebuilding after a clone — nothing to fetch
@@ -640,10 +643,25 @@ it was tractable is that **the unit of decision is a family, not a sprite**: eve
   renders stone tile cyan, `dusk` rims dirt red), so an FOV that leans on it shifts hue, not just
   value. `night` is the usable dark step; the middle two are better spent on a day/night cycle
   ([the town's pinned step](TOWN.md#the-town-terrain-package--one-shell-six-kits)) than on visibility.
-- **Peering** — the `left-right-up` and compass suffixes say *which neighbours match*, i.e. Godot terrain
-  peering bits, derivable from the filename at pack time. `Wall`/`Pit`/`Ore`/`Fence` use the
-  `left/right/up/down` dialect; `Floor`/`Hill`/`Tree` use compass (`-n`, `-ne`, `-nswe`). The packer has to
-  speak both.
+- **Peering** — the suffixes are Godot terrain peering bits, derivable from the filename at pack time, but
+  the dialects say **opposite** things and there are **three**, not two. `Wall`/`Pit`/`Ore`/`Fence` use
+  `left/right/up/down` for the sides that **connect**; `Floor`/`Hill` use compass (`-n`, `-ne`, `-nswe`)
+  for the sides that are **edges** — `-c` interior, `-nswe` isolated; and `Tree` is **diagonal only**,
+  `nw ne sw se`, naming the exposed **corners**, with `-dense` for a fully interior tile. A canopy only
+  needs its corners rounded, which is why it peers where a floor does not. Speak all three, invert one.
+- **`Tree` is overlay art — except for `-dense`, and that exception is a trap.** Every variant carries a
+  transparent index 0 (`#000000` + `tRNS`) and composites over the floor beneath: the isolated
+  `nw-ne-sw-se` tile is **40% clear**, the fungus one **54%**. But **`-dense` alone has no `tRNS` at
+  all** and is fully opaque — correctly, since a canopy interior has nothing to show through, so the
+  artist filled it with the ground it sits on (`light-oak-dense` is grass-green and grey;
+  `light-pine-dense` carries `#597dcf`, sky).
+
+  The trap is that `-dense` is the tidiest name in the family and the obvious one to reach for when you
+  just want "a tree". Ask for it unconditionally and **every tree becomes an opaque square carrying a
+  backdrop that is not the floor it is standing on** — which looks like sprites that do not match, and is
+  the same defect whichever floor you pair it with. The fix is not a pairing table; it is to **compute the
+  diagonal peering key** and let `-dense` appear only where it is genuinely interior. Flora is drawn
+  **over** the floor, never instead of it.
 
 **Families are matched by substring**, which is the one mechanism that copes with every dialect at once —
 `acid-wall` matches `bright-acid-wall-center` and `dark-acid-wall-flat` alike, so neither axis needs
@@ -658,7 +676,7 @@ genuine **tie** (two keys of equal length disagreeing), which is the one case pr
 
 **The biggest exclusion is the least interesting one:** `Hill` and `Map` in full, plus 16 of `Tree`'s 22
 species — 569 sprites of overworld terrain. Neomoria is a 50-floor dungeon plus one surface town, so there
-is no world map to put them on. The `Tree` species kept are the two cavern fungi (the Overgrown sub-theme)
+is no world map to put them on. The `Tree` species kept are the two cavern fungi (the Overgrown sub-biome)
 and oak/pine for the town.
 
 > **A terrain sheet is not exclusively terrain's.** `Decor_candle` is the torch's hand-edit base, owned by
@@ -828,14 +846,15 @@ The constraints, none of them optional:
   one, so no re-include pattern is needed to keep them ([the working space](#the-dawnlike-working-space)).
   They are design decisions, not assets. The generated PNGs and `recolor-sheet.png` are not.
 - `review.js` — builds **`review.html`**, the **universal sprite viewer**: every decision the pipeline has
-  made, on one page. **Five tabs, one per content domain**, matching the topic docs that own them:
+  made, on one page. **Six tabs, one per content domain**, matching the topic docs that own them:
 
   | Tab | Owns | Holds |
   |---|---|---|
   | **Player** | [RACES-CLASSES.md](RACES-CLASSES.md#player-sprite-role-map) | one section per **playable class** and nothing else — six of them, each showing its four facings as animated walk cycles. Five resolve to `named/`; `Priest` resolves to `generated/`, since it is the one figure we authored |
   | **Equipment** | [EQUIPMENT.md](EQUIPMENT.md) · [CONSUMABLES.md](CONSUMABLES.md) | the six ladder sections (base sprite, then its five tiers, with the material colours as chips), then the slots that deliberately have **no** ladder — tomes & wands, rings & amulets, ammunition, unique armour, the potion/scroll/food pools |
   | **Mobs** | [MOBS.md](MOBS.md) | the bestiary by [roster family](MOBS.md#the-roster-by-dawnlike-family) rather than by sheet, each mob's **young stage drawn to its left** so the pair reads young → adult. Also the unbound `Player` sheet, which is the **NPC/townsfolk pool** rather than the player's art |
-  | **Biomes** | [DUNGEON.md](DUNGEON.md) | the biome ladder as a plan table, then the unbound terrain pool grouped by source sheet — the working surface for the terrain pass |
+  | **Scenes** | [GENERATION.md](GENERATION.md) | **a full carved level per biome, ordered by depth, town first** — the only tab that is not a catalogue. It runs `scenes.js`, a compact implementation of the generation pipeline, so what it shows is generator *output*: sized by the depth formula at the depth each biome is shown at, populated by the same Stage-7 counts, carved by the same three modes and resolved through the same peering rules. One level at a time behind a picker, **drag to pan, wheel to zoom**, and hovering a cell names the sprite under the pointer. Stills only — no turns, no FOV, no pathing |
+  | **Biomes** | [DUNGEON.md](DUNGEON.md) | the terrain pass grouped by **role category** (wall / floor / pit / …) rather than by source sheet, plus the biome ladder as a plan table — the catalogue the Scenes tab draws from |
   | **UI** | [UI.md](UI.md) | the `GUI` and `Icons` sheets — the one group whose art divides by **alpha** rather than by subject: the opaque panel pieces target a Godot Theme, the transparent overlays the tile atlas ([The two kinds of GUI art](UI.md#the-two-kinds-of-gui-art)) |
 
   > **The class figures need their own grouping, and it's worth knowing why.** A facing's four-frame walk
@@ -858,8 +877,30 @@ The constraints, none of them optional:
   That last one is a review tool rather than decoration: Godot's `TileSetAtlasSource` animates tiles off
   this same two-frame pair, so what plays in the page is what ships.
 
+  > **`scenes.js` is a second implementation of [GENERATION.md](GENERATION.md), and that is the point as
+  > well as the risk.** It is the only *executable* check on the spec: a wrong peering rule or a missing
+  > variant shows up as a hole in a wall, where in prose it shows up as nothing at all. Building it caught
+  > three real spec errors — a connectivity pass the doc ordered correctly and the preview had skipped; the
+  > interaction between "no wall cell with fewer than two wall neighbours" and a carve whose 1-cell pillars
+  > are legitimately `flat`; and a sub-biome floored on `tile/ice`, which is a **single sprite** and so drew
+  > one unpeered tile across a whole level. That last one is worth the warning it now carries in the tool:
+  > it produced no missing role and no fallback report, because `tile/*` resolution legitimately asks for the
+  > sheet's one unsuffixed variant. A preview only catches what it is *asked* to notice. It is also a **drift
+  > risk**: change the doc and this does not follow by itself. The doc is authoritative; this is its preview. It owns no
+  > `manifest.csv` rows and writes no files, so unlike every other tool beside it, it is not a stamping
+  > tool and cannot disagree with the ledger about what exists.
+
   Every sprite is embedded as a `data:` URI, so the file is entirely self-contained — **open it straight
-  in a browser**, no server and no asset paths — at the cost of ~2.6 MB once the unbound pools are in.
+  in a browser**, no server and no asset paths — at the cost of ~3 MB once the unbound pools are in.
+
+  > **The Scenes tab is a canvas, and that is what makes full levels affordable.** Nine full levels are
+  > ~34,000 cells; as DOM elements that is tens of thousands of nodes and over a megabyte of markup, and
+  > panning over it crawls. Instead each level ships as a **tilemap of integer ids** against a shared
+  > 619-tile atlas, and the page paints it into two offscreen canvases — frame 0, and frame 1 with only the
+  > ~370 animated cells repainted over a copy. Pan and zoom are then one `drawImage` transform and animation
+  > is a source swap. The result is **170 KB of level data for 34,213 cells** — less than the 233 KB of markup
+  > the previous 5,330-cell snippets cost, for over six times the content. The hover inspector stores nothing
+  > per-cell either: a cell already holds its tile ids, so the label is a lookup into a name table.
   Inactive tabs are `hidden`, so only one panel ever lays out and switching stays instant despite ~5,200
   images. `node review.js` regenerates it and prints a `file://` URL. **The HTML is disposable output,
   the script is the artefact**, which is why only the script is tracked (and the HTML is `.gitignore`d

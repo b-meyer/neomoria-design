@@ -141,25 +141,43 @@ Concrete starting numbers for the two-layer system in [STATS.md](STATS.md). **Al
 rough and tunable** — set for *identity and relative feel*, not balance. Final tuning is the
 balance pass.
 
+> **The budgets below are checked, not just stated.** Every rule in the table that follows — stat mods
+> summing to zero per race and staying within ±5, the growth table's deviations netting to zero,
+> every class's growth budget summing to 150,
+> Stealth/Perception summing to about zero, no race negative on both INT and WIS or both DEX and STR,
+> and every class's role budget summing to 12 — is asserted by the
+> [balance harness](TECH.md#the-balance-harness). A budget stated in prose and never verified is one
+> that drifts on the next edit, and these are the numbers most likely to be edited casually.
+
 ### Races
-Stat mods feed creation scores; `HP/lvl` is the `raceHP` term in the HP formula; Stealth/Perc
-are baseline leans (added to class growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not
-gear-boosted — [The six stats](STATS.md#the-six-stats)).
+**Race reaches the statline twice, and the two halves are different currencies.** A **creation mod**
+is applied to the roll, so race is full value at clvl 1 and picking one visibly shifts your stats. A
+**growth mod** ([below](#stat-growth--the-matrix)) then scales the class's growth column, so the
+advantage widens across a run instead of washing out. Stealth/Perc are baseline leans (added to class
+growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gear-boosted —
+[The six stats](STATS.md#the-six-stats)) and therefore appears in the creation table alone.
 
 > **Every axis here is budgeted, and the budgets are not the same size.** Sizing them by what each axis
-> actually moves is the whole point: a race stat mod is worth about **one modifier point** and is ~10%
-> of an endgame score once gear lands ([Scale & modifier](STATS.md#scale--modifier)), while **`HP/lvl` multiplies by thirty
-> levels** and no gear can grant it. Budgeting the stat mods alone would police the smallest lever in
-> the table and leave the largest free.
+> actually moves is the whole point: a creation mod is a one-off worth up to five points of a starting
+> score, where a **growth mod compounds across the whole matrix** and no gear can grant it. Budgeting
+> the creation mods alone would police the smaller lever and leave the larger free.
 >
 > | Axis | Budget | Why |
 > |---|---|---|
-> | **Stat mods** | **sum to 0 per race**, each within **±3** | Creation is a fixed **60-point** roll ([Scale & modifier](STATS.md#scale--modifier)); net-zero is what keeps every race on the same 60. Small in effect, but a real job |
-> | **`HP/lvl`** | **spread capped at ±1**, summing to 0 | ×30 levels and gear-unreachable, so a spread of 2 is already a **60 HP** swing against a total *class* spread of 120. Every further point hands race another quarter of the game's durability range |
+> | **Creation stat mods** | **sum to 0 per race** across all six stats, each within **±5** | Creation is a fixed **90-point** roll ([Scale](STATS.md#scale--the-score-is-the-number)); net-zero is what keeps every race on the same 90. CHR belongs here because it is a creation currency like the rest of the row |
+> | **Growth mods** | **deviations sum to 0 per race**, over the five growable stats | Compounds all run and is gear-unreachable, so it is the larger lever. Expressed as a **proportion** of the class's own growth, never a flat number — see below |
 > | **Stealth / Percep** | sum to ~0 | Run-long: skills grow by level, not gear, so a roster that leans positive inflates every character against the floors |
 > | **Infravision** | one-directional, magnitude kept small | Nobody sits below baseline, so it is inflation by construction (defined below) |
 > | **Intrinsics** | **exactly two per race**, on **different systems**, **at least one spanning the run** | Stops "one intrinsic" covering both fey-mind and a Perception nudge, and stops a race's whole identity expiring |
 > | **CHR** | its own line — priced high, not as a dump | The **only** stat gear never touches ([The six stats](STATS.md#the-six-stats)), so it is a run-long economic multiplier the player cannot buy back |
+>
+> **`HP/lvl` is gone as an axis.** It was a ±15% share of a per-class Health rate, and that rate no
+> longer exists ([Resources](STATS.md#resources--three-first-class-pools)) — against a pool that is
+> nothing but its stat term, it would have been worth about ±4 Health for an entire run. Race
+> durability moved into the **CON column of the growth table**, which is one race mechanism instead of
+> two and still scales, because the CON term now carries all of Health's growth rather than a margin on
+> top of a rate. Measured on a clvl-30 Warrior that is **Dwarf 324 · Human 288 · Elf 262** — a real
+> spread, and one no gear line hands back.
 >
 > **Two composition rules bound how lopsided a race may be.** **No race is negative on both INT and
 > WIS** — those are the casting stats for *four* class slots (Mage, Priest, Ranger-2nd, Paladin-2nd),
@@ -174,35 +192,40 @@ gear-boosted — [The six stats](STATS.md#the-six-stats)).
 > multipliers, wards, mobility abilities or damage-type resistance — the Orc's **Berserk** is the one
 > damage-side intrinsic in the roster, and it is melee-only and paid for with risk.
 
-| Race | STR | DEX | CON | INT | WIS | CHR | Σ | HP/lvl | Infra | Stealth | Percep | Owns | Intrinsics |
-|------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|---|------------|
-| **Human** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | +0 | — | 0 | 0 | *all three, shallowly* | **Even-tempered** — **+1 to Fortitude, Reflex *and* Will**: no lean, and no hole either. **Fast learner** — **+X% XP** (levels quicker, felt most **early**; not an XP tax on anyone else, [Character leveling](PROGRESSION.md#character-leveling)) |
-| **Elf** | −3 | +1 | −2 | **+3** | +1 | 0 | 0 | −1 | 30 | +1 | +2 | **Will** | **See invisible.** **Fey-minded** — immune to magical **Sleep**, strong resist vs **charm / confusion / fear** (magnitudes → balance pass). The mind-defense race — but **magical blind, gaze-paralyze, and psychic *damage* still land** |
-| **Halfling** | −3 | **+3** | −2 | 0 | −1 | **+3** | 0 | −1 | 40 | **+3** | 0 | **Reflex** | **Lucky** — +Reflex saves. **Fortune** — the **quality roll** on drops leans richer ([The quality ladder](EQUIPMENT.md#the-quality-ladder)); luck expressed on loot rather than on a second save |
-| **Dwarf** | +2 | −1 | +1 | −2 | +1 | −1 | 0 | **+1** | 50 | −2 | +1 | **Fortitude** | **Stout** — +Fortitude saves; the stonecunning eye for secret doors and stonework rides its Percep. **Armor-born** — worn-armor weight is exempt from the carry→Slowed threshold ([Turn economy](STATS.md#turn-economy--1-action--1-turn)), so it wears the heaviest armor unpenalized |
-| **Orc** | **+3** | 0 | +1 | −2 | **0** | −2 | 0 | **+1** | 30 | −1 | −2 | *none — the control magnet* | **Thick hide** — flat 10% reduction vs all **typed (non-physical)** damage (the 9 elemental/magical types — [Damage types](COMBAT.md#damage-types); **physical hits full**); a flat mitigation layer, not a COMBAT resist tier. **Berserk** — **melee** damage scales with missing HP, up to +25% near death |
-| | | | | | | | | **Σ 0** | | **+1** | **+1** | | |
+**Creation mods** — applied to the roll, netting to zero across all six stats:
+
+| Race | STR | DEX | CON | INT | WIS | CHR | Σ | Infra | Stealth | Percep | Owns | Intrinsics |
+|------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|---|------------|
+| **Human** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 | *all three, shallowly* | **Even-tempered** — **+1 to Fortitude, Reflex *and* Will**: no lean, and no hole either. **Fast learner** — **+X% XP** (levels quicker, felt most **early**; not an XP tax on anyone else, [Character leveling](PROGRESSION.md#character-leveling)) |
+| **Elf** | −5 | +2 | −3 | **+5** | +1 | 0 | 0 | 30 | +1 | +2 | **Will** | **See invisible.** **Fey-minded** — immune to magical **Sleep**, strong resist vs **charm / confusion / fear** (magnitudes → balance pass). The mind-defense race — but **magical blind, gaze-paralyze, and psychic *damage* still land** |
+| **Halfling** | −5 | **+5** | −3 | 0 | −2 | **+5** | 0 | 40 | **+3** | 0 | **Reflex** | **Lucky** — +Reflex saves. **Fortune** — the **quality roll** on drops leans richer ([The quality ladder](EQUIPMENT.md#the-quality-ladder)); luck expressed on loot rather than on a second save |
+| **Dwarf** | +3 | −2 | +2 | −3 | +2 | −2 | 0 | 50 | −2 | +1 | **Fortitude** | **Stout** — +Fortitude saves; the stonecunning eye for secret doors and stonework rides its Percep. **Armor-born** — worn-armor weight is exempt from the carry→Slowed threshold ([Turn economy](STATS.md#turn-economy--1-action--1-turn)), so it wears the heaviest armor unpenalized |
+| **Orc** | **+5** | 0 | +2 | −4 | **0** | −3 | 0 | 30 | −1 | −2 | *none — the control magnet* | **Thick hide** — flat 10% reduction vs all **typed (non-physical)** damage (the 9 elemental/magical types — [Damage types](COMBAT.md#damage-types); **physical hits full**); a flat mitigation layer, not a COMBAT resist tier. **Berserk** — **melee** damage scales with missing HP, up to +25% near death |
+| | | | | | | | | | **+1** | **+1** | | |
 
 **Per-race identity (rationale):**
 - **Human** — the **true baseline**, and *even* rather than empty. Flat on every stat and every skill,
   it carries **two** perks like everyone else and they sit at opposite ends of the run: the XP edge
   pays early, and **+1 to all three saves** pays late, when control density is highest. That pairing is
   the whole design — see the watch below.
-- **Elf** — the frail, slight **arcane** race: top INT (**+3**, and INT is double-weighted for Mana),
-  keen-eyed (WIS +1, Percep +2), paid for with **STR −3**, CON −2 and −1 HP/lvl. Its **fey-minded**
-  intrinsic is its second pillar and the reason it owns **Will**.
-- **Halfling** — **glass-nimble**: the DEX +3 / Stealth +3 signature and a **+Reflex** luck save on a
-  frail body (CON −2, HP/lvl −1). **STR −3 means it carries the least in the game** — the small-folk
-  drawback is priced in the statline, not waived by an intrinsic. Its second perk is **Fortune**, the
-  same luck pointed at the loot table, and its **CHR +3** makes it the roster's merchant outright. It
-  pays for that in **WIS −1**: quick, lucky and impulsive rather than considered — the one race the
-  Priest's own stat is short on, and the reason the Priest is no longer a class every race plays
-  equally well (below).
-- **Dwarf** — the **defensive wall**, now built where gear cannot amplify it: **HP/lvl +1**,
-  **armor-born** free heavy armor, and **Stout** on the Fortitude line. CON sits at only +1 because
-  race CON barely moves HP at all — `CONmod` is added **once** while `raceHP` multiplies by level, so a
-  race CON line is worth about a single hit point. Pays in DEX −1, INT −2 and Stealth −2.
-- **Orc** — the **offensive brute**: STR +3, **Berserk**'s damage ramp, and **Thick hide** (typed
+- **Elf** — the frail, slight **arcane** race: top INT (**+5** at creation and **×1.30** on growth, and
+  INT is double-weighted for Mana), keen-eyed (WIS +1, Percep +2), paid for with **STR −5**, CON −3 and
+  a **×0.85 CON** growth lean. Its **fey-minded** intrinsic is its second pillar and the reason it owns
+  **Will**.
+- **Halfling** — **glass-nimble**: the DEX +5 / Stealth +3 signature, a **×1.40 DEX** growth lean — the
+  sharpest single number in either race table — and a **+Reflex** luck save on a frail body (CON −3,
+  ×0.90 CON). **STR −5 means it carries the least in the game** — the small-folk drawback is priced in
+  the statline, not waived by an intrinsic. Its second perk is **Fortune**, the same luck pointed at the
+  loot table, and its **CHR +5** makes it the roster's merchant outright. It pays for that in **WIS −2**:
+  quick, lucky and impulsive rather than considered — the one race the Priest's own stat is short on,
+  and the reason the Priest is no longer a class every race plays equally well (below).
+- **Dwarf** — the **defensive wall**, built where gear cannot amplify it: a **×1.25 CON** growth lean,
+  **armor-born** free heavy armor, and **Stout** on the Fortitude line. Its durability is deliberately
+  a *share* of whatever CON its class already buys rather than a flat grant — a Dwarf Paladin, on the
+  roster's largest CON column, gets the most out of it and a Dwarf Mage the least, which is the shape
+  race identity is supposed to have. Pays in DEX −2 (**×0.80**), INT −3 (**×0.75**) and Stealth −2.
+- **Orc** — the **offensive brute**: STR +5 and a **×1.30 STR** growth lean, **Berserk**'s damage ramp,
+  and **Thick hide** (typed
   mitigation), carried on the roster's **worst saves** — the only race that owns none. **WIS is 0, not
   negative**: a race down on both INT and WIS is rough for four classes at once, and the Orc was the
   only one doing it. Out-hits everything; gets crowd-controlled.
@@ -238,6 +261,17 @@ gear-boosted — [The six stats](STATS.md#the-six-stats)).
 > it **multiplies the radius of any light source you carry** ([Light & vision](CONSUMABLES.md#light--vision-light)) — the same torch
 > reaches further for a Dwarf than for a Human.
 >
+> **It is the *race* half of the dark build, sitting under the class half.**
+> [Perception](STATS.md#skills--stealth--perception-kept) tells you where things *are* without a light; infravision is what
+> lets you **act** on that without one, because targeting is gated by vision and sensing never is. So
+> a lightless character is informed by its class and armed by its race — and an infravision race makes
+> a materially better Rogue than a Human does, which is the intended shape: this is one of the axes
+> gear cannot reach, and race identity is supposed to live in exactly those.
+>
+> **The multiplier compounds with the [light dial](CONSUMABLES.md#a-light-source-is-a-dial-not-a-fixed-radius), and that is the point.**
+> A Dwarf running a lamp dimmed to 3 sees 3.9 tiles for the Stealth cost of 3 — it buys back part of
+> what dimming gave away, so the races that want to be dark are the races best at being dark.
+>
 > | Race | Infra | Sight in true darkness | Light radius |
 > |---|:--:|:--:|:--:|
 > | **Human** | — | 0 | **×1.0** — the baseline |
@@ -259,28 +293,31 @@ gear-boosted — [The six stats](STATS.md#the-six-stats)).
 > compounds too hard, switch to a flat **`+N` tiles** and the identity survives intact.
 
 > **Dwarf vs Orc — defense vs offense (the split, made sharp).** Both are STR heavies, but they
-> diverge hard, and **neither buys its durability with CON any more**. **Dwarf** survives through
-> **HP/lvl +1, free heavy armor (armor-born) and Stout on the Fortitude line** — the soak wall that
-> holds a line and shrugs the poison, disease, bleed and stun that nothing else answers; its cost is
-> DEX −1, INT −2, Stealth −2 and **no guard on Will**, so it can still be feared or charmed off its
-> feet. **Orc** shrugs a **flat 10% off all *typed* (non-physical) damage** —
-> elements, poison, necrotic, magic — but takes **physical in full**, and kills through **STR +3 +
-> Berserk** that ramps as it bloodies. Its cost is the **worst saves in the roster** — the only race
-> owning none — so it's a **control magnet**: fear/charm/stun it before Berserk snowballs, or it
-> runs you over. Percep −2 also means it walks into ambushes the Dwarf spots. Note Thick hide is a
-> *scaling* defense — near-dead weight in the physical early game, increasingly relevant as the
-> elemental/caster/undead bands deepen (matching the "resists start mattering" curve, [Depth bands](MOBS.md#depth-bands)).
-> The two now sit **level on raw HP** (both HP/lvl +1, CON +1) and split on *how* they refuse to die:
+> diverge hard. **Dwarf** survives through a **×1.25 CON growth lean, free heavy armor (armor-born)
+> and Stout on the Fortitude line** — the soak wall that holds a line and shrugs the poison, disease,
+> bleed and stun that nothing else answers; its cost is DEX −2, INT −3, Stealth −2 and **no guard on
+> Will**, so it can still be feared or charmed off its feet. **Orc** shrugs a **flat 10% off all
+> *typed* (non-physical) damage** — elements, poison, necrotic, magic — but takes **physical in full**,
+> and kills through **STR +5 with a ×1.30 growth lean + Berserk** that ramps as it bloodies. Its cost
+> is the **worst saves in the roster** — the only race owning none — so it's a **control magnet**:
+> fear/charm/stun it before Berserk snowballs, or it runs you over. Percep −2 also means it walks into
+> ambushes the Dwarf spots. Note Thick hide is a *scaling* defense — near-dead weight in the physical
+> early game, increasingly relevant as the elemental/caster/undead bands deepen (matching the "resists
+> start mattering" curve, [Depth bands](MOBS.md#depth-bands)).
+> The two sit **close on raw HP** (Dwarf ×1.25 CON, Orc ×1.15) and split on *how* they refuse to die:
 > the Dwarf through armor and the Fortitude line, the Orc through typed mitigation and killing faster.
 > That's the split working as intended — Dwarf outlasts, Orc out-hits.
 >
-> **Why the Dwarf's durability sits in `HP/lvl` and not in CON.** `CONmod` is added to Health **once**,
-> while `raceHP` multiplies by level ([Resources](STATS.md#resources--three-first-class-pools)) — so across thirty levels a single
-> point of `HP/lvl` is worth about thirty times what a point of race CON is. Putting the Dwarf's
-> tankiness in
-> **HP/lvl, armor-born and Stout** rather than in CON also stops it compounding with gear, since CON is
-> the universal secondary line every class can chase ([Smart loot](EQUIPMENT.md#smart-loot--class-aware-rolls-a-soft-bias-not-a-filter)) and `HP/lvl` is
-> something no item can grant. Same tank, shaped instead of flat.
+> **The Dwarf's durability is a *share*, not a flat grant, and that is the property to preserve.** It
+> scales whatever CON its class already buys, so it is worth most on the Paladin's 58-point CON column
+> and least on the Mage's 6 ([the matrix](#stat-growth--the-matrix)). That is deliberate: a flat term
+> would tax the frail classes hardest and hand the durable ones a rounding error, which is exactly the
+> failure the retired `HP/lvl ±15%` was introduced to fix and which a proportional lean gets for free.
+>
+> **It does now compound with gear, and that is a change of rule.** Race CON and gear CON land on the
+> same line, where the old `HP/lvl` was gear-unreachable by construction. The reason that is acceptable
+> is that a proportional lean is bounded by the class's own column — it multiplies what the class
+> chose, so it cannot run away the way a flat additive term stacked on a gear-fed line could.
 >
 > *(Balance-pass flags: the Orc **10% / 25% magnitudes** and whether **Berserk** wants
 > a counterweight (physical, the bulk of front-line threat, is unmitigated). And to be explicit: the
@@ -302,99 +339,158 @@ gear-boosted — [The six stats](STATS.md#the-six-stats)).
 > | **Rough for** | 0 | 2 | ~2.5 | ~2.5 | ~1.5 |
 > | | — | Warrior · Paladin | Warrior · Paladin · *(Priest via WIS −1)* | Mage · Ranger · *(Rogue via Stealth −2)* | Mage |
 >
-> **The magnitudes are uneven by primary stat, and that is the second half of the same design.** A race
-> penalty runs to **−3 on STR**, **−2 on INT**, and only **−1 on DEX and WIS** — so a Warrior or Paladin
-> faces roughly three times the headwind a Rogue or Ranger does from the worst race for it, and the
-> **Priest** faces the least of anyone. That falls out of the composition rules rather than being chosen
-> class by class: STR is the stat the two small-folk races both dump to pay for what they are, while WIS
-> is the stat no race can dump far without violating the INT/WIS rule. It is worth recording rather than
-> re-derived in the balance pass, because the obvious "fix" — flattening it — would cost the Elf and the
-> Halfling the −3 that *is* their frailty.
+> **The magnitudes are uneven by primary stat, and that is the second half of the same design.** A
+> creation penalty runs to **−5 on STR**, **−4 on INT**, and only **−2 on DEX and WIS** — so a Warrior or
+> Paladin faces roughly two and a half times the headwind a Rogue or Ranger does from the worst race for
+> it, and the **Priest** faces the least of anyone. That falls out of the composition rules rather than
+> being chosen class by class: STR is the stat the two small-folk races both dump to pay for what they
+> are, while WIS is the stat no race can dump far without violating the INT/WIS rule. It is worth
+> recording rather than re-derived in the balance pass, because the obvious "fix" — flattening it —
+> would cost the Elf and the Halfling the −5 that *is* their frailty.
 >
-> **Three things keep "hard" from becoming "unplayable."** The **re-roll is free**, so a race penalty on
-> your primary is something you roll against rather than accept — an Orc Mage chases INT to 15 where an
-> Elf reaches 20, which is a real gap and not a wall. **Gear closes most of it**, since a race mod is
-> ~10% of an endgame score ([Scale & modifier](STATS.md#scale--modifier)). And **every class can finish the game alone**
+> **The growth table repeats that shape, and compounds it.** An Orc Mage does not merely start lower on
+> INT; it grows the stat at **×0.70**. That is deliberate — a race lean that washed out by clvl 30 was
+> the problem the growth table exists to fix — but it does mean a race penalty on a class primary is now
+> something you carry rather than something you roll away.
+>
+> **Three things keep "hard" from becoming "unplayable."** The **re-roll is free**, so the *creation*
+> half of a race penalty is something you roll against rather than accept. **Gear closes much of it**,
+> since gear is over half an endgame line and is race-blind
+> ([Where a statline comes from](STATS.md#where-a-statline-comes-from--the-roll-the-matrix-the-gear)). And **every class can finish the game alone**
 > regardless of race ([ABILITIES.md](ABILITIES.md)) — that guarantee lives in the kits and is not
 > negotiable against this table.
 >
 > **The one thing to actually watch** is a penalty that lands on a *gate* rather than a magnitude: the
 > Dwarf and Orc's **Stealth** against the Rogue, whose four biggest rows are hard-gated on `unseen`
 > ([Rogue](ABILITIES.md#rogue--stealth-burst--escape)). Magnitudes scale down gracefully; gates do not.
+>
+## Stat growth — the matrix
+
+**Every class grows all five combat stats, from an authored budget of 150 points spread over the
+thirty levels.** This is the whole of levelling's contribution to a statline
+([Where a statline comes from](STATS.md#where-a-statline-comes-from--the-roll-the-matrix-the-gear)), and it replaced both the older
+`+1 primary per level` rule *and* the three per-class pool rates — a pool now grows because the stats
+that feed it grow ([Resources](STATS.md#resources--three-first-class-pools)).
+
+| Class | STR | DEX | CON | INT | WIS | Σ | Defense axis |
+|-------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Warrior** | **58** | 24 | 52 | 8 | 8 | 150 | 4 |
+| **Rogue** | 44 | **65** | 12 | 19 | 10 | 150 | 1 |
+| **Ranger** | 27 | **55** | 20 | 38 | 10 | 150 | 2 |
+| **Paladin** | 40 | 10 | **58** | 8 | 34 | 150 | 5 |
+| **Mage** | 22 | 10 | 6 | **74** | 38 | 150 | 1 |
+| **Priest** | 14 | 18 | 30 | 38 | **50** | 150 | 4 |
+
+**Race scales that column** — a proportional lean whose deviations net to zero per race
+([Races](#races)):
+
+| Race | STR | DEX | CON | INT | WIS |
+|------|:--:|:--:|:--:|:--:|:--:|
+| **Human** | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| **Elf** | 0.75 | 1.05 | 0.85 | **1.30** | 1.05 |
+| **Halfling** | 0.80 | **1.40** | 0.90 | 1.00 | 0.90 |
+| **Dwarf** | 1.10 | 0.80 | **1.25** | 0.75 | 1.10 |
+| **Orc** | **1.30** | 1.00 | 1.15 | 0.70 | 0.85 |
+
+```
+stat(clvl) = roll + raceCreationMod + round( classGrowth · raceGrowth · (clvl − 1) / 29 )
+```
+
+Five properties, each load-bearing and each asserted by the [balance harness](TECH.md#the-balance-harness):
+
+- **Growth is independent of the roll.** Every character of a class grows identically, which is what
+  keeps the free unlimited re-roll a question of **shape** rather than of size. Growth proportional to
+  the roll was considered and rejected: it turns re-rolling into "roll until 26 or fall permanently
+  behind", making the one interesting screen at creation into a patience test.
+- **Equal budget, different distribution** — the same parity-by-shape convention as the
+  [role budget's Σ = 12](#role-budget--the-balancing-guide) and the net-zero creation mods.
+- **CHR never appears.** It is creation-only, which is why the budget is over five stats and not six,
+  and why race keeps its CHR mod in the creation table alone.
+- **The matrix is dense**, and that is what let the per-class pool rates be deleted. A Warrior keeps a
+  Mana pool because its row carries 8 INT and 8 WIS; a sparse matrix would have frozen four pools for a
+  whole run — and since a pool is now its stat term with no base underneath it, frozen at nothing.
+- **The rounding is cumulative, not per-increment.** `round(total · (clvl−1)/29)` grants 0 or 1 per
+  stat per level, never drifts, and hits the authored total exactly at clvl 30 — which is what makes
+  this thirty authored numbers rather than a 6 × 5 × 30 table.
+
+> **The CON column carries the entire Defense axis, and is spread wider than it first looks.** When
+> Health came from a `/lvl` rate running 6 down to 2, CON only tuned it; with the rate gone, that
+> spread *is* the CON column. It therefore reads against the
+> [role budget](#role-budget--the-balancing-guide) rather than against intuition, and getting it too
+> narrow does not show up as a Health problem — it shows up as a roster-wide balance error, because
+> every fragile class quietly becomes durable at once.
 
 ### Classes
-`HP/lvl`, `MP/lvl`, `SP/lvl` are the three per-level **growth rates** (one per pool); each pool then
-adds a **universal stat term** on top — **HP←CON · MP←INT+WIS/2 · SP←DEX+STR/2** (
-[Resources](STATS.md#resources--three-first-class-pools)). Class identity lives in the *growth rates*. Stealth/Perc are class growth leans. Each class's identity per [The race×class matrix](STATS.md#the-raceclass-matrix); the
+Each pool **is** a universal stat term — **HP←CON · MP←INT+WIS/2 · SP←DEX+STR/2** (
+[Resources](STATS.md#resources--three-first-class-pools)) — so class identity reaches a pool through the
+[growth matrix](#stat-growth--the-matrix) above rather than through a rate of its own. Stealth/Perc are
+class growth leans. Each class's identity per [The race×class matrix](STATS.md#the-raceclass-matrix); the
 `Weapons` column is the main-hand/off-hand loadout — full detail (and the weapon-set swap) in
 [Loadout](EQUIPMENT.md#loadout--main-hand--off-hand-per-class)–[Weapon-set swap](EQUIPMENT.md#weapon-set-swap--a-primary-and-a-backup-set). Armor windows (cloth/leather casters · leather/mail
 skirmishers · scale/plate heavies) are in [Armor system](EQUIPMENT.md#armor-system--the-two-path-defense), whose material *tiers* are cosmetic ([Material tiers](EQUIPMENT.md#material-tiers--cosmetic-sprite-ladders)) — whose two ends are
 canonized as the **twelve builds** (light/offense · heavy/defense per class) in
 [The twelve builds](EQUIPMENT.md#the-twelve-builds--canonical-names-for-the-two-ends).
 
-| Class | Primary / Secondary | HP/lvl | MP/lvl | SP/lvl | Weapons | Stealth | Percep | Identity (short) |
-|-------|-------|:--:|:--:|:--:|---------|:--:|:--:|---------------|
-| **Warrior** | STR / DEX | +6 | +1† | +5 | All melee; 1H+shield / 2H | −1 | 0 | Weapon mastery (accuracy for heavy weapons; no extra hits) |
-| **Mage** | INT / WIS | +2 | +6 | +1† | Wand+shield / 2H staff | +1 | +1 | Full arcane; best with arcane implements; fragile |
-| **Priest** | WIS / INT | +3 | +6 | +2† | Tome+shield / 2H grand tome (no melee) | 0 | +1 | Full divine; heal/buff/cure |
-| **Rogue** | DEX / STR | +4 | +2† | +4 | Finesse; shield / dual-wield / thrown | +3 | +3 | Sneak attack while unseen |
-| **Ranger** | DEX / INT‡ | +4 | +3‡ | +4 | Bow **and** crossbow, each + Arrows off-hand — **no melee, no shield** | +2 | +2 | Ranged specialist; nature magic |
-| **Paladin** | STR / WIS‡ | +5 | +3‡ | +4 | Blunt/axe; 1H+shield / 2H | −2 | 0 | Radiant smite vs Undead/Demon |
+| Class | Primary / Secondary | Weapons | Stealth | Percep | Identity (short) |
+|-------|-------|---------|:--:|:--:|---------------|
+| **Warrior** | STR / DEX | All melee; 1H+shield / 2H | −1 | 0 | Weapon mastery (accuracy for heavy weapons; no extra hits) |
+| **Mage** | INT / WIS | Wand+shield / 2H staff | +1 | +1 | Full arcane; best with arcane implements; fragile |
+| **Priest** | WIS / INT | Tome+shield / 2H grand tome (no melee) | 0 | +1 | Full divine; heal/buff/cure |
+| **Rogue** | DEX / STR | Finesse; shield / dual-wield / thrown | +3 | +3 | Sneak attack while unseen |
+| **Ranger** | DEX / INT‡ | Bow **and** crossbow, each + Arrows off-hand — **no melee, no shield** | +2 | +2 | Ranged specialist; nature magic |
+| **Paladin** | STR / WIS‡ | Blunt/axe; 1H+shield / 2H | −2 | 0 | Radiant smite vs Undead/Demon |
 
-> **Growth-rate values are starting points (balance pass).** The `/lvl` numbers set each pool's
-> class shape — full casters take the high MP/lvl (+6), half-casters half (+3‡), and a small
-> non-caster MP pool for Warrior and Rogue (+1/+2†); SP/lvl mirrors it inverted (martials high,
-> casters low). Actual magnitudes, plus each class's **own damage / resource-cost pass**, are tuned
-> later ([Next steps](#next-steps), [Resources](STATS.md#resources--three-first-class-pools)).
+> **Pool shape is set by the [growth matrix](#stat-growth--the-matrix), not by a column here.** Full
+> casters spend most of their 150 on the two Mana stats, half-casters a real minority, and the
+> martials mirror it into DEX and STR. Actual magnitudes, plus each class's **own damage /
+> resource-cost pass**, are tuned later ([Next steps](#next-steps), [Resources](STATS.md#resources--three-first-class-pools)).
 >
-> **Growth answers "how much does this kit spend?"; gear answers "how big is the pool?"** These rates
-> are set from **kit demand** — the Warrior's `SP +5` is nine Stamina abilities including a channel;
-> the Ranger's `+4` is three shots and some running — and they are *not* the lever for the
-> **[target pool orderings](STATS.md#resources--three-first-class-pools)**, which gear delivers once it dominates. Do not read this column as a
-> ranking of pool size: a class can spend heavily from a shallow pool, and the Warrior does exactly
-> that. **The one case where growth *is* the ranking** is a pool a class draws nothing into from its
-> stats — Mage/Priest Stamina, Warrior/Rogue Mana — where gear contributes zero and the `/lvl` rate is
-> the entire pool ([Resources](STATS.md#resources--three-first-class-pools)).
+> **Growth answers "how much does this kit spend?"; the stat weighting answers "how deep is the
+> pool?"** A class's column is set from **kit demand** — the Warrior's STR-and-CON shape is nine
+> Stamina abilities including a channel, plus the roster's second-best Health — and it is not by itself
+> the **[target pool orderings](STATS.md#resources--three-first-class-pools)**, because each pool
+> double-weights one of its two feeding stats. A class can spend heavily from a shallow pool, and the
+> Warrior does exactly that: it is third on Stamina while spending the most of it.
 
 > **Primary / Secondary stats.** Every class has a **primary** stat (its defining stat) and a
 > **secondary** it also leans on. Gear rolls a **primary** stat line and (at rare+) a **secondary
 > line = the class's secondary stat *or* CON** — armor's build dimension (
 > [Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)/[Smart loot](EQUIPMENT.md#smart-loot--class-aware-rolls-a-soft-bias-not-a-filter)). **CON is no class's primary/secondary** — it's the *universal* survivability option on
 > that secondary line, so any class can still gear HP. **‡ Half-casters (Ranger/Paladin):** their
-> **secondary *is* their casting stat** (INT/WIS), which is why they take the **same** MP/lvl growth,
-> sitting between the non-casters and the full casters (+3 against +6, [Classes](#classes)) — enough to cast,
-> deliberately short of a full caster ([The race×class matrix](STATS.md#the-raceclass-matrix)); every other class's secondary is a
+> **secondary *is* their casting stat** (INT/WIS), which is why they spend real but minority growth on
+> it — 38 and 34 against a full caster's 74 and 50 ([the matrix](#stat-growth--the-matrix)) — enough to
+> cast, deliberately short of a full caster ([The race×class matrix](STATS.md#the-raceclass-matrix)); every other class's secondary is a
 > non-casting support stat.
 >
-> **Equal growth, unequal pools — and that is deliberate.** Mana weights **INT at twice WIS**
-> ([Resources](STATS.md#resources--three-first-class-pools)), so of the two half-casters the **Ranger** (INT) converts gear into Mana at
-> twice the rate of the **Paladin** (WIS) and ends up with the deeper pool despite identical growth.
-> That is not a defect to patch with a growth bump: it falls out of the stat design, it holds at any
-> coefficient, and it is the intended order ([Resources](STATS.md#resources--three-first-class-pools)). The Paladin's compensation is a
-> **larger HP pool** (+5 against the Ranger's +4) and heavy armor, not more Mana.
+> **Similar growth, unequal pools — and that is deliberate.** Mana weights **INT at twice WIS**
+> ([Resources](STATS.md#resources--three-first-class-pools)), so of the two half-casters the **Ranger** (INT) converts the same growth — and the
+> same gear — into Mana at twice the rate of the **Paladin** (WIS) and ends up with the deeper pool.
+> That is not a defect to patch with a bigger column: it falls out of the stat design, it holds at any
+> coefficient, and it is the intended order ([Resources](STATS.md#resources--three-first-class-pools)). The Paladin's compensation is the
+> roster's **largest CON column** at 58, and heavy armor — not more Mana.
 
-> **† A pool no gear can reach — growth is the whole of it.** Four cells are marked: **Warrior and Rogue
-> Mana**, and **Mage and Priest Stamina**. In each case the class invests **nothing** in the two stats
-> that feed that pool ([Resources](STATS.md#resources--three-first-class-pools)) — Warrior/Rogue hold no INT or WIS, Mage/Priest hold no DEX or
-> STR — so the stat contribution is **zero**, gear can neither deepen nor differentiate them, and the
-> `/lvl` rate *is* the pool. These four numbers are therefore the only growth rates that directly set a
-> pool's size rather than describing its spend, and each is fixed purely by **kit demand**. It is also
-> why these pairs sit together at the bottom of their orderings without being identical.
+> **The four shallow pools — Warrior and Rogue Mana, Mage and Priest Stamina.** Each of those classes
+> spends almost none of its 150 on the two stats that feed that pool, so the pool stays shallow — but
+> it is no longer *frozen*. Under the old per-class rates those four cells had a stat contribution of
+> exactly zero and the rate was the whole pool, which meant gear could not differentiate them and
+> neither could race. A dense matrix gives every class a real, small term in every pool, so all six
+> classes order genuinely and race reaches them
+> ([the orderings](STATS.md#resources--three-first-class-pools)).
 >
 > **The Mana half (Warrior & Rogue).** Neither is Stamina-only — each has a **small MP pool** (Warrior
 > stances: Bulwark/Taunt/Unstoppable — [Warrior](ABILITIES.md#warrior--the-attrition-engine); Rogue shadow tricks), so every class runs on
-> HP/MP/SP, just weighted differently. They take the **lowest MP/lvl growth** (Warrior +1, Rogue +2), and
-> the Rogue's is higher because it has five shadow tools to the Warrior's three stances; the pair sit at
-> the bottom of the Mana ordering without being identical. A small flat pool for stances/tricks, and both
-> kits stay **Stamina-weighted** (few moves cost MP). Exact size, plus the per-class cost pass, is a
-> **balance-pass** call — kept small so it gates a few moves per fight, never approaching a caster's reserve.
+> HP/MP/SP, just weighted differently. The Warrior spends 8 INT and 8 WIS, the Rogue 19 and 10 — the
+> Rogue's is higher because it has five shadow tools to the Warrior's three stances. Both kits stay
+> **Stamina-weighted** (few moves cost MP), and both pools are kept small enough to gate a few moves
+> per fight without ever approaching a caster's reserve.
 >
 > **The Stamina half (Mage & Priest).** Neither spends Stamina on anything: **no ability in either kit
 > costs SP** ([Mage](ABILITIES.md#mage--elemental-artillery--control)/[Priest](ABILITIES.md#priest--healing-wards--radiant-judgment)), so the pool buys **sprinting and nothing else**. Kit demand is
-> therefore near-zero for both, which is why they take the two lowest SP/lvl rates and sit at the bottom
-> of the Stamina ordering. The Priest's +2 against the Mage's +1 is the whole of the difference in how
-> often either can run — and it is the only reason the Priest gets around a floor faster than the class
-> that owns a teleport ([Role budget](#role-budget--the-balancing-guide)).
+> therefore near-zero for both, which is why they sit at the bottom of the Stamina ordering. **The
+> Priest's 18 DEX against the Mage's 10 is the whole of the difference in how often either can run** —
+> and it is the only reason the Priest gets around a floor faster than the class that owns a teleport
+> ([Role budget](#role-budget--the-balancing-guide)). That ordering used to be written as a tie, which
+> contradicted this very sentence; the matrix settles it.
 
 #### Role budget — the balancing guide
 
@@ -467,7 +563,7 @@ The axes:
 > | Axis | What it scores | What it deliberately doesn't | Where the lever lives |
 > |---|---|---|---|
 > | **Damage** | kit rows — per-hit size, AoE shape, type breadth, damage multipliers | weapon dice (universal), the Stealth *skill* (already scored as the Rogue's crit condition) | [ABILITIES.md](ABILITIES.md) — costs & cooldown tiers |
-> | **Defense** | kit rows (wards, heals, mitigation) **+ `HP/lvl` + the armor window** | — | ABILITIES for the kit rows; **[Classes](#classes)** for `HP/lvl`; **[Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)** for the window |
+> | **Defense** | kit rows (wards, heals, mitigation) **+ the CON growth column + the armor window** | — | ABILITIES for the kit rows; **[the matrix](#stat-growth--the-matrix)** for CON; **[Armor system](EQUIPMENT.md#armor-system--the-two-path-defense)** for the window |
 > | **Mobility** | movement abilities, Haste, **the range you fight at**, **sprint capacity (the SP *pool*)** | the *enemy's* immobility — that is control, and it scores under Utility | ABILITIES for the abilities; **[Loadout](EQUIPMENT.md#loadout--main-hand--off-hand-per-class)** for default range; the SP pool for sprint |
 > | **Utility** | control, buffs/debuffs, cleanses, summons, information, kit-granted non-combat tools | Stealth/Perception *values* — matrix growth, not kit, and scored on whichever axis the kit spends them on | ABILITIES — costs & cooldown tiers |
 >
@@ -476,10 +572,26 @@ The axes:
 > is the Sneak Attack condition and is *not* also counted as Utility, because letting one slot fund two
 > axes would make Σ=12 meaningless ([Rogue](ABILITIES.md#rogue--stealth-burst--escape)).
 >
+> > **This rule was broken once, by a formula in another doc, and the balance pass is what caught it.**
+> > [Evasion](RESOLUTION.md#step-1--hit) was composed as `DEX + EVA_PER_MOBILITY·(mobility − 3)` —
+> > the **Mobility score re-read as a defensive term**. Because DEX is a *primary* line for two classes
+> > and gear-unreachable for three, that term grew to a **22-point spread by clvl 30**, and evasion
+> > quietly became the largest defensive number in the game. Measured, durability then tracked
+> > **Mobility at `+0.66` and this axis at `−0.06`**: the Rogue, on **Defense 1**, out-lasted the
+> > Paladin holding the roster's only **Defense 5**.
+> >
+> > Two corrections fixed it, and both were `†` edits rather than design changes — **halving the DEX
+> > coefficient** ([`EVA_PER_DEX`](RESOLUTION.md#constants)), and **giving mitigation and control real
+> > magnitudes** ([the magnitude axes](ABILITIES.md#the-other-axes)) so the Paladin's five ward rows
+> > stopped resolving to nothing. Durability now tracks **Defense at `+0.81` and Mobility at `−0.23`**,
+> > and the Paladin survives a pack of four **twice as long as any other class**. The lesson is the
+> > rule itself: a term that reads one axis and *pays into another* is the failure mode to watch, and
+> > it will not be visible from this table — it was in a formula three files away.
+>
 > **The Warrior is the case this table exists for.** Its **Defense 4** is two kit rows plus the roster's
 > best HP and the heaviest armor window, so costs and cooldown tiers — the levers named above — cannot
-> reach most of it. The knobs are `HP/lvl` and the armor window, in two other docs, and a **Dwarf**
-> Warrior compounds both ([Races](#races)).
+> reach most of it. The knobs are its **CON growth column** and the armor window — one in the matrix
+> above, one in EQUIPMENT.md — and a **Dwarf** Warrior compounds both ([Races](#races)).
 >
 > **The kits are audited against this table.** Each class in [ABILITIES.md](ABILITIES.md) closes with a
 > **Budget note** recording where its kit sits on the four axes and which lever the balance pass
@@ -504,9 +616,9 @@ The axes:
 > | **Paladin** | none | melee | mid | **1** |
 > | **Priest** | none | ranged | low | **1** |
 >
-> **Sprint capacity is the SP *pool*, not the `SP/lvl` column in [Classes](#classes)** — the two do not rank the
-> same way, because the pool's stat term is DEX-weighted and puts the **DEX-primary** classes (Rogue,
-> Ranger) ahead of the STR-primary Warrior despite its higher growth ([Resources](STATS.md#resources--three-first-class-pools)).
+> **Sprint capacity is the SP *pool*, not the DEX column of [the matrix](#stat-growth--the-matrix)** —
+> the two do not rank the same way, because the pool double-weights DEX and halves STR, so a class's
+> Stamina depends on both of its columns rather than on the obvious one ([Resources](STATS.md#resources--three-first-class-pools)).
 >
 > Three rows are worth reading twice. The **Rogue** leads the next class by two full points, which is
 > what sole ownership of an axis should look like. The **Warrior** sits level with the **Mage** by two
@@ -519,33 +631,37 @@ The axes:
 
 ### How they combine
 Final value = **race + class** (+ stat mod + per-level growth). Examples at a glance:
-- **Orc Warrior** — STR +3 (race) on Warrior's +6 HP/lvl & +5 Stam, with **Berserk** turning the
+- **Orc Warrior** — STR +5 and **×1.30** on the Warrior's 58-point STR column, with **Berserk** turning the
   Warrior's no-heal attrition bargain into a ramp: the beefy front-line brute that hits hardest when
   it is nearly dead. Stealth −2 (race −1 + class −1): forget sneaking. Owns no save, so the answer to
   it is control, not damage.
-- **Halfling Rogue** — DEX +3 (race) + Rogue: Stealth **+6** (race +3 + class +3) → the
-  archetypal sneak-attacker; glass-nimble (CON −2 & HP/lvl −1 on Rogue's +4) — hits from the
-  dark, can't take a hit back. **STR −3 means it carries almost nothing**, so the loot it hauls out is
-  a real decision, and **Fortune** means the loot it does find rolls a shade richer.
-- **Dwarf Priest** — WIS +1 (race) + Priest: a durable healer (HP/lvl +1, armor-born, **Stout**) whose
-  high WIS already gives solid Will on its own — hard to knock off its heals from either direction,
-  since Stout covers the Fortitude line and its Priest WIS covers Will. Pays with INT −2, and the
-  Priest's Mana leans on INT at twice the weight of WIS ([Resources](STATS.md#resources--three-first-class-pools)) — so it heals
-  through more and casts less often.
-- **Elf Mage** — INT **+3** (race) + full arcane: top spell power *and* the roster's deepest Mana pool,
-  but STR −3 / CON −2 plus the Mage's
-  rock-bottom +2 HP/lvl ([Classes](#classes)) make it glass. Fey-minded shrugs the charm/confusion/fear that would
-  break a cast, and see-invisible helps vs ghosts — but it still dies to raw damage, its real check.
+- **Halfling Rogue** — DEX +5 at creation and **×1.40** on growth, on the class that already spends 65
+  of its 150 there: Stealth **+6** (race +3 + class +3) → the archetypal sneak-attacker; glass-nimble
+  (CON −3 and ×0.90 on the roster's smallest CON column but one) — hits from the dark, can't take a hit
+  back. **STR −5 means it carries almost nothing**, so the loot it hauls out is a real decision, and
+  **Fortune** means the loot it does find rolls a shade richer. It is the sharpest race×class pairing
+  in the roster: the biggest growth lean landing on the biggest growth column.
+- **Dwarf Priest** — WIS +2 and ×1.10 on growth: a durable healer (**×1.25 CON**, armor-born,
+  **Stout**) whose high WIS already gives solid Will on its own — hard to knock off its heals from
+  either direction, since Stout covers the Fortitude line and its Priest WIS covers Will. Pays with
+  INT −3 and **×0.75** on it, and the Priest's Mana leans on INT at twice the weight of WIS
+  ([Resources](STATS.md#resources--three-first-class-pools)) — so it heals through more and casts less often, and the growth lean
+  widens that gap over the run rather than closing it.
+- **Elf Mage** — INT **+5** and **×1.30** on the roster's largest single growth column (74): top spell
+  power *and* the roster's deepest Mana pool, but STR −5 / CON −3 on top of the Mage's rock-bottom
+  **6-point CON column** ([the matrix](#stat-growth--the-matrix)) make it glass. Fey-minded shrugs the
+  charm/confusion/fear that would break a cast, and see-invisible helps vs ghosts — but it still dies
+  to raw damage, its real check.
 - **Human anything** — no dump stat, no lean anywhere, and **two** perks that cover opposite ends of
   the run: the fast-learner XP edge early, **+1 to every save** late. The true baseline — never the
   best answer to a floor, never without one either.
 
 > **Race INT quietly moves three headline budget scores.** Mana weights **INT at twice WIS for everyone**
 > ([Resources](STATS.md#resources--three-first-class-pools)) — the formula is universal, not per class — so the two WIS-casters convert
-> their *own* casting stat into pool at half rate. An **Elf Paladin** (INT +3, WIS +1) therefore carries
-> a materially deeper Mana pool than a **Dwarf Paladin** (INT −2, WIS +1) — the race term alone runs from
-> **+3.5 to −1.5** — despite INT doing nothing for
-> a Paladin's spell power. That matters more than it looks: the Paladin's **Defense 5**, the Priest's
+> their *own* casting stat into pool at half rate. An **Elf Paladin** (INT +5 at creation, ×1.30 on
+> growth) therefore carries a materially deeper Mana pool than a **Dwarf Paladin** (INT −3, ×0.75) —
+> a Mana term of **45.0 against 34.0** at clvl 30, against the Human's 36.5 — despite INT doing nothing
+> for a Paladin's spell power. That matters more than it looks: the Paladin's **Defense 5**, the Priest's
 > **Utility 5** and the Ranger's **Utility 4** ([Role budget](#role-budget--the-balancing-guide)) are all gated by Mana and
 > nothing else ([ABILITIES.md](ABILITIES.md)) — the Ranger belongs on that list because every one of its
 > four control sources, plus its ward, its heal, its imbue and its companion, is an `MP` row. So race INT

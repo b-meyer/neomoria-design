@@ -65,6 +65,268 @@ level. The four bands (plus the boss) are the placement axis:
 
 ---
 
+## Statblocks — what an `mlvl` buys
+
+> **This section pins numbers, on the same terms [GENERATION.md](GENERATION.md) does.** Every constant
+> carries a **starting value marked `†`** — the value the balance pass overwrites. The **formulas are
+> the decision; the table is scaffolding.** Notation is
+> [GENERATION.md's](GENERATION.md#notation); every assertion is checked by the
+> [balance harness](TECH.md#the-balance-harness).
+
+**A creature's identity is its row in [the roster](#the-roster-by-dawnlike-family); every one of its
+numbers is `mlvl(depth)` through an archetype multiplier.** No creature carries a hand-authored
+statline, which is what lets a 476-strong bestiary
+([Sprite-role map](#sprite-role-map-tile-bindings)) be balanced by tuning fifteen constants instead of
+fifteen hundred numbers.
+
+### The base block
+
+```
+hp       = HP_BASE   + HP_PER_LEVEL   · mlvl        // HP_BASE = 6 †,  HP_PER_LEVEL = 2.3 †
+damage   = DMG_BASE  + DMG_PER_LEVEL  · mlvl        // DMG_BASE = 1.5 †, DMG_PER_LEVEL = 0.6 †
+accuracy = ACC_BASE  + ACC_PER_LEVEL  · mlvl        // ACC_BASE = 0 †,  ACC_PER_LEVEL = 0.35 †
+armor    =             ARMOR_PER_LEVEL · mlvl       // ARMOR_PER_LEVEL = 0.7 †
+evasion  = EVA_BASE  + EVA_PER_LEVEL  · mlvl        // EVA_BASE = 0 †,  EVA_PER_LEVEL = 0.15 †
+save     = SAVE_BASE + mlvl · POTENCY_LEVEL         // SAVE_BASE = 1 †
+percep   = PERC_BASE + archetype.percep             // PERC_BASE = 0 †
+```
+
+**Every one of these is *linear* in `mlvl`, and that is forced rather than chosen.** The XP curve's
+`XP_KILL_EXP = 2` was derived from the claim that a mob's HP and damage both scale linearly, making its
+threat — and so its worth — quadratic ([The XP curve](PROGRESSION.md#the-xp-curve)). Make either
+superlinear and the XP exponent upstream is wrong. The harness asserts the linearity for that reason.
+
+`save` uses the same shape as any defender in a contest
+([Landing one](RESOLUTION.md#landing-one--potency-against-save)); `SAVE_BASE = 1` is what a creature
+would have from holding a save stat at 12, so a monster needs no stat block behind its saves.
+
+| Depth | `mlvl` | HP | Damage | Accuracy | Armor | Evasion | Save |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| dlvl 1 | 1 | 8 | 2.1 | 0.4 | 0.7 | 0.2 | 2 |
+| dlvl 5 | 10 | 29 | 7.5 | 3.5 | 7.0 | 1.5 | 11 |
+| dlvl 11 | 15 | 41 | 10.5 | 5.3 | 10.5 | 2.3 | 16 |
+| dlvl 20 | 20 | 52 | 13.5 | 7.0 | 14.0 | 3.0 | 21 |
+| dlvl 26 | 23 | 59 | 15.3 | 8.0 | 16.1 | 3.5 | 24 |
+| dlvl 35 | 27 | 68 | 17.7 | 9.5 | 18.9 | 4.1 | 28 |
+| dlvl 41 | 29 | 73 | 18.9 | 10.1 | 20.3 | 4.4 | 30 |
+| dlvl 50 | 30 | 75 | 19.5 | 10.5 | 21.0 | 4.5 | 31 |
+
+### The archetype multipliers
+
+Each [behavior archetype](COMBAT.md#behavior-archetypes) is a set of multipliers on that base block,
+plus a pack range and an XP multiplier. **A creature may carry more than one tag** — the roster tags
+several as e.g. Skirmisher/Brute — and multipliers **compose by product**, so a Skirmisher Brute is
+tougher than a Skirmisher and less tough than a Brute. **Not every pair is legal**, and the one rule
+governing that is below the table.
+
+| Archetype | HP | Dmg | Armor | Eva | Pack | XP | Percep |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Brute** | ×1.6 | ×1.3 | ×1.2 | ×0.5 | 1–2 | ×1 | 0 |
+| **Skirmisher** | ×0.7 | ×0.9 | ×0.7 | ×1.8 | 1–3 | ×1 | +2 |
+| **Pack** | ×0.7 | ×0.8 | ×1.0 | ×1.1 | **3–6** | ×1 | +1 |
+| **Ranged** | ×0.8 | ×1.0 | ×0.8 | ×1.0 | 1–3 | ×1 | +2 |
+| **Caster** | ×0.7 | ×1.2 | ×0.7 | ×1.0 | 1–2 | ×1.2 | +1 |
+| **Summoner** | ×0.8 | ×0.7 | ×0.9 | ×1.0 | 1 | ×1.5 | +1 |
+| **Breeder** | ×0.5 | ×0.6 | ×0.8 | ×1.0 | 2–4 | ×1 | −1 |
+| **Stationary** | ×1.4 | ×1.2 | ×1.3 | **×0** | 1–2 | ×1 | −2 |
+| **Ambusher** | ×1.0 | ×1.5 | ×1.1 | ×0.8 | 1 | ×1.2 | +3 |
+| **Drainer** | ×0.9 | ×0.9 | ×0.9 | ×1.2 | 1–2 | ×1.2 | +1 |
+| **Thief** | ×0.6 | ×0.5 | ×0.8 | ×1.6 | 1–2 | ×0.8 | +2 |
+| **Swarm** | ×0.4 | ×0.5 | ×0.6 | ×1.3 | **5–10** | ×0.5 | 0 |
+| **Passive** | ×0.8 | ×0.3 | ×0.8 | ×1.0 | 1–3 | ×0.5 | −1 |
+| **Boss/Unique** | **×14** | ×0.9 | ×1.5 | ×1.0 | 1 | ×10 | +4 |
+
+> **Composition has one rule, and it exists because two of the columns are not statline at all.**
+> Multipliers compose by product, which is correct for anything that is genuinely a *statline* lean.
+> But **`Pack` and `Swarm` change how many arrive**, and **`Ranged` and `Caster` change whether they
+> have to arrive at all** — a creature with reach never spends the turns crossing the room that
+> [the decision procedure](AI.md#the-decision-procedure) makes every melee creature spend. Neither of
+> those is in any multiplier, so composing them with **`Brute` — the bulk tag, priced against one or
+> two of them walking into reach** — charges for none of what it adds. Therefore:
+>
+> **`Brute` does not compose with `Pack`, `Swarm`, `Ranged` or `Caster`. A creature is bulky, or it is
+> numerous, or it has reach — it picks one.**
+>
+> **Nor with `Stationary`, and that half is a different argument.** The four above are barred because
+> they add something no multiplier prices. `Stationary` is barred because it prices the *same* thing
+> twice: both are **bulk** tags — `Brute` is ×1.6 HP / ×1.2 armor, `Stationary` ×1.4 / ×1.3 — so
+> composed they give **×2.24 HP and ×1.56 armor**, which is boss-adjacent on a band-I floor. Measured,
+> the one row that did it (`Slugs / snails`) cost **70%** of a character's Health at dlvl 7 against
+> 43% for the next-worst thing in its biome, and it was the single largest term in the band I → band
+> II difficulty cliff. **Bulk does not stack with bulk.**
+>
+> This is not a tidy-up. Measured, the two pairs that broke it were the **two most dangerous rows in
+> the game**: a `Pack`+`Brute` orc war-party cost **137%** of a band-II character's Health against
+> 46–61% for every other row on its layer, and the `Ranged`+`Brute` dragon was lethal to three of the
+> six kits for thirty floors ([the biome pass](TECH.md#the-balance-harness)). Splitting them puts both
+> back inside the band. The rows this rebinds are listed with their families below — an orc war-party
+> is `Pack` and its **orc-king** is the `Brute`, which is what the roster already says it is.
+
+Four of these carry a design promise rather than a flavour, and are worth reading closely:
+
+- **Stationary evasion is exactly zero**, not merely low. A mold cannot dodge, and expressing that as a
+  multiplier of 0 rather than a small number means the [95% hit ceiling](RESOLUTION.md#the-contest--one-shape-three-uses)
+  is the only thing between you and a guaranteed hit — which is the correct feel for attacking a wall.
+- **Pack and Swarm pay for their numbers in the block.** A Swarm creature is at 0.4 HP and 0.5 damage
+  precisely because five to ten of them arrive at once; the *encounter* is the balanced unit, not the
+  creature. This is what stops [`n_spawns`](GENERATION.md#the-spawn-budget) counting encounters and
+  meaning creatures.
+- **Ambusher buys damage, not durability** (×1.5 damage, ×1.0 HP). An ambush is an opening burst you
+  walked into, not a tougher fight — and its Perception +3 is what makes it an ambush rather than
+  something you saw first.
+  - **Its ×1.5 is only paid if it opens inside [`AMBUSH_TRIGGER`](AI.md#constants), and that coupling
+    lives in two docs.** Every other creature spends turns crossing the room
+    ([the decision procedure](AI.md#the-decision-procedure)), and a creature that has to walk at you
+    has already given you its opening burst for free. Scored at an ordinary
+    [engagement distance](RESOLUTION.md#engagement-distance--the-dial-that-was-setting-melee-against-ranged)
+    the Ambusher measured as the **third-least dangerous archetype in the table** — 8% of a
+    character's Health against a Caster's 50% — and at its own trigger distance it more than doubles,
+    to 19%. **The statblock cannot express this**, because reach is behaviour and this table is
+    numbers; so it is stated here, and the harness scores Ambushers at `AMBUSH_TRIGGER` rather than at
+    the light radius.
+- **Boss/Unique is deep HP and *below-average* damage**, ×14 and ×0.9, which reads backwards until you
+  see who it has to be survivable for. A boss's threat has to come from **length**, because damage
+  scaled to challenge a plated Warrior kills a Mage in six turns — and the Mage is a class that must be
+  able to finish the game. Length is a threat every class experiences the same way; burst is not. The
+  numbers come straight out of [the Balor scoring](#the-balor-scored-against-all-six-kits).
+
+  > **The HP multiplier is the dial that answers a stronger character, and it is the only one that
+  > should be.** Every time the player's endgame statline has moved — a deeper growth column, a bigger
+  > gear line — the fix here has been **length**, never damage. A boss tuned to threaten plate by
+  > hitting harder kills a Mage before its rotation finishes; a boss tuned by hitting *longer* costs
+  > every class the same number of turns to out-trade. That is why this row's damage sits **below** the
+  > roster average while its Health sits an order of magnitude above it.
+- **There is no speed multiplier, and there cannot be one.** COMBAT.md describes the Brute as
+  "slow-ish" and the Skirmisher as "fast", but there is **no variable-speed energy race**
+  ([Turn economy](STATS.md#turn-economy--1-action--1-turn)) — every actor takes one action per turn.
+  Those words are **statblock shape and movement behaviour**, not tempo: a Brute is durable and cannot
+  dodge (×1.6 HP, ×0.5 evasion) and marches straight in; a Skirmisher is evasive and fragile (×0.7 HP,
+  ×1.8 evasion) and does not. Giving either a standing tempo edge would reintroduce the energy race by
+  the back door, which is why the AI pass owns the *approach* and this table owns the *numbers*.
+
+### XP, and the rule that stops every farm
+
+`xp_award` from [the scaling spine](PROGRESSION.md#the-xp-curve) is multiplied by the archetype's
+column above. Two multipliers are doing exploit-prevention rather than flavour: **Swarm ×0.5**, so
+clearing a swarm is not worth more than the brute beside it merely for having more bodies, and
+**Passive ×0.5**, so townsfolk and herbivores are not an XP source worth walking back for.
+
+> **The no-reward rule generalises, and it should.** [Summons & companions](COMBAT.md#summons--companions)
+> already says a summoned creature yields **no XP and no loot**. A **Breeder's offspring** are the same
+> exploit wearing a different hat — a creature that multiplies is an infinite XP source if each copy
+> pays out. So the rule is stated once, on the general fact rather than on the mechanic:
+>
+> **A creature the generator did not place is worth no XP and no loot.**
+>
+> That covers summoned adds and bred offspring in one sentence, needs no per-archetype exception, and
+> leaves the Ranger's companion untouched — the player still earns normally for kills it lands, because
+> the rule is about what *died*, not about what killed it.
+
+### The telegraph — what `WEAKENED` multiplies
+
+[GENERATION.md](GENERATION.md#the-telegraph-rule-made-mechanical) flags a first-contact creature
+`WEAKENED` and describes it as "short duration, low save-DC". Concretely:
+
+```
+WEAKENED:  hp × 0.6 †,  damage × 0.6 †,  potency − 4 †
+```
+
+The **potency** term is the point of it. A tutorial variant exists so the *first* time a status lands on
+you it is survivable and legible ([the threat-introduction rule](DUNGEON.md#no-harsh-edges--the-threat-introduction-rule));
+cutting only its HP would teach you nothing about the status.
+
+### Constants
+
+| Constant | Value | Constant | Value |
+|---|:--:|---|:--:|
+| `HP_BASE` / `HP_PER_LEVEL` | **6 / 2.3** † | `DMG_BASE` / `DMG_PER_LEVEL` | **1.5 / 0.6** † |
+| `ACC_BASE` / `ACC_PER_LEVEL` | **0 / 0.35** † | `ARMOR_PER_LEVEL` | **0.7** † |
+| `EVA_BASE` / `EVA_PER_LEVEL` | **0 / 0.15** † | `SAVE_BASE` | **1** † |
+| `PERC_BASE` | **0** † | `WEAKENED` hp / dmg / potency | **×0.6 / ×0.6 / −4** † |
+
+### The self-check
+
+| Assertion | What its failure looks like without the check |
+|---|---|
+| HP and damage are linear in `mlvl` | The XP curve's exponent silently wrong, and the whole levelling rate with it |
+| A standard mob dies in **1–6** player turns at every band | Fights that are trivial at one depth and a slog at another |
+| A standard mob needs **5+** turns to kill anyone, one-on-one | A single wandering monster being a credible death |
+| Time-to-kill does not drift more than **2.5×** across the descent | Combat pacing quietly changing character between bands |
+| Archetype pack sizes average near `PACK_MEAN` | The generator's spawn budget meaning something other than it says |
+| The Balor is the longest fight in the game | An anticlimactic end boss |
+| The raw Balor trade sits between **0.7× and 1.4×** | A last fight decided by arithmetic rather than by your kit |
+
+### The Balor, scored against all six kits
+
+**The last fight is scored on a different standard from everything else, and the rule comes from
+[ABILITIES.md](ABILITIES.md#next-steps): *tune the Balor's own numbers to the kits, never the kits to
+the Balor.*** That is now done rather than deferred — the harness plays the fight out turn by turn,
+each class running its own [magnitudes](ABILITIES.md#magnitudes--what-every-row-actually-costs-and-does)
+at clvl 30 against the real [resolution pipeline](RESOLUTION.md#attack-resolution--the-five-steps).
+
+**The Balor: 1,050 HP, 17.6 damage, Armor 31.5** — and, as a Demon, **resistant to fire and vulnerable
+to radiant** ([Demons](#demons--demon)).
+
+| Class | Turns | Potions | Rotation |
+|---|:--:|:--:|---|
+| **Warrior** | 13 | 0 | Power Attack ×11, Mortal Strike ×2 |
+| **Ranger** | 18 | 0 | Marked Shot ×18 |
+| **Paladin** | 18 | 0 | Smite ×11, Rebuke ×4, Consecrate ×2 |
+| **Rogue** | 20 | 0 | Backstab ×8, Smoke Bomb ×5, Envenom ×3 |
+| **Mage** | 21 | **1** | Frost Bolt ×12, Cone of Cold ×5, Poison Cloud ×3 |
+| **Priest** | 23 | 0 | Turn Undead ×6, Holy Nova ×4, Searing Judgment ×3 |
+
+**All six close it**, at 13–23 turns against 2.3–3.5 for a standard mob — so it is unambiguously the
+longest fight in the game without being a wall for anyone.
+
+**Trading raw blows, a clvl-30 Warrior kills it in ~36 turns and dies in ~46 — a ratio of 0.79.** That
+is the number the Health multiplier is set against: close enough that the fight is genuinely decided by
+the kit rather than by the statline, which is what the table above is showing.
+
+**The sorting ABILITIES.md predicted is confirmed, and it is now a number instead of a worry:**
+
+- **Radiant is doubled**, so the Paladin and Priest fight the Demon with their whole kit and spend no
+  potions at all — the only two classes of which that is true alongside the martials.
+- **Fire is halved**, so the **Mage fights on cold and poison and never casts its own element** — its
+  Fire capstone is the worst button it owns here. It pays **1 potion**, more than any other class,
+  which is exactly the cost the type chart was always going to impose.
+- **Stealth openers are denied** by a boss that has already noticed you — so the Rogue's answer is the
+  **stealth re-entry loop** (Smoke Bomb / Cloak / Vanish → Backstab), not its openers. It works, and it
+  is the most button-dense rotation in the table.
+
+> **Two things the scoring assumes, and they cut in the Mage's favour.** It allows a stock of **Greater
+> healing potions**, because consumables are a core system and hoarding them for the last room is
+> correct play — the Mage has no heal in its kit at all. And it has **no positions**, so the Mage pays
+> in potions for a defence it would rather *walk*: Blink and Teleport are its mitigation
+> ([Mage](ABILITIES.md#mage--elemental-artillery--control)). Its 1 potion is therefore a **ceiling on
+> the cost**, not an estimate of it.
+
+### What survivability actually measures
+
+The harness runs both directions of a fight through the real
+[resolution pipeline](RESOLUTION.md#attack-resolution--the-five-steps) at each band, and the result is
+the pass's main finding: **a standard mob dies in 2.3–3.5 turns from Band I to Band IV** — a 1.55× spread
+across fifty floors — while a Warrior survives 26–38 turns against one and a Mage 8–16.
+
+Three things about how it is measured matter more than the numbers:
+
+- **It is run at the *arrival* clvl, never the nominal `mlvl`.** A player walks onto a floor holding
+  what they left the floor above with, about two levels under the curve
+  ([the arrival gap](PROGRESSION.md#mlvldepth--and-why-it-is-a-square-root)). Scoring at the nominal
+  number flatters every fight by exactly the levels it has not paid out yet.
+- **The pack column is where the danger actually is.** The same Mage that survives a lone mob for eight
+  turns survives **four** of them for 2.1 — which is the whole reason the
+  [surrounded-makes-you-stronger loops](ABILITIES.md#survival-that-scales-with-enemy-count--the-shared-hazard)
+  are watched as carefully as they are, and why Band I breeders are a real threat to a Paladin with no
+  splash until clvl 16.
+- **The player's weapon dice are the load-bearing assumption, and they do not exist yet.** They live in
+  the harness as a provisional profile until [EQUIPMENT.md](EQUIPMENT.md#damage-profile--accuracy-vs-variance)
+  sets them. `ARMOR_PER_LEVEL` was cut by nearly half during this pass purely to hold the time-to-kill
+  band, so **the mob armor constant and the weapon table have to be set together** — the same coupling
+  [`ARMOR_SOFT` already carries](RESOLUTION.md#deferred--what-the-balance-pass-decides).
+
+---
+
 ## The roster (by DawnLike family)
 
 Each family maps to a DawnLike character sheet (see DAWNLIKE.md). Representative creatures
@@ -103,8 +365,8 @@ from flattening the bestiary: a band-I creature's frequency has tapered to nothi
 floors, so there is no such thing as a deep rat to scale. **Bands and biomes are the primary variety
 engine; the young/adult sprites are a read-out on top of it, not a substitute for it.**
 
-The `mlvl` **curve itself** — the actual HP/damage/to-hit numbers per level — is a
-[balance-pass](#next-steps-after-this-pass) deliverable.
+The `mlvl` **curve itself** — the actual HP/damage/to-hit numbers per level, and the archetype
+multipliers on top of them — is [Statblocks](#statblocks--what-an-mlvl-buys).
 
 ### Vermin — `Rodent` + `Pest`
 Early-game fodder, disease and poison, the classic **breeders**.
@@ -121,7 +383,7 @@ Early-game fodder, disease and poison, the classic **breeders**.
 | Centipedes | Skirmisher | Poison | I–II |
 | Lice / fleas | Breeder, Swarm | Physical; disease | I |
 | Worms / worm masses | Breeder | Physical / acid / poison (distinct sprites) | I–III |
-| Slugs / snails | Stationary/Brute | Acid | I–II |
+| Slugs / snails | Stationary | Acid | I–II |
 | Lightning bugs (arc/grid/spark-bug) | Swarm | **Lightning** (minor) | II |
 | Spitting beetle · assassin bug | Ranged | Acid spit / poison | II–III |
 | Phase spider | Skirmisher (blink) | Poison; teleports | III |
@@ -135,7 +397,7 @@ Slow **stationary/creeping** blobs; acid shreds **Armor** ([Defense](STATS.md#de
 | Creature | Archetype | Damage / theme | Band |
 |----------|-----------|----------------|------|
 | Slimes / jellies | Stationary | Acid / poison (distinct color sprites) | I–III |
-| Oozes | Stationary/Brute | Acid | II–III |
+| Oozes | Stationary | Acid | II–III |
 | Puddings | Breeder(split on hit) | Acid | III |
 | Gelatinous cube | Brute | Acid; *paralyze/engulf* | III |
 
@@ -164,7 +426,7 @@ and shock all have dedicated sprites). A light **lycanthrope** thread runs cross
 | Foxes | Skirmisher/Pack | Physical | I–II |
 | Cats → bobcat/lynx/panther/tiger/lion | Skirmisher (pounce) | Physical; *bleeding* (rend) | I–III |
 | Were-beasts (wolf/jackal/cat/tiger) *(lycanthrope)* | Skirmisher/Brute | Physical; disease | II–III |
-| Boars, bulls | Brute (charge) | Physical; *bleeding* (gore) | II–III |
+| Boars, bulls | Pack (charge) | Physical; *bleeding* (gore) | II–III |
 | Megafauna (mastodon, mumak, baluchitherium, titanothere) | Brute (charge) | Physical (heavy) | III–IV |
 | Unicorns (black = corrupt) · leocrotta · wumpus | Skirmisher/Brute | Physical; unicorn horn | II–IV |
 | Bears *(→ `Misc` owlbear — no bear sprite)* | Brute | Physical | II |
@@ -198,9 +460,9 @@ adult ~DL 33–50 with the crossover band around **~DL 30–35** ([DUNGEON.md](D
 | Frogs / toads | Skirmisher (leap) | Physical / poison | I |
 | Crocodiles | Brute | Physical | II |
 | Turtles | Brute (tanky, high AC) | Physical | II |
-| **Nagas** (black/golden/guardian/red/white) | Caster / Brute | Poison / physical; some cast | II–III |
+| **Nagas** (black/golden/guardian/red/white) | Caster *(the guardian-naga rank is the Brute)* | Poison / physical; some cast | II–III |
 | **Cockatrice · pyrolisk** | Skirmisher (gaze) | Petrify gaze · fire gaze | II–III |
-| **Dragons** (one per damage type) | Ranged (breath) + Brute; **+ Caster once adult** | its type — young is the telegraphed weak breath, adult is stronger and **resists its own type** | II–IV |
+| **Dragons** (one per damage type) | Ranged (breath); **+ Caster once adult** | its type — young is the telegraphed weak breath, adult is stronger and **resists its own type** | II–IV |
 
 **The 10-dragon roster (by damage type):** Fire · Cold · Lightning · Acid · Poison · Necrotic ·
 Radiant *(rare — radiant is normally player-side)* — plus a **Physical** bracket of three combat
@@ -233,22 +495,24 @@ The widest family — carries every archetype; classic Umoria orc/kobold/person 
 | Petty thieves *(parked)* | Thief | **Pickpocket gold**, then flee; drop the stolen gold on death (recoverable) — **parked with day/night** ([Utilities](TOWN.md#utilities)) | town |
 | Kobolds *(on `Misc`)* | Pack (weak) | Physical | I |
 | Goblins / hobgoblins · bugbears | Pack | Physical | I–II |
-| Orcs / uruks / olog-hai (war-parties, + orc-king/shaman leaders) | Pack/Brute | Physical | II |
+| Orcs / uruks / olog-hai (war-parties) | Pack | Physical | II |
+| **Orc-king · orc-shaman** (war-party leaders) | Brute / Caster | Physical | II |
 | Guards / soldiers / knights | Brute | Physical | II–III |
-| Brigands / cutpurses | Thief, Skirmisher | Physical (steals) | I–II |
+| Brigands | Pack | Physical | I–II |
+| Cutpurses | Thief | Physical (steals) | I–II |
 | Apprentices / mages / warlocks | Caster | Arcane / Fire / Cold bolts; blink; summon | II–IV |
 | Priests / cultists | Caster | Necrotic / heals allies; *fear/charm/curse* | II–III |
 | Archers / crossbowmen | Ranged | Physical (missiles) | II |
 | Dwarves / elves | Brute / Skirmisher | Physical (+ some casters) | II–III |
-| Lizardmen *(→ reuse a `Reptile` sprite)* | Pack/Brute | Physical / poison | II |
+| Lizardmen *(→ reuse a `Reptile` sprite)* | Pack | Physical / poison | II |
 | Ogres (+ ogre-lord/-king) · minotaur · medusa | Brute (medusa = petrify gaze) | Physical; medusa petrify | II–III |
 | Trolls (troll, rock-troll; ice-/water-troll in pockets) | Brute (regenerator) | Physical; regen | II–III |
 | Tengu | Skirmisher (blink) | Physical; teleports | II–III |
 | Giants — hill/stone/ettin/cyclops | Brute | Physical (**★ Stun** on big hits) | III |
-| Elemental giants — fire/frost/storm; titan; **surtur** (boss) | Brute/Caster | Fire/Cold/Lightning; titan multi | III–IV |
+| Elemental giants — fire/frost/storm; titan; **surtur** (boss) | Brute *(the storm-giant is the Caster)* | Fire/Cold/Lightning; titan multi | III–IV |
 | Genies — djinn (air/lightning), dao (earth), marid (water) | Caster | Lightning/Physical/Cold; cast | III–IV |
 | Mind-flayers (+ master-mind-flayer) | Caster | **Psychic**; *confused* | III–IV |
-| Celestials — angel/archon/dark-angel/weeping-angel (rare, corrupted) | Caster/Brute | **Radiant** | III–IV |
+| Celestials — angel/archon/dark-angel/weeping-angel (rare, corrupted) | Caster *(the archon is the Brute)* | **Radiant** | III–IV |
 | Nature-fey — nymphs, sprites, satyr, centaurs, leprechaun | Skirmisher/Caster | Physical; charm *(Overgrown)* | I–III |
 
 > **Town flavor (DL0).** The `town`-band rows are surface-hub flavor, appearing **only in town** and
@@ -268,7 +532,7 @@ the `Elemental` sheet; `Misc` holds the **hybrid brutes and gaze-bosses** (kobol
 | **Eye-tyrant · evil-eye** (beholders) | Caster (multi-gaze) | Psychic / arcane; gaze | III–IV |
 | Owlbear · snowy-owlbear · ape / carnivorous-ape | Brute | Physical | II–III |
 | Umber-hulk | Brute (burrow) | Physical; **confusion gaze** | III |
-| Terror-bird | Skirmisher (fast) | Physical | I–II |
+| Terror-bird | Pack | Physical | I–II |
 | Gargoyle · winged-gargoyle | Ambusher (as statue) | Physical (stony); resist phys | III |
 | Jabberwock · vorpal-jabberwock (bosses) | Brute (boss) | Physical (vorpal) | III–IV |
 | Ratzilla · rodent-of-unusual-size | Brute (giant-vermin boss) | Physical | II–III |
@@ -277,7 +541,8 @@ the `Elemental` sheet; `Misc` holds the **hybrid brutes and gaze-bosses** (kobol
 Elemental damage/immunities and **tanky, mindless constructs** (immune to poison/psychic).
 | Creature | Archetype | Damage / theme | Band |
 |----------|-----------|----------------|------|
-| Fire / water / earth / air elementals | Brute/Ranged | Fire/Cold/Lightning/Physical; immune own element | II–IV |
+| Fire / earth elementals | Brute | Fire / Physical; immune own element | II–IV |
+| Water / air elementals | Ranged | Cold / Lightning; immune own element | II–IV |
 | Elemental vortices (fire/ice/steam/dust/energy) | Skirmisher (mobile hazard) | elemental; roams | III–IV |
 | Will-o-wisps *(`wisp` on `Undead`)* | Skirmisher (erratic) | Lightning; hard to hit | II–III |
 | Spheres / orbs (flaming/freezing/shocking) | Stationary/Ranged | elemental bolts | II–III |
@@ -296,7 +561,7 @@ Necrotic, **drain**, disease, curses; broadly **resist cold/poison, vulnerable t
 > class owns, against the family it was written for. Stated here so a later pass doesn't add it.
 | Creature | Archetype | Damage / theme | Band |
 |----------|-----------|----------------|------|
-| Skeletons (+ fire/plague/shadow variants) | Brute/Pack | Physical; resist cold/poison; vuln radiant + blunt | I–III |
+| Skeletons (+ fire/plague/shadow variants) | Pack *(the skeleton-champion rank is the Brute)* | Physical; resist cold/poison; vuln radiant + blunt | I–III |
 | Zombies (race/size ranks: giant-, ettin-) | Brute (slow) | Physical; *diseased*; resist poison | II–III |
 | Ghouls · shades / spirits | Skirmisher (pass walls) | Necrotic; *fear*; partial phys-immune | II–III |
 | Ghosts / spectres | Skirmisher (pass walls) | Necrotic; *fear*; partial phys-immune | III |
@@ -314,7 +579,8 @@ Fire-themed fiends; **resist fire, vulnerable radiant**; home of the end-boss.
 | Imps / quasits | Skirmisher | Fire; blink | II–III |
 | Lemure / manes (lesser demons) | Brute | Fire | III |
 | Devils — barbed / bone / horned / erinys / vrock / hezrou | Caster/Summoner | Fire/Necrotic; summon | III–IV |
-| Elemental fiends — ice-devil (cold), lava-demon (fire), water-demon | Brute/Ranged | Cold/Fire/physical | III–IV |
+| Elemental fiends — ice-devil (cold), lava-demon (fire) | Brute | Cold / Fire by species; immune own element | III–IV |
+| Water-demon | Ranged | Cold / Fire / physical | III–IV |
 | Succubus / incubus | Caster | Necrotic; **charm** | III–IV |
 | **Demon-lords** — asmodeus, orcus, demogorgon, baalzebub, yeenoghu, juiblex, dispater, geryon, marilith, nalfeshnee, pit-fiend, cthulhu | Boss (uniques) | Fire/Necrotic/multi; summon | IV |
 | **The Balor** | **Boss/Unique** | Fire + physical; **kill = win, run ends** (no drop) | Boss |
@@ -325,8 +591,11 @@ Fire-themed fiends; **resist fire, vulnerable radiant**; home of the end-boss.
 > from-scratch art. Its **presence** comes from a full-screen **red tint /
 > shader** that washes the screen as it nears (mobile-cheap, zero art), not a bespoke sprite.
 > **Killing it ends the run as a victory**, and it drops **nothing** — a drop would be pointless
-> when the run ends ([Drop sources](EQUIPMENT.md#drop-sources), [Depth & bands](PROGRESSION.md#depth--bands-50-levels)). Only its
-> **combat mechanics** remain deferred to the balance pass.
+> when the run ends ([Drop sources](EQUIPMENT.md#drop-sources), [Depth & bands](PROGRESSION.md#depth--bands-50-levels)). **Its
+> numbers are set and scored** — 1,050 HP, 17.6 damage, resistant to fire and vulnerable to radiant,
+> against all six kits ([The Balor](#the-balor-scored-against-all-six-kits)). What remains is its
+> **script**: the phases and special actions a Boss/Unique carries beyond its statblock
+> ([Archetype behaviours](AI.md#archetype-behaviours)).
 >
 > **The Balor is also the Platino hiding place.** Name your character **`Platino`** and it renders with
 > `Reptile_platino` — a silver winged dragon — instead of `Demon_balor`, with *nothing else changed*:

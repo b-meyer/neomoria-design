@@ -10,8 +10,12 @@ The **character-side combat math** that *consumes* this vocabulary — the per-a
 pipeline, Armor vs Evasion, and the turn economy (1 action = 1 turn) — stays in [Combat & damage pipeline](STATS.md#combat--damage-pipeline)–[Turn economy](STATS.md#turn-economy--1-action--1-turn),
 because it's stat-formula-driven. This doc defines the *terms*; STATS spends them.
 
-> **Numbers are deferred to the balance pass** (per [Open questions & deferred work](PLAN.md#open-questions--deferred-work)). This fixes the
-> *vocabulary and the mappings*, not the coefficients (`k`, `s`, effect powers).
+> **This doc fixes the *vocabulary and the mappings*, not the coefficients.** What each term resolves
+> to numerically — what `resistant` multiplies by, how a status lands and how long it lasts, how
+> `Accuracy`, `Evasion` and `Potency` are composed — is
+> [RESOLUTION.md](RESOLUTION.md), which is the algorithm this vocabulary is spent by. Per-ability
+> magnitudes are [ABILITIES.md's](ABILITIES.md#magnitudes--what-every-row-actually-costs-and-does)
+> ([Open questions & deferred work](PLAN.md#open-questions--deferred-work)).
 
 ---
 
@@ -69,7 +73,7 @@ when it **is** save-contested (a caster's Confusion, a gaze Paralyze, a poison s
 | **Paralyzed — gaze / magical hold** | Skip turns (floating-eye gaze; hold magic) — a **magical** lock | **Will** |
 | **Blinded — magical / flash** | No FOV / can't read scrolls (gaze, radiant flash) | **Will** |
 | **Psychic** | Mind assault; can apply the *confused/feared* status effect | Will |
-| **Cursed** | Equipment locked (can't unequip) — mummies/wraiths, or a cursed-quality item | **— (no save)** |
+| **Cursed** | A worn item is locked and delivers 75% until cured — mummies/wraiths, or a cursed drop | **— (no save)** |
 
 > **Two deliberate splits** — one status name, two saves, because the *cause* differs:
 > - **Held vs Paralyzed.** A *physical* restraint you can dodge — web, ooze grab, caltrops,
@@ -79,9 +83,11 @@ when it **is** save-contested (a caster's Confusion, a gaze Paralyze, a poison s
 >   dust cloud) is dodged/averted with **Reflex**. A *magical/flash* blind (gaze, a radiant
 >   burst) is resisted with **Will**.
 >
-> **Cursed** is never *resisted* — a monster curse attack lands on worn gear and locks it;
-> the answer is **Remove Curse** (Priest spell / scroll / Temple), not a save
-> ([Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common), [Priest](ABILITIES.md#priest--healing-wards--radiant-judgment)).
+> **Cursed is a property of an item, not of you**, which is why it is the one row here with no save
+> and no duration. A monster curse attack applies the **same flag a cursed drop carries** to a piece
+> you are wearing — identical lock, identical 75%, identical cure. The answer is **Remove Curse**
+> (Priest spell / scroll / Temple), and it restores the item completely
+> ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item), [Priest](ABILITIES.md#priest--healing-wards--radiant-judgment)).
 >
 > **The mindless are immune to the whole Will line.** Constructs, oozes, molds and anything else
 > without a mind cannot be *feared, confused, charmed, put to sleep, magically blinded* or given the
@@ -124,12 +130,13 @@ vice versa.
 ## Behavior archetypes
 
 The *tactical role* a monster plays. Every creature entry in [The roster](MOBS.md#the-roster-by-dawnlike-family) is tagged
-with one or more.
+with one or more. This table names them; **[MOBS.md](MOBS.md#the-archetype-multipliers) gives each one
+its numbers and [AI.md](AI.md#archetype-behaviours) says what it actually does on its turn.**
 
 | Archetype | Behavior |
 |-----------|----------|
-| **Brute** | Slow-ish, high HP/damage, marches at you |
-| **Skirmisher** | Fast/erratic, hit-and-run, pounces |
+| **Brute** | High HP/damage, can't dodge, marches straight at you |
+| **Skirmisher** | Evasive and fragile; erratic, hit-and-run, pounces |
 | **Pack** | Weak alone, hunts in groups, coordinates |
 | **Ranged** | Attacks from distance (arrows, spit, breath) |
 | **Caster** | Spells: bolts, buffs, debuffs, blink |
@@ -142,6 +149,13 @@ with one or more.
 | **Swarm** | Many weak bodies at once |
 | **Passive** | Won't attack unprovoked (herbivores, townsfolk) |
 | **Boss/Unique** | Named, scripted, high threat (the Balor) |
+
+> **No archetype is faster or slower than any other, and none can be.** Every actor takes one action
+> per turn ([Turn economy](STATS.md#turn-economy--1-action--1-turn)) — a standing tempo edge would be the
+> variable-speed energy race this design retired. "Marches at you" and "hit-and-run" are **approach
+> behaviours**, and durability-versus-evasiveness is the **statblock**
+> ([Statblocks](MOBS.md#statblocks--what-an-mlvl-buys)); the only things that move a creature off the
+> 1:1 rhythm are the Haste and Slow effects available to everyone.
 
 ---
 
@@ -159,7 +173,7 @@ status table ([Status effects & their saves](#status-effects--their-saves)).
 ### Resolving a contest — offense vs defense, one shape
 
 Everything contested in combat resolves through the **same form**, so there is one thing to learn and
-one place to tune it (starting shape; coefficients → balance pass):
+one place to tune it — the coefficients are [RESOLUTION.md's](RESOLUTION.md#the-contest--one-shape-three-uses):
 
 ```
 chance = clamp( 50 + (offense − defense)·k , 5%, 95% )
@@ -168,11 +182,11 @@ chance = clamp( 50 + (offense − defense)·k , 5%, 95% )
 | Contest | Offense | Defense | Decides |
 |---|---|---|---|
 | **Hit** | **Accuracy** | **Evasion** | whether the blow lands — both sides composed in [Combat & damage pipeline](STATS.md#combat--damage-pipeline) |
-| **Status** | **Potency** = `abilityBase + clvl·(s/2) + scalingStatMod` | **Save** = `statMod + level·s` | whether the status sticks |
+| **Status** | **Potency** = `abilityBase + clvl·(s/2) + k·scalingStat` | **Save** = `k·saveStat + level·s` | whether the status sticks |
 
 **Both contests name both sides, and that is the point.** A contest with an undefined half cannot be
 tuned or reasoned about, which is why status **Potency** is spelled out here exactly as Accuracy is in
-the pipeline. Its `scalingStatMod` is **the stat the ability already scales off**
+the pipeline. Its `scalingStat` is **the stat the ability already scales off**
 ([Combat & damage pipeline](STATS.md#combat--damage-pipeline)): **STR/DEX** for a martial maneuver, **INT/WIS** for a spell. So no
 class applies statuses off a stat it doesn't invest in, and a martial's control keys off the same
 stat as its damage.
@@ -204,7 +218,7 @@ keep that from breaking the XP curve or a mobile framerate:
   about killing summoned **adds**, not about who deals the blow.)*
 - **Hard caps.** Each summoner has a cap on **simultaneous active summons**, plus a **global
   on-screen summon cap** — a summoner at its cap stops summoning until a slot frees. Protects
-  mobile performance and prevents unwinnable floods. *(Cap numbers → balance pass.)*
+  mobile performance and prevents unwinnable floods. *(Both cap numbers: [Encumbrance and the two summon caps](RESOLUTION.md#encumbrance-and-the-two-summon-caps).)*
 - **Adds despawn with their summoner.** A monster's summoned reinforcements **vanish when the
   summoner dies** (and/or time out on a duration) — so a Summoner is a priority target: drop it
   and its swarm clears.
@@ -467,5 +481,5 @@ information with it — no third treatment had to be invented.
 - [STATS.md](STATS.md) — the combat math that consumes it (pipeline [Combat & damage pipeline](STATS.md#combat--damage-pipeline), Armor/Evasion [Defense](STATS.md#defense--armor-vs-evasion-and-the-stealth-cost-of-weight), turn economy [Turn economy](STATS.md#turn-economy--1-action--1-turn))
 - [ABILITIES.md](ABILITIES.md) — class kits whose effects use these types/statuses/saves
 - [RACES-CLASSES.md](RACES-CLASSES.md) — race intrinsics (save leans, the Orc's flat typed mitigation — but no damage-type resistance)
-- [EQUIPMENT.md](EQUIPMENT.md) — cursed status & Remove Curse; gear carries no resistances
+- [EQUIPMENT.md](EQUIPMENT.md) — the curse flag & Remove Curse; gear carries no resistances
 - [PLAN.md](PLAN.md) — project plan

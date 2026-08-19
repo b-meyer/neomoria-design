@@ -10,7 +10,7 @@ them.
 
 | Path | What it is |
 |------|------------|
-| [`docs/`](docs/) | The design bible — 14 topic docs. [`docs/PLAN.md`](docs/PLAN.md) is the hub: read it first. Each topic doc is the single source of truth for its area |
+| [`docs/`](docs/) | The design bible — 15 topic docs. [`docs/PLAN.md`](docs/PLAN.md) is the hub: read it first. Each topic doc is the single source of truth for its area |
 | `dawnlike/` | The [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) tileset working space: the tools that decide which sprite plays which role, `manifest.csv`, the ledger that records it, and `packed/`, the six game-ready sheets the ledger resolves to |
 | `tools/` | Four repo-wide invariant checks — see [Checks](#checks) |
 
@@ -18,11 +18,14 @@ them.
 
 [`docs/PLAN.md`](docs/PLAN.md) is the north star: it states current intent and points at the topic docs
 that own each area. The topic docs are where the detail lives —
-[DUNGEON](docs/DUNGEON.md) · [TOWN](docs/TOWN.md) · [MOBS](docs/MOBS.md) ·
-[EQUIPMENT](docs/EQUIPMENT.md) · [CONSUMABLES](docs/CONSUMABLES.md) ·
+[DUNGEON](docs/DUNGEON.md) · [GENERATION](docs/GENERATION.md) · [TOWN](docs/TOWN.md) ·
+[MOBS](docs/MOBS.md) · [EQUIPMENT](docs/EQUIPMENT.md) · [CONSUMABLES](docs/CONSUMABLES.md) ·
 [ABILITIES](docs/ABILITIES.md) · [COMBAT](docs/COMBAT.md) · [STATS](docs/STATS.md) ·
 [PROGRESSION](docs/PROGRESSION.md) · [RACES-CLASSES](docs/RACES-CLASSES.md) ·
 [UI](docs/UI.md) · [TECH](docs/TECH.md) · [DAWNLIKE](docs/DAWNLIKE.md).
+
+**DUNGEON** says what a floor *is* — biomes, rosters, the threat schedule; **GENERATION** says how one is
+*built* — the pipeline in pseudocode, every formula, and the town's seeded assembly.
 
 ## The art is here, and you may use it
 
@@ -82,7 +85,7 @@ node spritebake.js verify   # the whole ledger, checked: expect 4,208 shipping f
 node spritebake.js list     # what ships and where each file comes from — the packer's input
 node packsheets.js --dry    # the pack layout and every assertion, writing nothing
 node packsheets.js          # rebuild packed/ — six sheets + index.json
-node review.js              # optional: builds review.html, a viewer for every binding
+node review.js              # optional: builds review.html — every binding, plus a carved scene per biome
 ```
 
 ## License — MIT for the work, CC-BY 4.0 for the art

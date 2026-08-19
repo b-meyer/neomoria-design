@@ -5,7 +5,7 @@ consumables and gear, **identify** and **uncurse**, **stash** what you're not ca
 re-dive via the **Waystone**. This is also the home of the **Charisma economy** (buy/sell prices
 + starting gold — [The six stats](STATS.md#the-six-stats)) and the **free ID altar** ([Gear identification](EQUIPMENT.md#gear-identification)).
 
-**Deferred to the balance pass:** exact prices, the CHR price formula, stock sizes, restock
+**Now written** ([The price formula](#the-price-formula)): prices, the CHR formula, stock size, restock
 cadence, and how steeply shop quality tracks depth. This fixes the *shops, the stock model, the
 utilities, and the economy structure* — not the numbers.
 
@@ -61,7 +61,7 @@ Door **6** is your **Home** (stash + bed) — not a shop; see [Utilities](#utili
 
 Everything in every shop is **buyable and sellable** ([The Charisma economy](#the-charisma-economy)) — you sell loot at the relevant shop
 (gear to the Smithy, consumables to the Magic Shop); the General Store buys the catch-all.
-**Cursed items** are junk you can sell for scrap ([Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common)).
+**A cursed item is never junk** — curing it gives you the item at its true quality ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)).
 
 **Light, specifically.** The light slot is a single ladder ordered by fuel
 ([Light & vision](CONSUMABLES.md#light--vision-light)), and how the General Store stocks it falls straight out of rules
@@ -112,7 +112,7 @@ balance-pass numbers.)*
 ### Uniques are Black-Market-only
 
 **No ordinary shop ever stocks a Unique.** The General Store, Smithy, Magic Shop and Temple
-([The shops](#the-shops)) draw from the six ordinary quality rungs — cursed through legendary
+([The shops](#the-shops)) draw from the six ordinary quality rungs — common through legendary
 ([The quality ladder](EQUIPMENT.md#the-quality-ladder)) — with their ceiling set by **Depth-scaled** like any other stock.
 The **Unique** rung is cut out of that draw entirely.
 
@@ -127,7 +127,9 @@ gold sink: at those odds it isn't a route to a build, and the roll chance is a b
 than your deepest level reached ([Richer sources](EQUIPMENT.md#richer-sources--one-band-deeper-and-that-is-the-whole-rule)), which is the whole of "high-rarity stock" — no
 bespoke shop table. Two things follow, and the second is the reason to walk in early:
 
-- **At the bottom it rolls band V**, the richest draw in the game ([Quality roll](EQUIPMENT.md#quality-roll-shifts-richer-with-depth)) — which is what
+- **At the bottom it rolls off the tail past the last floor** — the stretch of the curve no floor ever
+  occupies, and the richest draw in the game
+  ([Richer sources](EQUIPMENT.md#richer-sources--one-band-deeper-and-that-is-the-whole-rule)). That is what
   makes a late-run Black Market visit worth banking for.
 - **It is the one shop that can beat the band-I Unique gate.** Ordinary drops can't produce a Legendary
   or Unique in the first ten floors ([Uniques & named items](EQUIPMENT.md#uniques--named-items)); the Black Market, rolling a band deeper,
@@ -172,8 +174,88 @@ out** — its entire job is here:
   *is* a CHR-adjusted gold fee ([Utilities](#utilities)).
 
 **Gold sources:** selling loot (the main one), monster gold drops, floor coins and gems (`Money`
-sprites — [DAWNLIKE.md](DAWNLIKE.md)), and chests. *(All price formulas and gold amounts →
-balance pass.)*
+sprites — [DAWNLIKE.md](DAWNLIKE.md)), and chests.
+
+### The price formula
+
+> **This section pins numbers**, on [GENERATION.md's terms](GENERATION.md#notation): every constant
+> carries a **starting value marked `†`** and every assertion is checked by the
+> [balance harness](TECH.md#the-balance-harness).
+
+```
+value(iLvl, quality) = round((VAL_BASE + VAL_PER_ILVL · iLvl) · VAL_QUALITY[quality])   // 6 †, 2.2 †
+buy_mult(CHR)        = max(BUY_FLOOR,  BUY_BASE  − BUY_PER_CHR  · CHR)      // 0.70 †, 1.195 †, 0.013 †
+sell_mult(CHR)       = min(SELL_CEIL,  SELL_BASE + SELL_PER_CHR · CHR)      // 0.60 †, 0.221 †, 0.0086 †
+starting_gold(CHR)   = START_GOLD_BASE + START_GOLD_PER_CHR · CHR           // 105 †, 13 †
+```
+
+**An item is priced off the same two dials that made it** — `iLvl` and quality
+([Item power](EQUIPMENT.md#item-power--quality--item-level)) — so nothing needs a price list.
+
+The reachable range is the **9–26 roll band** ([Scale](STATS.md#scale--the-score-is-the-number)) widened by
+race, whose ends are the Halfling's **+5** and the Orc's **−3** ([Races](RACES-CLASSES.md#races)):
+
+| CHR | Buy | Sell | Spread | Starting gold |
+|:--:|:--:|:--:|:--:|:--:|
+| **6** *(Orc on the band floor)* | **112%** | 27% | 4.10× | 183 |
+| 9 *(the band floor — a dumped roll)* | 108% | 30% | 3.61× | 222 |
+| 15 *(neutral)* | **100%** | **35%** | 2.86× | **300** |
+| 24 *(an invested roll)* | 88% | 43% | 2.07× | 417 |
+| **31** *(Halfling on the band ceiling)* | 79% | 49% | 1.62× | 508 |
+
+**Low CHR pays *over* list price**, which is the point: the three lines are set so that **CHR 15, the
+neutral roll, pays exactly list, sells at exactly `SELL_BASE`, and starts with exactly 300 gold**. Being
+bad at this costs you rather than merely failing to save. The spread runs from **4.10× to 1.62×** across
+the reachable range, and it never inverts.
+
+> **The three `BASE` constants read oddly, and that is the honest form.** Every formula in the bible
+> takes the **raw score** ([Scale](STATS.md#scale--the-score-is-the-number)), so a `BASE` is by definition the value the line
+> takes at **CHR 0** — a score nobody can roll. What each one is *chosen* for is the value at CHR 15,
+> which is the row in bold. The alternative is to write `BUY_AT_NEUTRAL − BUY_PER_CHR · (CHR − 15)`,
+> which reintroduces the subtracted neutral this system exists without and hides one constant inside
+> another. Stating the intercept is worse to read and better to tune.
+>
+> **The per-point coefficients are much smaller than the other five stats', and deliberately.** CHR is
+> **creation-only** — its whole range is the roll band widened by race, where every combat stat picks up
+> a growth column and a gear line on top ([Where a statline comes from](STATS.md#where-a-statline-comes-from--the-roll-the-matrix-the-gear)). A
+> coefficient sized for a stat that reaches 260 would make the shop spread absurd over a range of 25.
+>
+> **Neither guard binds anywhere in the reachable band.** `BUY_FLOOR` and `SELL_CEIL` exist so the
+> spread cannot invert under a future retune; at these constants the extremes are 79% and 49%, well
+> inside both. A guard that clips the invested end is worse than no guard, because it makes the last
+> few points of CHR buy nothing.
+
+| Quality | Value | Buy | Sell | Forge re-roll | Uncurse |
+|---|:--:|:--:|:--:|:--:|:--:|
+| Common | 72 | 72 | 25 | 43 | 40 |
+| Uncommon | 130 | 130 | 46 | 78 | 52 |
+| Rare | 230 | 230 | 81 | 138 | 92 |
+| Epic | 396 | 396 | 139 | 238 | 158 |
+| Legendary | 720 | 720 | 252 | 432 | 288 |
+| **Unique** | **1,800** | 1,800 | 630 | 1,080 | 720 |
+
+*(at iLvl 30 and CHR **15**, the neutral roll — so buy is list price. Fees: **uncurse** 40% † of value with a **40g** † floor, **Forge re-roll**
+60% † of value, **bed** 15 †, **lantern refill** 25 †. Shops hold **12 slots** † and restock every
+**400 turns** †; the Black Market marks up **2.5×** †.)*
+
+#### The dump-stat watch, answered
+
+[STATS.md](STATS.md#parked--deferred) flags CHR as a dump-stat risk: it is creation-only, no ordinary
+gear touches it, and its entire value is this spread plus the
+[Black Market gate](#uniques-are-black-market-only). That is now measurable rather than a worry.
+
+**Across a full descent to dlvl 43, selling what you do not keep earns 13,357g at CHR 9 and 19,114g at
+CHR 24** — a **5,757g edge on selling alone**, before the cheaper buying is counted. At deep Epic
+prices — which the dumped character is *also* paying 108% of — that is **about thirteen and a half
+extra items**. CHR is not a dump stat at these constants; if the balance pass moves them, this is the
+number to re-check.
+
+> **The endpoints are a dumped roll against an invested one, both inside the band and race-neutral** —
+> CHR 9 is the floor of the 9–26 roll ([Scale](STATS.md#scale--the-score-is-the-number)) and 24 is what a
+> roll shaped toward CHR seats, the same shape choice any other stat gets. That is the comparison the
+> question actually asks. The figure is computed once, in the harness, and read by both the report and
+> the page ([the balance harness](TECH.md#the-balance-harness)) — it previously had two implementations
+> scoring two different CHR pairs, and the docs cited both.
 
 ### Treasure is gold, not an item
 
@@ -204,11 +286,16 @@ Town does more than buy/sell — the services are half the reason to come back:
   [Gear identification](EQUIPMENT.md#gear-identification)) and reveals a consumable's appearance-class ([Identification of consumables](CONSUMABLES.md#identification-of-consumables)). There is
   **no identify spell**; the field alternative is the (uncommon) Scroll of Identify. It sits
   **inside the Temple** (with the uncurse service, below).
-- **Uncurse — Temple priest.** Lifts the **Cursed** lock from equipped gear for a **CHR-adjusted
-  gold fee** — the option for classes without the Priest's **Remove Curse** (
-  [Priest](ABILITIES.md#priest--healing-wards--radiant-judgment)) and for players out of **Scroll of Remove Curse** ([Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)).
-  Like all uncurse, it only **unlocks** the item; it doesn't repair a cursed item's bad stats
-  ([Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common)).
+- **Uncurse — Temple priest.** Lifts the curse from **one item you choose**, worn or carried, and
+  **restores it completely** — full stats, full value, an ordinary item of its true quality
+  ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)). The option for classes without the Priest's **Remove Curse**
+  ([Priest](ABILITIES.md#priest--healing-wards--radiant-judgment)) and for players out of **Scroll of Remove Curse** ([Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)) —
+  both of which clear **every** curse on you at once, which is what the class slot and the item slot
+  are buying over the counter.
+  **The fee scales with what the item is worth**, not with how deep it dropped: 40g † to shed a bad
+  common you got stuck with, 720g † to claim a Unique you gambled on and won. Priced against `iLvl`
+  alone it would run backwards against the only decision it governs — punitive on junk, a bargain on
+  a jackpot.
 - **The Forge — Smithy.** Pay a **gold fee** to **re-roll an item's stat lines** — it runs the
   roll **as if the item dropped again** (same **quality & iLvl**, class-aware — 
   [Smart loot](EQUIPMENT.md#smart-loot--class-aware-rolls-a-soft-bias-not-a-filter)), so the result can land **better *or* worse**. It **never changes the item's type, quality,
@@ -218,7 +305,7 @@ Town does more than buy/sell — the services are half the reason to come back:
   - **Stash / chest** — persistent per-character storage to **deposit items and shed carry-weight**
     (over your STR capacity = **Slowed**, [Turn economy](STATS.md#turn-economy--1-action--1-turn)). Contents **persist across dives**;
     in **Casual** they survive death (keep character + stash, lose only the dive's loot — PROGRESSION
-    [Descent structure](PROGRESSION.md#descent-structure)); in **Hardcore** the stash dies with the character (permadeath). Size/limits → balance pass.
+    [Descent structure](PROGRESSION.md#descent-structure)); in **Hardcore** the stash dies with the character (permadeath). It holds **40 †** slots ([The price formula](#the-price-formula)).
   - **Bed** — sleep to **fully restore HP, Mana, and Stamina** (a free, safe full-rest between
     dives).
 
@@ -241,14 +328,26 @@ and how much gold a thief lifts, → balance pass.)*
 
 ## Access & layout
 
-### A fixed surface village
+### A surface village — fixed in plan, seeded in detail
 The hub is a **surface village** — open-air, above the Worked Upper Mines
-([DUNGEON.md](DUNGEON.md)). **Authored once** (a fixed DL0 map), **not** procedurally regenerated
-(unlike dungeon floors, [Descent structure](PROGRESSION.md#descent-structure)), so its geography becomes familiar.
+([DUNGEON.md](DUNGEON.md)). Its **plan is authored and never varies**: one main street, six numbered
+doors three to a side, the Waystone and your spawn at the left end, the dungeon entrance at the right.
+Its **detail is assembled from the run's seed** — which shop stands behind which door, each building's
+footprint, whether the street opens into a plaza, where the smallholding sits — and then **never changes
+again for that character**, because DL0 draws from a seed substream rather than the live stream
+([The town](GENERATION.md#the-town-dl-0--assembled-not-carved)).
+
+That is deliberately the opposite of a dungeon floor, which re-rolls on every visit
+([Descent structure](PROGRESSION.md#descent-structure)). **The village you walk back into is always the one
+you left**, so its geography becomes familiar over a run — which is the whole point of a hub — while a
+different character gets a different village instead of the same six doors in the same six places
+forever. Nothing about it is written to the save; the seed is enough to rebuild it
+([Persistence & save format](TECH.md#persistence--save-format)).
+
 Built entirely from already-bound DawnLike terrain families — **no original art** and **no new
 binding** ([Art & tileset](PLAN.md#art--tileset)); the full list is [the town terrain package](#the-town-terrain-package--one-shell-six-kits) below. The village is
-**bounded** (closed off by `fence/stone` backed by a tree line) so you can't wander off the map; the
-**only way down is the dungeon entrance**.
+**bounded by woodland** — a belt of trees three deep on every side, which blocks as firmly as a wall — so
+you can't wander off the map; the **only way down is the dungeon entrance**.
 
 > **Not from the `Map` sheet.** An earlier draft said the town's larger structures came from `Map`.
 > They can't: that sheet is **world-map iconography** — `Map_town`, `Map_city`, `Map_castle`,
@@ -275,7 +374,7 @@ placement only.
 | **Doors** | `door/wooden` | `closed-*-front` for the six entrances. **Stock and unnumbered** — the digit sits on a signpost beside the door, not on the door ([One main street](#one-main-street-arrive-left--descend-right)) |
 | **Door numbers** | `sign/number-1` … `sign/number-6` | Six signposts, one per door: `Decor_sign-a`'s blank board carrying an `SDS_8x8` digit in DB16 white, authored by `edits.js` ([One main street](#one-main-street-arrive-left--descend-right)) |
 | **Storefront glass** | `decor/window` | The 8-piece window set, tiled into the faces |
-| **Boundary** | `fence/stone` + `flora/oak` · `flora/pine` | The hard edge, backed by a tree line. **DawnLike ships no wooden fence** — only ice, metal and stone — so stone is the village-appropriate pick. The two flora families are the *light* pair (`Tree_light-oak-*`/`light-pine-*`); `flora/oak-dark` and `flora/pine-dark` are their shaded twins |
+| **Boundary** | `flora/oak` · `flora/pine` | **Woodland, and nothing else** — a belt of trees at least **three deep** on every side. Trees block, so it bounds the village as firmly as a wall would, and it is what DawnLike's own reference town does. Depth is the requirement, not decoration: a flora tile fills a corner only when all three cells around it match, so a one- or two-cell belt can never produce an interior tile and comes out as a row of lone trees ([the `Tree` dialect](DAWNLIKE.md#the-terrain-pass--families-not-sprites)). The two families are the *light* pair (`Tree_light-oak-*`/`light-pine-*`), drawn against exactly the `grass`/`day` the town pins; `flora/oak-dark` and `flora/pine-dark` are their shaded twins |
 | **Smallholding** | `floor/plowed` + `ground/crop-corn` · `crop-fruit` · `crop-herb` · `crop-vegetable` | The plot the farmers belong to, off the street |
 | **Plaza water** | `decor/fountain` · `decor/basin` | The one animated prop on the floor |
 | **Dungeon entrance** | `stairs/large` | The down-stair at the right end into the Worked Upper Mines ([Layout generation](DUNGEON.md#layout-generation)) |
@@ -346,12 +445,25 @@ they are in from the person behind the counter alone:
 - **Single main street.** The five shops + your Home line **both sides** as **six numbered doors**
   — the Umoria homage. Each number is carried by its **own signpost tile** beside the door rather than
   by the door itself (below), and it needs **no original art**. Three doors per side, with
-  **Home the upper-left door** (beside where you arrive, below):
+  **Home the upper-left door** (beside where you arrive, below).
 
-  | Side | Doors (left → right) |
-  |------|----------------------|
-  | upper | **6** Home *(stash + bed, [Utilities](#utilities))* · **1** General Store · **2** Smithy *(+ the Forge, [Utilities](#utilities))* |
-  | lower | **3** Magic Shop · **4** Temple *(free ID altar + uncurse, [Utilities](#utilities))* · **5** Black Market |
+  **The number belongs to the shop, not to the position.** This binding is fixed for every seed and
+  every run — door `1` is the General Store always:
+
+  | # | Behind the door | |
+  |:-:|-----------------|---|
+  | **6** | **Home** | *stash + bed, [Utilities](#utilities)* |
+  | **1** | **General Store** | |
+  | **2** | **Smithy** | *+ the Forge, [Utilities](#utilities)* |
+  | **3** | **Magic Shop** | |
+  | **4** | **Temple** | *free ID altar + uncurse, [Utilities](#utilities)* |
+  | **5** | **Black Market** | |
+
+  **Which door each shop stands behind is drawn from the seed** — the five shops permute over the five
+  non-Home slots ([The town](GENERATION.md#the-town-dl-0--assembled-not-carved)), so the digits run along
+  the street **out of order** and the signpost is what you read to find a trade. **Home is pinned to the
+  upper-left slot** in every run, because landing beside your stash and bed is the first half of the
+  between-dives loop (below) and is worth more than one more slot of variety.
 
   > **The numbers are signposts, not doors.** The plan was originally to overlay each digit on
   > `door/wooden`'s `closed-*-front`. Rendered out, that fails: the door has **no flat field anywhere**
@@ -379,13 +491,15 @@ they are in from the person behind the counter alone:
   in and out.
 
   ```
-     [6] [1] [2]
+     [6] [4] [1]
    ◆ ═══════════════ ▼        ← main street
-     [3] [4] [5]
+     [5] [2] [3]
    ◆ left = Waystone + spawn (Home [6] is the upper-left door, by where you land)
    ▼ right = dungeon entrance (descend here)
   ```
-  *(A schematic — the exact building/street/decor placement is content-authoring, [Deferred / next steps](#deferred--next-steps).)*
+  *(One seed's arrangement. The street, the two ends and Home's slot are the same in every run; the
+  other five digits land where the seed puts them —
+  [The town](GENERATION.md#the-town-dl-0--assembled-not-carved).)*
 
 ### Navigation & entry (touch-first)
 - **Tap a storefront to enter** its full-screen shop screen (no keyboard "enter store N"); shop UIs
@@ -416,20 +530,23 @@ they are in from the person behind the counter alone:
 
 ## Deferred / next steps
 
-1. **Numbers (balance pass):** the CHR buy/sell **price formula** + starting-gold curve; per-shop
-   **stock size** and **restock cadence**; how tightly shop quality tracks deepest depth; the
-   Black Market markup; **uncurse fee**; **stash size** limits; the **Forge fee** ([Utilities](#utilities)); the
-   **Black Market's Unique roll chance** ([Uniques are Black-Market-only](#uniques-are-black-market-only)); and the **locked-chest rate**
+1. ~~**Numbers (balance pass)**~~ — **done** in [The price formula](#the-price-formula): the CHR
+   buy/sell formula, the starting-gold curve, stock size, restock cadence, the Black Market markup,
+   the uncurse and Forge fees, and stash size all carry provisional `†` values, and the CHR
+   dump-stat watch is [answered numerically](#the-dump-stat-watch-answered). **Remaining:** how
+   tightly shop quality tracks deepest depth, the **Black Market's Unique roll chance**
+   ([Uniques are Black-Market-only](#uniques-are-black-market-only)), and the **locked-chest rate**
    alongside the locked-door rate ([Rooms, corridors & doors](DUNGEON.md#rooms-corridors--doors-structured-mode)).
 2. **Day/night — parked** ([Utilities](#utilities)): deferred out of the initial design (shops always open, static
    flavor townsfolk). No numbers to pin unless it's revived; if it is, it brings its own
    steps-per-phase + night-thief-gold questions.
-3. **Town map — literal tile authoring.** The hub's *geography* is designed ([Access & layout](#access--layout): fixed surface
-   village, single main street, left-end Waystone/spawn + right-end dungeon entrance, six numbered
-   doors) and its *palette* is now settled ([the terrain package](#the-town-terrain-package--one-shell-six-kits): one shell, six kits, every
-   family already bound). Deferred is only the **authored tile map** — exact building/street/decor
-   placement and townsfolk spots — a content-authoring task (shared with the
-   [DUNGEON.md](DUNGEON.md) gen pass).
+3. **Town interiors and dressing.** The hub's *geography* is designed ([Access & layout](#access--layout):
+   surface village, single main street, left-end Waystone/spawn + right-end dungeon entrance, six numbered
+   doors), its *palette* is settled ([the terrain package](#the-town-terrain-package--one-shell-six-kits):
+   one shell, six kits, every family already bound), and its *assembly* is specified
+   ([The town](GENERATION.md#the-town-dl-0--assembled-not-carved)). Deferred are the **draw weights** for
+   the seeded parts, the **interior kit placement** inside each building shell, and **townsfolk spots** —
+   content authoring, not layout.
 4. **The town's open art, in severity order.** The terrain package is complete, so everything left is
    a *prop or a person*, not a tile:
 
@@ -468,9 +585,10 @@ they are in from the person behind the counter alone:
 7. **Optional flavor:** a few holy consumables at the Temple.
 
 ## References
+- [GENERATION.md](GENERATION.md) — how DL0 is assembled from the seed, and its invariants
 - [STATS.md](STATS.md) — Charisma (the economy stat), encumbrance/weight
 - [CONSUMABLES.md](CONSUMABLES.md) — potions/scrolls (Magic Shop stock), Remove Curse scroll
-- [EQUIPMENT.md](EQUIPMENT.md) — weapons/armor/implements (shop wares), slots; quality/iLvl (shop stock power), the free ID altar, cursed items (uncurse), the Forge re-roll
+- [EQUIPMENT.md](EQUIPMENT.md) — weapons/armor/implements (shop wares), slots; quality/iLvl (shop stock power), the free ID altar, the curse flag (uncurse), the Forge re-roll
 - [ABILITIES.md](ABILITIES.md) — Priest Remove Curse (temple uncurse alternative)
 - [PROGRESSION.md](PROGRESSION.md) — town hub, the Waystone, Casual/Hardcore death, stash persistence
 - [DAWNLIKE.md](DAWNLIKE.md) — `Money`/shop sprites, font-overlay shop numbers

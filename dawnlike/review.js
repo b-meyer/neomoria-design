@@ -4,13 +4,18 @@
  *
  *   node review.js        writes review.html next to this file, and prints a file:// URL
  *
- * Started life as the equipment recolor review and grew into the **universal viewer**. Four tabs, one
- * per content domain, matching the topic docs that own them:
+ * Started life as the equipment recolor review and grew into the **universal viewer**. Six tabs, one per
+ * content domain, matching the topic docs that own them:
  *
+ *   player      RACES-CLASSES.md — the six class figures, each a 4x4 Commissions walk cycle
  *   equipment   EQUIPMENT.md + CONSUMABLES.md — gear ladders, then the no-tier pools
  *   mobs        MOBS.md — the bestiary by roster family, young stages paired with their adults
- *   biomes      DUNGEON.md — the terrain pass, not yet bound: the plan plus the pool to pick from
- *   ui          UI.md + RACES-CLASSES.md — GUI sheet and the per-class player figures
+ *   scenes      GENERATION.md — one carved example floor per biome, town included, ordered by depth
+ *   biomes      DUNGEON.md — the terrain pass by role category, plus the biome plan
+ *   ui          UI.md — the GUI sheet: panel skins, gauges, bubbles, markers, buttons
+ *
+ * `scenes` is the only tab that is not a catalogue: it runs scenes.js, a compact implementation of the
+ * GENERATION.md pipeline, so what it shows is generator output rather than an illustration of it.
  *
  * **Sections are thematic, never by disposition.** A reader wants "shields" and "potions", not "as-is"
  * and "baked" — how a sprite got here is a pipeline concern, surfaced as a tag on the row rather than as
@@ -19,13 +24,16 @@
  * invisible everywhere else.
  *
  * Every sprite is embedded as a data: URI, so the file is entirely self-contained — no server, no asset
- * paths, no build step. ~1.7 MB for the full set including the unbound pools. Renders in either theme.
+ * paths, no build step. ~3 MB for the full set including the unbound pools. Renders in either theme.
+ * The scenes are the one place a sprite is referenced rather than inlined: a scene repeats ~40 sprites
+ * across ~500 cells, so each distinct tile becomes one background-image rule and the cells carry classes.
  *
  * Tracked (unlike the HTML it emits) because the page is regenerable but the CHOICES about how to
  * present it — which groups, in what order, with which note — are design decisions worth keeping.
  */
 const fs = require("fs"), path = require("path");
 const B = require(path.join(__dirname, "spritebake.js"));
+const SC = require(path.join(__dirname, "scenes.js"));
 
 const MANIFEST = path.join(__dirname, "manifest.csv");
 const uri = (p) => "data:image/png;base64," + fs.readFileSync(p).toString("base64");
@@ -329,18 +337,23 @@ const FAMILY = [
 // execute, kept beside the pool so the two can be read against each other.
 const BIOMES = [
   ["Worked Upper Mines", "1–8", "wood + cut-stone/brick walls · worked-stone floor · Ore veins · torch/cart/shelf Decor"],
-  ["Raw Caverns", "6–16", "cracked + vine/natural walls · cave floor · Pit water/chasm · the Overgrown sub-theme folds in here"],
+  ["Raw Caverns", "6–16", "cracked + vine/natural walls · cave floor · Pit water/chasm"],
+  ["↳ Overgrown (sub-biome)", "inside 6–16", "its host's walls and floor, with the two cavern fungi over the top"],
   ["Crypts / Catacombs", "14–28", "brick + darkened + smooth walls · tomb floor · bones/statues/candles/jars Decor · Tile altars"],
-  ["The Ruined Deeps", "24–40", "crystal + cracked walls · ruined/tiled floor · broken-furniture Decor · the frozen pocket's ice/snow set folds in here"],
+  ["↳ The Flooded Deeps (sub-biome)", "inside 14–28", "blue + brick walls · tiled floor · Pit water + Ground water-edges"],
+  ["The Ruined Deeps", "26–40", "crystal + cracked walls · ruined/tiled floor · broken-furniture Decor"],
+  ["↳ Frozen pocket (sub-biome)", "inside 26–40", "ice + snow walls · tiled floor at its cyan morning step · ice fences, chests and scatter"],
   ["The Infernal Descent", "38–50", "darkened + crystal walls (red recolor) · scorched floor · Pit lava"],
-  ["The Flooded Deeps (branch)", "II–III", "Pit water + Ground water-edges + blue floor recolor"],
 ];
 
 function biomePlan() {
   return `<section id="s-biome-plan">
-    <div class="shead"><h2>The biome ladder — planned</h2>
-      <p>Six biomes with deliberately overlapping depth ranges, so a seam is a cross-fade rather than a
-      wall. Each names the DawnLike sheets it draws on; none of it is bound yet.</p>
+      <div class="shead"><h2>The biome ladder — planned</h2>
+      <p>Five mainline biomes with deliberately overlapping depth ranges, plus three sub-biomes hanging off
+      them. The overlap is not a per-floor blend: it is the range the run draws its single transition depth
+      from, so the architecture changes over once and the <i>roster</i> is what cross-fades. A sub-biome is a
+      floor you opt into at a second, distinct stair. Each names the DawnLike sheets it draws on; none of it
+      is bound yet.</p>
       <span class="count">${BIOMES.length} biomes</span></div>
     <table class="plan"><thead><tr><th>Biome</th><th>~DL</th><th>Walls / floor / decor</th></tr></thead>
     <tbody>${BIOMES.map(([n, dl, s]) =>
@@ -404,6 +417,85 @@ const TABS = [];
       sprite matures as you descend, not two creatures. The 10 damage-type dragons ride that same model.` });
 }
 
+// --- scenes ----------------------------------------------------------------
+//
+// A **full level** per biome and sub-biome, town included, ordered by depth — sized by GENERATION.md's own
+// depth formula at the depth each biome is shown at, and populated by its own Stage-7 counts. So what is on
+// screen is generator output at real scale, not a sample of it. Nothing simulates: a level is a still.
+//
+// **Canvas, not DOM.** Nine full levels are ~36,000 cells; as elements that is tens of thousands of nodes and
+// markup, and pan/zoom over it crawls. Instead each level ships as a **tilemap of integer ids** against a
+// shared atlas of data: URIs, and the page paints it into two offscreen canvases (frame 0 and frame 1)
+// once on selection. Pan and zoom are then a single `drawImage` transform, and animation is a source
+// swap. The payload comes out *smaller* than the markup it replaces.
+let sceneData = "";
+{
+  const built = SC.build(list);
+  if (built.missing.length) {
+    console.warn("scenes.js: " + built.missing.length + " role(s) not in the ledger — "
+      + built.missing.join(", "));
+  }
+  // A last-resort variant renders a plausible wrong tile, which is the one failure a page meant to be
+  // looked at will not show you. Both lists should stay empty.
+  for (const f of built.fallbacks) console.warn("scenes.js: fell back — " + f);
+  for (const w of SC.verify(built)) console.warn("scenes.js: " + w);
+
+  // One id per distinct sprite path, shared across every level, carrying its name alongside. The name
+  // table is what lets the hover inspector work with **no per-cell storage at all**: a cell already
+  // holds its tile ids, so the label is a lookup rather than 40,000 duplicated strings.
+  const atlas = new Map();
+  const names = [];
+  const tid = (e, frame) => {
+    const p = e.frames[Math.min(frame, e.frames.length - 1)];
+    if (!atlas.has(p)) { atlas.set(p, atlas.size); names.push((e.role ? e.role + " · " : "") + e.name); }
+    return atlas.get(p);
+  };
+
+  const levels = built.map((s) => {
+    // Frame 0 in full; frame 1 only where it differs. Most of a level never animates, so storing the
+    // second frame densely would double the payload to describe cells that are identical.
+    const f0 = [], anim = [];
+    s.cells.forEach((stack, i) => {
+      const a = stack.map((e) => tid(e, 0));
+      const b = stack.map((e) => tid(e, 1));
+      f0.push(a);
+      if (b.some((v, k) => v !== a[k])) anim.push([i, b]);
+    });
+    return { id: s.id, title: s.title, dl: s.dl, mode: s.mode, note: s.note,
+      w: s.w, h: s.h, families: s.families, f0, anim };
+  });
+
+  sceneData = "const ATLAS=" + JSON.stringify([...atlas.keys()].map(uri))
+    + ";\nconst NAMES=" + JSON.stringify(names)
+    + ";\nconst LEVELS=" + JSON.stringify(levels) + ";";
+
+  const picker = levels.map((s, i) =>
+    `<button class="pick" data-level="${i}"${i ? "" : ' aria-pressed="true"'}>${esc(s.title)}</button>`).join("");
+
+  TABS.push({ id: "scenes", label: "Scenes", count: levels.length,
+    secs: [`<section id="s-levels">
+      <div class="picker">${picker}</div>
+      <div class="shead"><h2 id="lvTitle"></h2><p id="lvNote"></p>
+        <span class="count" id="lvMeta"></span></div>
+      <div class="view" id="lvView"><canvas id="lvCanvas"></canvas></div>
+      <div class="viewbar">
+        <button data-zoom="fit">fit</button>
+        <button data-zoom="1">1&times;</button>
+        <button data-zoom="2">2&times;</button>
+        <button data-zoom="4">4&times;</button>
+        <span class="hint">drag to pan &middot; wheel to zoom</span>
+        <code id="lvInspect"></code>
+      </div>
+      <p class="fams" id="lvFams"></p>
+    </section>`],
+    lede: `A <b>full level per biome and sub-biome</b>, ordered by depth, town first — sized by the depth
+      formula and populated by the same Stage-7 counts the design specifies, so this exercises the generator
+      rather than illustrating it. Where a level's down-stair leads to a different biome, look for the
+      <b>transition room</b>: it wears the destination's floor, lighting step and decor.
+      <b>Drag to pan, wheel to zoom</b>, and hover any cell to name the sprite under the pointer. They are <b>stills</b>: no turns, no FOV, no pathing. The <b>frames</b> control still
+      applies — the level is painted twice and animating swaps between the two.` });
+}
+
 // --- biomes ----------------------------------------------------------------
 //
 // Terrain is grouped by **role category** (wall / floor / pit / …) rather than by source sheet, because
@@ -426,7 +518,7 @@ const TABS = [];
     ["decor", "Decor & furnishing", "The widest sheet, grouped by what a room uses it for: crypt dressing, light fixtures, furniture, vessels."],
     ["sign", "Town signs", "The five shops plus ambience — the surface hub's shopfronts."],
     ["ground", "Ground scatter", "Detail strewn over a floor rather than a tile set of its own. Keyed by form, since `blue-flowers` and `blue-pool` share only a colour."],
-    ["flora", "Flora", "The two cavern fungi for the Overgrown sub-theme, and oak/pine for the town."],
+    ["flora", "Flora", "The two cavern fungi for the Overgrown sub-biome, and oak/pine for the town."],
   ];
   const secs = [biomePlan()];
   let n = 0;
@@ -665,6 +757,26 @@ body.anim .fr.n4 img{animation:quarter 1.4s linear infinite;
   animation-delay:calc(var(--i) * .35s)}
 @keyframes quarter{0%,24.99%{opacity:1} 25%,100%{opacity:0}}
 
+/* Scenes — a full level on one canvas, panned and zoomed rather than laid out. */
+.picker{display:flex; flex-wrap:wrap; gap:4px; margin:0 0 18px}
+.picker button{font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--surface);
+  border:1px solid var(--rule); border-radius:2px; padding:5px 10px; cursor:pointer}
+.picker button:hover{color:var(--ink); border-color:var(--accent)}
+.picker button[aria-pressed="true"]{background:var(--ink); color:var(--ground); border-color:var(--ink)}
+.view{position:relative; height:min(72vh,760px); background:var(--cellbg);
+  border:1px solid var(--rule); border-radius:2px; overflow:hidden; touch-action:none; cursor:grab}
+.view.drag{cursor:grabbing}
+.view canvas{position:absolute; inset:0; width:100%; height:100%; display:block;
+  image-rendering:pixelated}
+.viewbar{display:flex; align-items:center; gap:8px; margin:10px 0 0; flex-wrap:wrap}
+.viewbar button{font-family:var(--mono); font-size:11.5px; color:var(--muted); background:var(--surface);
+  border:1px solid var(--rule); border-radius:2px; padding:4px 10px; cursor:pointer}
+.viewbar button:hover{color:var(--ink); border-color:var(--accent)}
+.viewbar .hint{font-size:11px; color:var(--faint)}
+.viewbar code{margin-left:auto; font-size:11px; color:var(--muted); min-height:1.2em; text-align:right}
+.fams{margin:10px 0 0; display:flex; flex-wrap:wrap; gap:4px 10px}
+.fams code{font-size:10.5px; color:var(--faint)}
+
 .mats{grid-column:2/3; display:flex; flex-wrap:wrap; gap:5px; align-items:center; margin-top:4px}
 .mlabel{font-family:var(--mono); font-size:10px; letter-spacing:.12em;
   text-transform:uppercase; color:var(--faint); margin-right:2px}
@@ -788,10 +900,155 @@ derivative recolours.</footer>
       panels.forEach(function(p){ p.hidden = p.id !== "tab-" + b.dataset.tab; });
       filter();
       window.scrollTo({ top: 0 });
+      // The Scenes panel starts hidden, so its viewport measures 0x0 and a fit computed before it is
+      // shown divides by zero. Re-fit the moment the tab becomes visible.
+      if (b.dataset.tab === "scenes") relayout();
     });
   });
   q.addEventListener("input", filter);
   q.addEventListener("search", filter);
+
+  // ---------------------------------------------------------------- level viewport
+  ${sceneData}
+  var TS = 16;                                   // source tile size; the atlas is 16x16 throughout
+  var imgs = ATLAS.map(function(u){ var i = new Image(); i.src = u; return i; });
+  var view = document.getElementById("lvView"), cv = document.getElementById("lvCanvas");
+  var ctx = cv.getContext("2d");
+  var cur = null, curIdx = 0, sheet0 = null, sheet1 = null, scale = 1, ox = 0, oy = 0, phase = 0;
+
+  // Paint the whole level once per frame-index into an offscreen canvas. Everything after this is a
+  // single drawImage, which is what makes panning a 96x64 level free.
+  function paint(level, ids){
+    var c = document.createElement("canvas");
+    c.width = level.w * TS; c.height = level.h * TS;
+    var x = c.getContext("2d");
+    for (var i = 0; i < ids.length; i++){
+      var st = ids[i]; if (!st.length) continue;
+      var cx = (i % level.w) * TS, cy = ((i / level.w) | 0) * TS;
+      for (var k = 0; k < st.length; k++) x.drawImage(imgs[st[k]], cx, cy);
+    }
+    return c;
+  }
+
+  function fit(){
+    var r = view.getBoundingClientRect();
+    if (!cur || !r.width || !r.height) return;          // hidden tab: nothing meaningful to fit to
+    scale = Math.min(r.width / (cur.w * TS), r.height / (cur.h * TS));
+    ox = (r.width - cur.w * TS * scale) / 2;
+    oy = (r.height - cur.h * TS * scale) / 2;
+  }
+
+  function relayout(){ fit(); draw(); }
+
+  function draw(){
+    if (!cur) return;
+    var r = view.getBoundingClientRect();
+    if (cv.width !== (r.width | 0) || cv.height !== (r.height | 0)){
+      cv.width = r.width | 0; cv.height = r.height | 0;
+    }
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    var src = (document.body.classList.contains("anim") && phase) ? sheet1 : sheet0;
+    ctx.drawImage(src, 0, 0, src.width, src.height,
+      ox, oy, src.width * scale, src.height * scale);
+  }
+
+  // Frame 1 is frame 0 with only the animated cells repainted — the level is copied, not rebuilt.
+  function paintAnim(level, base){
+    if (!level.anim.length) return base;
+    var c = document.createElement("canvas");
+    c.width = base.width; c.height = base.height;
+    var x = c.getContext("2d");
+    x.drawImage(base, 0, 0);
+    for (var i = 0; i < level.anim.length; i++){
+      var cell = level.anim[i][0], st = level.anim[i][1];
+      var cx = (cell % level.w) * TS, cy = ((cell / level.w) | 0) * TS;
+      x.clearRect(cx, cy, TS, TS);
+      for (var k = 0; k < st.length; k++) x.drawImage(imgs[st[k]], cx, cy);
+    }
+    return c;
+  }
+
+  function show(i){
+    curIdx = i;
+    cur = LEVELS[i];
+    sheet0 = paint(cur, cur.f0);
+    sheet1 = paintAnim(cur, sheet0);
+    document.getElementById("lvTitle").textContent = cur.title;
+    document.getElementById("lvNote").textContent = cur.note;
+    document.getElementById("lvMeta").textContent = cur.dl + " \\u00b7 " + cur.mode
+      + " \\u00b7 " + cur.w + "\\u00d7" + cur.h;
+    document.getElementById("lvFams").innerHTML =
+      cur.families.map(function(f){ return "<code>" + f + "</code>"; }).join(" ");
+    fit(); draw();
+  }
+
+  [].slice.call(document.querySelectorAll(".picker button")).forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".picker button").forEach(function(o){
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      show(+b.dataset.level);
+    });
+  });
+  [].slice.call(document.querySelectorAll(".viewbar button[data-zoom]")).forEach(function(b){
+    b.addEventListener("click", function(){
+      if (b.dataset.zoom === "fit") { fit(); draw(); return; }
+      // hold the level's centre while the scale changes, so a zoom never throws you off the map
+      var r = view.getBoundingClientRect(), z = +b.dataset.zoom;
+      var mx = (r.width / 2 - ox) / scale, my = (r.height / 2 - oy) / scale;
+      scale = z; ox = r.width / 2 - mx * z; oy = r.height / 2 - my * z; draw();
+    });
+  });
+
+  var dragging = false, lx = 0, ly = 0;
+  view.addEventListener("pointerdown", function(e){
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    view.classList.add("drag"); view.setPointerCapture(e.pointerId);
+  });
+  view.addEventListener("pointerup", function(e){
+    dragging = false; view.classList.remove("drag"); view.releasePointerCapture(e.pointerId);
+  });
+  view.addEventListener("pointermove", function(e){
+    if (dragging){ ox += e.clientX - lx; oy += e.clientY - ly; lx = e.clientX; ly = e.clientY; draw(); }
+    if (!cur) return;
+    var r = view.getBoundingClientRect();
+    var gx = Math.floor(((e.clientX - r.left) - ox) / scale / TS);
+    var gy = Math.floor(((e.clientY - r.top) - oy) / scale / TS);
+    var el = document.getElementById("lvInspect");
+    if (gx < 0 || gy < 0 || gx >= cur.w || gy >= cur.h) { el.textContent = ""; return; }
+    // Built from the cell's own tile ids, so nothing per-cell had to be stored to make this work.
+    var st = cur.f0[gy * cur.w + gx] || [];
+    el.textContent = "(" + gx + "," + gy + ")  "
+      + (st.length ? st.map(function(id){ return NAMES[id]; }).join("  |  ") : "— buried");
+  });
+  view.addEventListener("wheel", function(e){
+    if (!cur) return;
+    e.preventDefault();
+    // anchor the zoom at the cursor: the cell under the pointer stays under the pointer
+    var r = view.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    var wx = (px - ox) / scale, wy = (py - oy) / scale;
+    var next = Math.max(0.25, Math.min(8, scale * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+    scale = next; ox = px - wx * next; oy = py - wy * next; draw();
+  }, { passive: false });
+
+  window.addEventListener("resize", draw);
+  setInterval(function(){ phase ^= 1; if (document.body.classList.contains("anim")) draw(); }, 550);
+  group(".controls button[data-anim]", function(){ draw(); });
+  group(".controls button[data-ground]", function(){ draw(); });
+
+  // A data: URI still decodes asynchronously, so drawing before the atlas is ready paints nothing at
+  // all. Wait for the last image, then show — and only count the ones not already complete, because
+  // some browsers finish a data: URI synchronously and would never fire load.
+  var pending = 0;
+  imgs.forEach(function(im){
+    if (im.complete) return;
+    pending++;
+    var done = function(){ if (--pending === 0) show(curIdx); };
+    im.addEventListener("load", done);
+    im.addEventListener("error", done);
+  });
+  if (pending === 0) show(0);
 })();
 </script>`;
 

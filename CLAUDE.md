@@ -39,7 +39,234 @@ node tools/check-generated.js   # committed art still matches what the tools pro
 node tools/check-packed.js      # committed sheets match the ledger; cells in bounds; frames + panels
 ```
 
-The last two guard different things and neither implies the other: `check-generated.js` re-runs the sprite
+Plus the balance harness, which is a different kind of tool and reads differently:
+
+```bash
+node tools/balance/reports.js   # the math docs' own assertions, made to run
+node tools/balance/page.js      # the same run as a page — writes tools/balance.html
+```
+
+It is the executable mirror of every number in the bible — the scaling spine, combat resolution,
+statblocks, monster AI, loot, the equipment tables, ability magnitudes, the economy and the roster
+budgets — and it holds **225 assertions** across them. A tool, not game code, in the same sense as
+`dawnlike/scenes.js`. Pass a topic to run one report:
+`mlvl` · `xp` · `pools` · `resolution` · `statblock` · `balor` · `viewport` · `ai` · `equipment` ·
+`loot` · `abilities` · `economy` · `classes` · `biomes`. The last two are the **cross-system** ones —
+they score the six kits against *each other* and the biome rosters against the kits, on
+`encounter.js`, and they are where a mis-tune shows up that no single-system report can see.
+**`page.js` renders that same run as `tools/balance.html`** — a
+throwaway viewer, gitignored exactly like `dawnlike/review.html`, and for the same reason: *a preview
+only catches what it is asked to notice.* It re-implements none of the assertions; `reports.js` records
+each one as it runs and the page reads them, so the two cannot disagree.
+
+**A failing assertion here is a finding, not a crash:** it means a doc claims
+something the arithmetic does not support, and the fix belongs upstream in the doc. It exits non-zero
+while any claim is unmet, so it is *not* a commit gate the way the four above are — check that the
+failures you see are the ones the docs already acknowledge as open. **The docs are authoritative**; when
+the two disagree the harness is the bug, except where the harness is what proved the doc wrong.
+
+**Every assertion currently passes.** One question is **watched rather than asserted**, and the
+distinction matters: *how far a brighter light widens the ranged advantage* is printed every run
+(peaking `1.99×` at radius 6) with **no bound on it**, because three of the largest terms in it —
+kiting, breaking contact, and gap-closers as movement — are decisions a player makes and the model
+does not simulate. **It is deferred to the play pass.** Do not add a bound back; a bound on a
+half-measured quantity either catches nothing or fails forever at a number nobody can act on.
+[RESOLUTION.md](docs/RESOLUTION.md#engagement-distance--the-dial-that-was-setting-melee-against-ranged) carries the reasoning and
+both levers, measured.
+
+**Two things about that watch are worth knowing before touching it.** **The peak sits at the ranged
+weapon's range**, because engagement is `min(light_radius, weapon.range)` — the Mage and Priest carry
+range-6 implements and 6 is where the column peaks. And **the roster lever is the weak one**: taking a
+biome from 44% to 69% shooters moves the peak only `2.03×` → `1.85×`, where implements at 6 → 4 move
+it `2.03×` → `1.30×`. This doc and RESOLUTION.md both used to claim the opposite.
+
+**What the finding is worth was wrong twice, and the two-column split is the correction.** Scored
+across all six classes the ratio peaks at `3.22×`; scored on the four the harness can represent —
+Warrior and Paladin against Mage and Priest — at `1.99×`. The gap is the **Rogue** (a documented
+*ceiling*, because break-contact and re-stealth are unmodelled) and the **Ranger** (whose control
+scores as zero damage and which is never hit at radius ≥ 4). Both columns print; only the left one is
+ever reasoned from. **The melee side has the mirror-image gap** — the Warrior's Charge is scored as
+damage-plus-control with **no movement**, so its approach cost is an over-estimate too, and the
+Paladin has no gap-closer at all.
+
+**A green run is INTERNAL CONSISTENCY, not balance.** Every magnitude in the bible still carries
+[GENERATION.md's `†`](docs/GENERATION.md#notation) — *the value Phase 0 measures and the balance pass
+overwrites* — and none of it has met a player. What the harness proves is that the docs agree with their
+own arithmetic and with each other; what it cannot prove is that any of it is fun. So treat a passing
+assertion as "this claim is not self-contradictory", and expect the whole constant table to move once
+there is something to play. The **formulas and the rules** are the decisions; the numbers are scaffolding.
+
+**Do not "fix" one by weakening its assertion.** Findings closed properly across these passes each
+changed a **rule** rather than a number — worth knowing before editing near any of them:
+
+- **A CURSE IS A FLAG OVER THE LADDER, NOT A RUNG OF IT.** As rung 0, `cursed` and `epic` were
+  mutually exclusive, so a cursed item was never worth wearing and the lock was pure punishment with
+  no upside reachable anywhere in the design. Worse, cursed sat at the **top** of the ID-on-drop curve
+  at 95% — so an unidentified item was cursed **under 1%** of the time and the gamble the docs
+  described did not exist. It now rolls independently at a flat 15%, can ride any quality, locks the
+  slot and delivers `0.75×` until cured — and **the cure restores the item completely**, so a curse
+  costs gold and tempo, never the item. Two things fall out that no amount of retuning the old rung
+  could reach: a cursed Legendary is a real decision, and the *unidentified* pool — already the
+  richest slice of the drop stream, because ID-on-drop falls as quality rises — is exactly where the
+  risk lands. **Do not reintroduce a negative quality row**; an assertion guards the ladder against it.
+- **The uncurse fee keys off VALUE, not `iLvl`.** A flat `60 + 8·iLvl` charged the same 300g to
+  unstick a common as to free a Unique, which ran backwards against the only decision the fee governs.
+- **Perception is a SENSE RADIUS, not a crit coefficient.** STATS.md always called it "a passive
+  detection radius … your information economy"; the harness implemented it as a term in `critChance`
+  and nothing else, so the Rogue's `+3` — the highest in the roster — bought crit. It now gives
+  `SENSE_BASE + percep` tiles of knowing-something-is-there, with **no light and no noise**, and it
+  never permits targeting. That separation is what makes a lightless build playable: every class
+  senses further than a torch lights, so a dark character is *informed*, not blind.
+- **A light source is a DIAL, and its Stealth cost scales with the radius you run.** At a flat
+  penalty per item every upgrade was strictly brighter and therefore strictly louder, so a build that
+  wanted the dark would rather carry the *worst* light in the game — a broken ladder. `cap` + `eff`
+  per source means a lantern t5 dimmed to a torch's radius makes the same noise and lasts five times
+  as long, so an upgrade is always an upgrade. **It is a setting, not a per-fight tap** — a dial you
+  are rewarded for adjusting between encounters is a tax on the player's hands, and light is not
+  important enough to the game to be worth that.
+- **The light dial is a LIGHT-ARMOR decision and a no-op under plate.** `ARMOR_NOISE × 14` is 28
+  points of Stealth against the whole ladder's 1.5–6.75, so a Warrior sits at the notice ceiling
+  whatever it carries. That is the right answer rather than a gap to tune: **heavy armor is loud, and
+  being noticed is not a cost to a kit that wants the gap closed for it.** Do not add penalties to
+  make light matter to plate — an earlier pass tried a dim-accuracy penalty and it was rejected.
+- **Avoiding a fight costs XP.** The share of a floor you engage IS your kill rate, so a build that
+  routes around half a floor arrives ~3 clvl down by dlvl 43. Without this term the per-floor measure
+  rewarded avoidance without charging for it and made the Rogue look like the cheapest melee kit in
+  the game; with it the Rogue is *dearer* than the Warrior.
+- **There is no "optimal radius per class" measure, and there should not be.** One was built and read
+  a melee/ranged split out of it. The split was an artefact three times over: it treated every
+  avoided fight as pure profit, it asked "what ONE radius for a whole descent" when the dial is a
+  per-moment thing, and for the plate kits it was measuring how many sleepers a short approach leaves
+  asleep rather than anything about light. A static optimum over a monotone cost lands at a corner of
+  the range by construction.
+- **Monster awareness is a depth ramp, and it is the coarsest difficulty dial in the game.**
+  `spawn_dormant` runs `0.85` at dlvl 1 to `0.20` at dlvl 50, and **`encounter.js` now requires
+  `ai.js`** — before this it did not, so the whole awareness machine was asserted in isolation and
+  changed no measured number anywhere. Dropping one creature from a pack of four roughly *halves* what
+  the encounter costs, which is a stronger lever than any statblock coefficient. A flat value cannot
+  do this job: it makes every fight cheaper by the same factor and leaves the ladder's shape untouched.
+- **A ladder has to stay FLAT, not climb.** The old assertion demanded per-encounter cost peak at the
+  last biome — which nothing in DUNGEON.md claims, and which amounts to demanding the player fall
+  behind. Monsters scale, the character scales, one fight keeps costing about the same. What escalates
+  is *consequence* (longer floors, bigger packs, uniques), measured by `packs in a row`.
+- **The Band II war-party is a cross-biome LAYER, not a biome**, and DUNGEON.md says so. Counting it
+  in the biome ladder was a categorisation error that made it the difficulty "peak".
+- **Melee↔ranged parity is scored against a POPULATION THE MODEL CAN REPRESENT.** Two corrections, the
+  same lesson twice. First it was scored against `['pack']` — a melee-only pack, the most
+  ranged-favouring encounter the game can produce — and read `2.3×`; against the real dlvl-26 roster,
+  `1.4×`. Then it was scored across **all six classes**, two of which the harness cannot model, and the
+  residue was reported as a design finding for a long time. **A yardstick is not a population, and a
+  population containing members you cannot measure is not one either.**
+- **A sub-biome whose escalation is a STATUS is exempt from the danger check.** The Flooded Deeps
+  escalates `held` and statuses are not simulated at all, so an HP mean is structurally blind to it.
+  The Frozen pocket escalates *damage* and is therefore the one sub-biome the check can honestly test.
+- **Stamina belongs to the DEX-primary classes.** `K_SP` multiplies `DEX + STR/2`, so a
+  DEX-primary class's growth column lands full-weight and a STR-primary one's at half. `K_SP` cannot
+  reorder it in either direction, and there is no longer an `SP/lvl` rate to trade against it.
+- **THERE IS NO MODIFIER. EVERY FORMULA READS THE RAW SCORE.** No subtracted neutral, no divisor, no
+  rounding — `statMod` does not exist and neither does `_PER_MOD` in any constant name. The divisor
+  went first (every consuming formula already carries its own coefficient, so it was one free parameter
+  counted twice, and the `floor` on top discarded the odd point — roughly half of all small upgrades
+  resolved to nothing). Then the `−15` went, and **it was deleted rather than redistributed**:
+  `k·(stat − 15)` is `k·stat − 15k`, and that trailing constant is an *intercept*, which every formula
+  already carries under its own name (`CRIT_BASE`, `CARRY_BASE`, `STEALTH_BASE`, `PROF_MASTERED`, the
+  contest's 50). Absorbing it into those constants was tried and reverted — it keeps the offset while
+  making the constants ugly and gaining nothing; the measured drift from simply dropping it is 0.6–1.3
+  contest points. **The gain is one number-space instead of two**, and every stale-neutral bug in this
+  repo traces to having had two. Do not "simplify" a modifier back in.
+- **A coefficient is sized against the ENDGAME STATLINE, never against a stat's raw magnitude.** That is
+  why `DMG_PER_STAT` reads `0.0886` and not something legible. When the statline changes shape — a new
+  growth rule, a bigger gear line — **rescale every stat coefficient by the ratio the endgame primary
+  moved**, or every measured outcome shifts with it. Skipping that is not subtle: a 21% rise in damage
+  and accuracy against monster HP that did not move lands almost entirely on *short* fights, which is
+  exactly where a ranged kit's free approach shots dominate.
+- **The economy's three `BASE` constants are anchored at CHR 0, and chosen for CHR 15.** Once formulas
+  read raw scores, `BUY_BASE` is by definition the multiplier at an unreachable score; `1.195` is what
+  makes the *neutral* roll pay exactly list price. `SELL_BASE 0.221` and `START_GOLD_BASE 105` are the
+  same trick for 0.350 and 300g. An assertion pins that neutral row, because the intercepts on their
+  own say nothing and a silent drift here reads as "shops are cheap" rather than as a bug. Both guards
+  (`BUY_FLOOR`, `SELL_CEIL`) are checked *not* to bind: a floor that clips the invested end makes the
+  last points of CHR buy nothing, which is worse than no floor.
+- **LEVELLING IS A PER-CLASS STAT MATRIX, AND IT ATE THE POOL RATES.** Each class spends an authored
+  **150 points** across the five growable stats (CHR never grows), accumulated as
+  `round(total · (clvl−1)/29)` so the total is exact and never drifts. It replaced `+1 primary per
+  level` — which needed three carve-outs (*CON never grows*, *the secondary never grows*, *only the
+  primary grows*), all of them artefacts of growth being flat on one line — **and** replaced
+  `classHP/classMP/classSP`, since a pool is now its stat term and nothing else. That only works
+  because the matrix is **dense**: a Warrior keeps Mana because its row carries a little INT/WIS.
+  Two consequences: STATS.md's two `=` pool pairs became real orderings, and **the CON column now
+  carries the whole Defense axis**, so it must be spread against the role budget — a first pass that
+  looked sane per-class compressed the class HP spread from 3× to 1.8× and showed up as a roster-wide
+  balance error, not as a Health problem.
+- **Growth is INDEPENDENT of the roll, deliberately.** Proportional-to-roll growth was designed and
+  rejected: it turns the free unlimited re-roll from a question of *shape* into "roll until 26 or fall
+  permanently behind". Race, by contrast, reaches the statline **twice** — a flat creation mod (full
+  value at clvl 1) and a **proportional** growth mod (so it compounds instead of washing out). Race
+  growth is a multiplier precisely so it cannot go stale when magnitudes move, and so a penalty lands
+  hardest on the stat its class actually lives on.
+- **The statline split is MEASURED, not targeted.** It reads ~9 / 22 / 69 across creation, levelling and
+  gear, on an endgame primary near 260. That is close to the `10 / 20 / 70` the docs used to assert,
+  but **it is not the same claim**: the old figure only held because the assertion subtracted the
+  neutral score of a *previous* stat scale, and the shares are now per-class and banded rather than
+  pinned. They cannot all be hit exactly — creation is a fixed +24 for everyone, so a class's share of
+  it moves only when its other two sources do, and equalising the three shares means equalising the
+  growth columns, which is the one thing the matrix exists to vary.
+- **The gear reference is the MEDIAN OF 200 SEEDS AT DLVL 50, not one seed at dlvl 43.** Both halves of
+  that were wrong at once and each was worth about 5%: a single seed lands anywhere in a wide band, and
+  **seven floors of iLvl-30 drops follow the level cap** — the character stops levelling, the kit does
+  not. `GEAR.end` is `+178` primary; the drop weights (`W_LEG_GROW 0.45`, `W_UNIQUE 0.1→0.6`) are set
+  from the OUTCOME they seat — **4–6 Legendary and 0–1 Unique slots on a finished character** — rather
+  than from a drop rate that reads well.
+- **`LINE_BASE` carries most of a shallow stat line.** At a flat split, early gear fell to half the
+  threat curve — the old `max(1, …)` floor had been silently propping shallow items up, and it stopped
+  biting once magnitudes grew. `6.75 / 0.33` restores the curve's shape.
+- **A POOL IS ITS STAT TERM — no base, no floor, no rate.** `HP_BASE`/`MP_BASE`/`SP_BASE` went with the
+  modifier: a base existed to stand in for an early pool that a subtracted neutral had made small or
+  negative, and reading the raw score a creation roll of CON 24 *is* 57 Health. The `max(0, …)` floor
+  went for the same reason — **a raw score cannot go negative**, so the guard had nothing to guard. The
+  consequence is real and wanted: a dumped stat now contributes *a little* rather than exactly nothing,
+  which is what a stat feeding a pool should mean.
+- **Evasion stopped letting Mobility fund Defense.** `EVA_PER_DEX` holds the gear-fed term low; durability
+  now tracks the Defense axis at `+0.89`, from `−0.06`.
+- **Mitigation and control gained magnitude axes**, so all 71 active ability rows resolve — 32 of them
+  previously cost a resource and did nothing the system could see.
+- **`Brute` may not compose with `Pack`/`Swarm`/`Ranged`/`Caster`**, which alone fixed both the band II
+  difficulty peak and the dragon smear.
+- **`raceHP` IS RETIRED.** It was a ±15% share of a per-class Health rate, and that rate no longer
+  exists — against a pool that is nothing but its stat term it would have been worth ±4 Health for a
+  whole run. Race durability
+  lives in the **CON column of the growth table**, which keeps the property the ±15% was introduced to
+  get (a *share* of what the class already buys, never a flat grant) with one race mechanism instead
+  of two. It does now compound with gear CON, which the old term was built to avoid; that is
+  acceptable because a proportional lean is bounded by the class's own column.
+- **Encounters are scored against tagged creatures, never the untagged standard block.** That block is
+  a yardstick for the `mlvl` curve; nothing in the bestiary ships without an archetype, and measuring
+  against it invented deaths at dlvl 2 and hid a 3× ranged advantage.
+- **A BOSS IS TUNED BY LENGTH, AND ONLY BY LENGTH.** Every time the player's endgame statline has moved,
+  the Balor's answer has been its **HP multiplier** (`×14` now) and never its damage, which sits *below*
+  the roster average at `×0.9`. A boss that hits hard enough to threaten plate kills a Mage in six
+  turns, and every class has to be able to finish the game. The number to watch is the raw-trade ratio:
+  `0.79`, close enough that the kit decides the fight rather than the statline.
+- **BULK DOES NOT STACK WITH BULK.** `Brute` may not compose with `Stationary`, alongside the four it
+  already could not take. The other four are barred for adding something no multiplier prices; this one
+  is barred for pricing the *same* thing twice — both are bulk tags, so composed they give **×2.24 HP
+  and ×1.56 armor**, which is boss-adjacent on a band-I floor. Exactly one row did it (`Slugs / snails`,
+  at **70%** of a character's Health at dlvl 7 against 43% for the next-worst thing in its biome) and it
+  was the largest single term in the band I → band II cliff.
+- **THE BIOME LADDER'S BAND WAS A CONTENT PROBLEM, NOT A CHECK PROBLEM — and this is the cautionary
+  one.** The `1.5×` bound on `max/min` over the mainline read `1.57×`, and it was once *removed* on the
+  argument that it was over-constrained by its neighbours and carried no claim of its own. That
+  reasoning was wrong. The real cause was **composition**: band I was two-thirds skirmisher/swarm/thief
+  (3–11% of Health each) while Raw Caverns was two-thirds brute/stationary/ranged (30–70% each). Four
+  archetype corrections later the same bound reads `1.33×` untouched. **Tune the content before you
+  re-argue the check** — and note that the second assertion beside it is a genuinely different claim,
+  not a restatement: band I must be gentler than the body of the game but only *slightly*, floored at
+  `0.75×` and measuring `0.78×`.
+- **A SEAM MAY NOT BE A CLIFF.** The transition bound was tightened from `2×` to `1.5×`, because
+  "ramp, not cliff" (DUNGEON.md) is not satisfied by a step that may double what an encounter costs. The
+  band I seam was the only one near the old bound at `1.72×`, and it came down with the roster tune.
+
+The last two of the four above guard different things and neither implies the other: `check-generated.js` re-runs the sprite
 authoring chain, `check-packed.js` re-runs the *packing*. Bind one more sprite and every sprite after it in
 name order shifts a cell, so `packed/` goes stale while `generated/` stays perfectly valid. **Run both
 after any `manifest.csv` change**, not just after a tool change.

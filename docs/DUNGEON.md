@@ -2,10 +2,14 @@
 
 > **Status: system design done; numbers deferred.** The **biome ladder**, the **no-cliff
 > threat-introduction rule**, the **spawn-placement** pass and the **layout-generation system**
-> (the pipeline, the three per-biome generator modes, stairs, vaults, connectivity — see
+> (the pipeline, the two per-biome generator modes, stairs, vaults, connectivity — see
 > [Layout generation](#layout-generation)) are all drafted. What remains is the **balance/perf pass**: exact
 > floor sizes, feature frequencies, spawn weights, and validating the generators against real mobile
 > performance (Phase 0/1, [Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
+>
+> **This doc says what a floor *is*; [GENERATION.md](GENERATION.md) says how one is *built*.** The biome
+> ladder, the rosters and the threat schedule are here; the pipeline pseudocode, every generation formula
+> and the per-biome constant table are there, along with the town's assembly.
 
 ## Themed biomes tell the story of the descent
 
@@ -18,45 +22,54 @@ Three coupled axes, designed together below (the biome↔generator binding lives
 [Layout generation](#layout-generation)):
 
 1. **Biome ↔ depth band.** Each [PROGRESSION.md](PROGRESSION.md) band (I–IV) maps to one or
-   more wall/floor/decor themes, so descending *looks* like progress.
+   more wall/floor/decor themes, so descending *looks* like progress. Which depth a theme gives way to the
+   next is drawn **once per run from the seed**, not per floor
+   ([the seam](GENERATION.md#the-seam-is-one-hard-transition-drawn-once-per-run)), so the architecture
+   changes over exactly once and stays changed.
 2. **Biome ↔ mob family.** The biome and its spawns are coupled ([MOBS.md](MOBS.md)
    families): a crypt spawns undead, a cavern spawns beasts/slimes/vermin, a hellish deep
    spawns demons, a flooded biome spawns aquatics, etc. Wall theme, floor, decor, and monster
    roster are one authored package per biome.
 3. **Reactive descent (stretch).** Prior player actions could influence which biome/theme
-   comes next — altars used, factions angered, aggravation, choices at branch stairs. More
+   comes next — altars used, factions angered, aggravation, choices at sub-biome stairs. More
    ambitious; flag as a stretch goal, not a v1 requirement.
 
 ## Preliminary biome ladder
 
-Five **mainline** biomes form the spine of the descent, plus one **optional side-branch**. Each
-is a single authored package — wall set + floor + decor + mob family — and each maps to real
+Five **mainline** biomes form the spine of the descent, plus three **optional sub-biomes** hanging off
+them. Each is a single authored package — wall set + floor + decor + mob family — and each maps to real
 DawnLike sheets (verified against [DAWNLIKE.md](DAWNLIKE.md): `Wall` ≈48 sets, `Floor` 819
 tiles, plus `Ore`/`Pit`/`Decor`/`Tile`). **Biomes are finer than the [Depth bands](MOBS.md#depth-bands)
-bands and their ranges deliberately overlap** — the seam is a cross-fade, not a wall (see the
-no-cliff rule below). Floor ranges are indicative, not final (→ balance pass).
+bands and their ranges deliberately overlap** — but the overlap is not a per-floor blend: it is the range the
+run's **single transition depth** is drawn from
+([the seam](GENERATION.md#the-seam-is-one-hard-transition-drawn-once-per-run)). One floor is the last of the
+old biome and the next is the first of the new; what cross-fades across the seam is the *roster*, not the
+architecture (see the no-cliff rule below). Floor ranges are indicative, not final (→ balance pass).
 
 | Biome | ~DL (overlaps) | Terrain families ([bound](DAWNLIKE.md#the-terrain-pass--families-not-sprites)) | Mob family | New threats introduced | Band |
 |-------|----------------|----------------------------------|------------|------------------------|:----:|
 | **Worked Upper Mines** | 1–8 | `wall/mine` · `wall/brick` · `wall/fort` — `floor/brick` · `floor/stone` — `pit/chasm-stone` — `ore/*` veins, `decor/shelves-*`, `decor/woodpile`, `decor/candle` | Vermin, kobolds/goblins, bats | Physical baseline; **first poison** (telegraphed) | I |
-| **Raw Caverns** | 6–16 | `wall/rock` · `wall/acid` — `floor/dirt` · `floor/rubble` — `pit/water-stone` · `pit/murk-stone` · `pit/acid` — `flora/fungus-brown` · `flora/fungus-white` (Overgrown), `ground/water-spill`, `rubble/*` | Beasts, oozes, spiders/snakes, fungal, salamanders | Acid; **entangle/web**; **fire** (salamanders — elements begin); poison ramps | I→II |
+| **Raw Caverns** | 6–16 | `wall/rock` · `wall/acid` — `floor/dirt` · `floor/rubble` — `pit/water-stone` · `pit/murk-stone` · `pit/acid` — `ground/water-spill`, `rubble/*` | Beasts, oozes, spiders/snakes, fungal, salamanders | Acid; **entangle/web**; **fire** (salamanders — elements begin); poison ramps | I→II |
+| ↳ *(sub-biome)* **Overgrown** | inside 6–16 | as its host, plus `flora/fungus-brown` · `flora/fungus-white` | Plant / fey — molds, fungi, shrieker, nature-fey | none of its own; a fungal concentration of the Caverns' | I→II |
 | **Crypts / Catacombs** | 14–28 | `wall/brick` · `wall/deep` — `floor/tile` · `floor/stone` — `pit/chasm-brick` — `decor/gravestone`, `decor/coffin`, `decor/remains-*`, `decor/altar`, `decor/candle-black`, `decor/candle-sacrificial`, `decor/webbing`, `decor/statue` | Undead (skeleton→zombie→ghost), cultists | Necrotic; **fear**; **drain**; disease deepens; **cursed** (mummies) | II→III |
-| **The Ruined Deeps** *(+ frozen pocket)* | 24–40 | `wall/deep` · `wall/blue` · `wall/orange` — `floor/tile` · `floor/brick` — `pit/water-metal` · `pit/murk-metal` · `pit/turbulent` — `decor/shards`, `decor/statue`, broken furnishings · **frozen pocket:** `wall/ice` · `wall/snow` — `tile/ice` — `fence/ice` · `container/chest-ice` | Golems, casters, mind-flayers, demons, elemental hounds; **frozen pocket:** ice-troll, frost-giant, yeti, snow-golem | Elements **intensify** (adult dragons via the smear, multi-resist); **arcane** deepens; **psychic**; **charm** | III |
-| **The Infernal Descent** | 38–50 | `wall/infernal` · `wall/heat` — `floor/stone` — `pit/lava` · `pit/toxic-metal` — `tile/lava` · `ground/lava-spill` · `rubble/infernal-ore` · `door/archway-infernal` | Greater demons, liches, greater undead | Fire-heavy; greater/multi-resist versions; the **Balor** red-tint | IV |
-| *(branch)* **The Flooded Deeps** | side-branch off II–III | `wall/blue` — `floor/tile` — `pit/water-brick` · `pit/water-metal` — `tile/water-deep` · `tile/water-shallow` · `ground/water-spill` | Aquatic (eels/octopus/jellyfish) | **held** (grab); lightning (eels) | II–III |
+| ↳ *(sub-biome)* **The Flooded Deeps** | inside 14–28 | `wall/blue` · `wall/brick` — `floor/tile` — `pit/water-brick` · `pit/water-metal` — `tile/water-deep` · `tile/water-shallow` · `ground/water-spill` | Aquatic (eels/octopus/jellyfish) | none of its own — **held** and lightning at full strength | II→III |
+| **The Ruined Deeps** | 26–40 | `wall/deep` · `wall/blue` · `wall/orange` — `floor/tile` · `floor/brick` — `pit/water-metal` · `pit/murk-metal` · `pit/turbulent` — `decor/shards`, `decor/statue`, broken furnishings | Golems, casters, mind-flayers, demons, elemental hounds | Elements **intensify** (adult dragons via the smear, multi-resist); **arcane** deepens; **psychic**; **charm** | III |
+| ↳ *(sub-biome)* **Frozen pocket** | inside 26–40 | `wall/ice` · `wall/snow` — `floor/tile` — `tile/ice` scatter · `fence/ice` · `container/chest-ice` | Ice-troll, frost-giant, yeti, snow-golem, arctic fauna | Cold **escalates** — no new type; the band-II intro at full strength | III |
+| **The Infernal Descent** | 38–50 | `wall/infernal` · `wall/heat` — `floor/stone` — `pit/lava` · `pit/toxic-metal` — `tile/lava` · `ground/lava-spill` · `rubble/infernal-ore` · `door/archway-infernal` | Greater demons, liches, greater undead | Fire-heavy; greater/multi-resist versions; the **Balor** red-tint | III→IV |
 
-*Notes.* An **Overgrown / fungal** theme (`Tree`/vine walls + Plant family) folds into **Raw
-Caverns** as a sub-theme rather than its own biome. A **Frozen pocket** likewise folds into **The
-Ruined Deeps** — DawnLike *does* ship a **dedicated ice/snow tileset** (ice & snow walls, snow
-trees, ice fences, ice chests) plus a full frost cast (winter-wolf, ice-troll, frost-giant, yeti,
-snow-golem, ice-devil, arctic fauna, cold-dragon), so the frozen stretch is a real sub-theme, not
-a recolor. The **Flooded Deeps** stays an *optional branch* (dedicated tiles + its own aquatic
-mob family), not a mandatory mainline floor.
+*Notes.* Each sub-biome is a **full floor you opt into**, not a package swapped over the host: a
+[sub-biome stair](#stairs--vertical-movement) appears beside the ordinary one on some host floors, and taking
+it makes the *next* floor the sub-biome instead of the mainline. All three are real art rather than tints —
+DawnLike ships a **dedicated ice/snow tileset** (ice & snow walls, snow trees, ice fences, ice chests) and a
+full frost cast, the two cavern fungi carry the **Overgrown** read on their own layer, and the **Flooded
+Deeps** has both its own water tiles and its own aquatic mob family. There is **no ice `floor/*` family** in
+the tileset, so the frozen pocket floors on `floor/tile` at its cyan `morning` step with `tile/ice` scattered
+over — [the parameter table](GENERATION.md#the-biome-parameter-table) has the reasoning.
 
 *Damage types are a cross-biome layer — elements come early, not late.* Unlike a biome's
 signature family, the **elements aren't tied to one biome**: they enter across **band II
 (~DL11–18)** and cross-cut whatever biome you're in — **fire** first (salamanders ~DL11, fire
-hounds), then **lightning** (electric eels in the Flooded branch / will-o-wisps ~DL13), then
+hounds), then **lightning** (will-o-wisps ~DL13, electric eels once the Flooded floors open), then
 **cold** (frost hound / young cold-dragon ~DL18) — matching [Depth bands](MOBS.md#depth-bands)'s "elemental
 resists start mattering" *in band II*. **Arcane** follows from the first mage-casters (~DL16).
 So by mid-descent all the elements are live; the **Ruined Deeps then *escalate* them** (adult
@@ -68,9 +81,13 @@ genuinely *new* threats are **psychic** (brains/mind-flayers) and **charm** (vam
 The mob progression must **ramp, not cliff**. Three coupled moves, all fixed here as *rules*
 (coefficients → balance pass); this is the authority the [Depth bands](MOBS.md#depth-bands) note points to:
 
-1. **Overlapping biomes.** Each biome's range overlaps its neighbour by ~2–3 floors (the table's
-   overlap column), so its signature roster **cross-fades in** at low frequency before it dominates
-   and tapers after — the player is never dropped cold into a new family at a band edge.
+1. **The roster cross-fades across the seam.** Each biome's range overlaps its neighbour by exactly 3 floors, and
+   although the *architecture* switches over in one step at the run's seam depth, the **roster** fades
+   through it: the incoming family appears at low frequency a couple of floors early and the outgoing one
+   tapers a couple of floors late ([the arithmetic](GENERATION.md#the-architecture-is-hard-the-roster-is-soft)).
+   The player is never dropped cold into a new family at a band edge. Fading the buildings too was the
+   alternative and it is worse — a floor built half of brick and half of rock reads as neither, and the
+   thing that has to ramp is what you *fight*.
 2. **One new nasty at a time.** Each **damage type** and each **status effect** has a staggered
    *first-seen depth*, spaced so **no floor introduces more than one new damage type or status**.
    What softens a threat is the **ramp itself** (telegraph + save-curve + overlap) — **not** a
@@ -135,7 +152,7 @@ no armor-shred, no Will lock; acid and the first gaze wait for the caverns.
 | **Poison** | 2 | I | centipede/spider, weak bite | CON→Fortitude cuts the *status*; **Dwarf Stout**; Antidote | **no race resists poison** — the Dwarf gets a strong *save*, never immunity |
 | **Acid** | 11 | II | slime/ooze (armor-shred) | Resist Acid potion | no race resists; **heavy-armor builds punished** (shred) |
 | **Fire** | 11 | II | lone salamander | Orc thick-hide 10%; Resist Fire; Mage Resist Element | no fire-immune race |
-| **Lightning** | 13 | II | electric eel / will-o-wisp | Orc thick-hide; Resist Lightning | same |
+| **Lightning** | 13 | II | will-o-wisp | Orc thick-hide; Resist Lightning | same |
 | **Necrotic** | 17 | II→III | ghost (Crypts) | Priest radiant/wards; Orc thick-hide; heal-through | no necrotic-resist race |
 | **Cold** | 18 | II | frost hound / young cold-dragon | Orc thick-hide; Resist Cold | same |
 | **Arcane** | 20 | III | apprentice mage bolt | Orc thick-hide; save vs riders | **arcane resist is rare — mostly eaten** |
@@ -157,7 +174,7 @@ no armor-shred, no Will lock; acid and the first gaze wait for the caverns.
 | **Chilled/Slowed** | Fort | 18 | *(rides Cold)* | Fortitude; **Dwarf Stout** | overload also Slows (no save) — heavy builds |
 | **Blinded – magical** | Will | 21 | deep eye / radiant flash | Will; Clear Mind | lands on everyone |
 | **Drained** | Fort | 22 | wraith (temp) | Fortitude; **Dwarf Stout**; **Restoration** | no immune race; **XP never drained** (guarantee) |
-| **Cursed** | — | 24 | mummy / wraith | **Remove Curse** (Priest/scroll/Temple) | no save *by design* — service-answered |
+| **Cursed** | — | 24 | mummy / wraith | **Remove Curse** (Priest/scroll/Temple) | no save *by design* — the cure restores the item |
 | **Charmed** | Will | 30 | vampire / cultist | Will; **Elf** resist; ends on damage | non-Elf |
 | **Asleep** | Will | *(rare, ~18)* | some casters | Will; damage wakes | mostly a **player** offense (Sleep spell); Elf immune |
 | **Blinded – environmental** | Reflex | *(player)* | Rogue Smoke Bomb | — | **player tool, not a monster threat** |
@@ -180,9 +197,9 @@ live by ~DL30, so the endgame is *combination and magnitude* pressure, not fresh
 Populates the biomes with the [The roster](MOBS.md#the-roster-by-dawnlike-family) cast and makes the ledger concrete: *which*
 creature first delivers each threat (the telegraphed weak variant) and *where* each creature
 spawns. **Placement only** — spawn weights, pack sizes, and HP/damage/AC are the 
-[Next steps](MOBS.md#next-steps-after-this-pass) **numbers pass**. Depth windows are **indicative** (→ balance). Biomes overlap (ladder above),
-so a creature's window can span a seam — that overlap *is* the cross-fade. Elements and aberrations
-are a **cross-biome depth layer**, not tied to one biome's family.
+[Next steps](MOBS.md#next-steps-after-this-pass) **numbers pass**. Depth windows are **indicative** (→ balance)
+and a creature's window may reach past its host biome's — crossing the seam and thinning out beyond it *is*
+the cross-fade. Elements and aberrations are a **cross-biome depth layer**, not tied to one biome's family.
 
 ### Ledger sources — who introduces each type / status effect
 
@@ -200,7 +217,7 @@ the ledger to the cast.
 | **Acid** | 11 | small **slime / ooze** | Raw Caverns | oozes, puddings, acid-dragon |
 | **Fire** *(+Burning)* | 11 | lone **salamander** | Raw Caverns | fire hounds, fire-dragon, imps, demons |
 | **Paralyzed – gaze** | 12 | lesser **floating eye** (short) | Raw Caverns | gelatinous cube, deeper eyes |
-| **Lightning** | 13 | **will-o-wisp** *(eel on the Flooded branch)* | Raw Caverns / Flooded | storm elementals, lightning-dragon |
+| **Lightning** | 13 | **will-o-wisp** | Raw Caverns | electric eels, storm elementals, lightning-dragon |
 | **Confused** | 14 | deeper **mold** (spore) | Raw Caverns | brains, cultist casters |
 | **Stunned** | 15 | **ogre / brute** (blunt) | band II | giants, golems, mauling brutes |
 | **Feared** | 16 | **cultist** | Crypts | ghosts/spectres, devils |
@@ -209,7 +226,7 @@ the ledger to the cast.
 | **Arcane** | 20 | **apprentice mage** | band II casters | mages/warlocks, liches |
 | **Blinded – magical** | 21 | deeper **floating eye** / radiant flash | Ruined Deeps | radiant foes |
 | **Drained** | 22 | lesser **wraith** (temp) | Crypts→Deeps | vampires, liches |
-| **Cursed** | 24 | **mummy** | Crypts→Deeps | wraiths, cursed-quality drops |
+| **Cursed** | 24 | **mummy** | Crypts→Deeps | wraiths, cursed drops of any quality |
 | **Psychic** | 26 | **brain / mind-thing** | Ruined Deeps | mind-flayers, eye-tyrant, some casters |
 | **Charmed** | 30 | **vampire** *(cultists fear earlier)* | Ruined Deeps | greater undead |
 
@@ -223,20 +240,30 @@ type / status effect). For a creature's archetype/theme, read across to [The ros
 it here. Creatures MOBS lists but no biome has picked yet (passive fauna, townsfolk) simply aren't
 below — that's the available-vs-placed gap, not an omission.
 
+**A window may run past its biome's, and that is the point.** Most of these creatures fade out a few floors
+below their host's range: the cave spiders reach DL18 out of a Caverns range ending at 16, the wraiths DL34
+out of a Crypts range ending at 28. The generator honours the **creature's** window, thinning its family out
+as you leave its stretch rather than cutting it off at the seam
+([`POOL_TAIL`](GENERATION.md#pools-not-a-biome-key--how-the-cross-biome-layers-spawn-at-all)). The three
+groups below that name **no** host biome — the band II layer, the dragon smear, and the elements — are live
+at every depth for the same reason, drawn from a cross-biome pool rather than any biome's.
+
 **Worked Upper Mines (DL 1–8) — gentle: physical, poison, bleed, disease only**
 
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
 | Rats, mice, lice/fleas | 1–6 | **★ disease** (mild) |
 | Kobolds | 1–8 | **★ Physical** baseline |
+| Kobold slingers, goblin archers | 2–10 | Physical (thrown/loosed) — the band's **ranged** intro |
 | Jackals | 1–8 | Physical |
 | Frogs/toads, moles, rabbits | 1–6 | Physical / minor poison |
 | Centipedes | 2–10 | **★ Poison** (weak bite) |
 | Bats | 2–10 | Physical |
-| Ravens/crows, brigands/cutpurses | 2–10 | Physical (steals) |
+| Ravens/crows, cutpurses | 2–10 | Physical (steals) |
+| Brigands | 2–10 | Physical |
 | Lynx / bobcat / wildcat | 4–12 | **★ Bleeding** (rend) |
 | Coyotes / dingoes | 1–8 | Physical |
-| Terror-birds | 3–12 | Physical (fast) |
+| Terror-birds | 3–12 | Physical |
 | Giant ants | 3–12 | Physical |
 | Goblins/hobgoblins, bugbears | 4–14 | Physical |
 | Snakes, giant bees/wasps | 3–12 | Poison (ramps the DL2 intro) |
@@ -269,6 +296,22 @@ below — that's the available-vs-placed gap, not an omission.
 | Rock-piercers | 12–22 | Physical (ceiling ambush) |
 | Nature-fey (nymphs, sprites, satyr) | 8–20 | Physical; charm *(Overgrown)* |
 | Gas spores | 14–24 | Explodes → elemental on death |
+
+**Overgrown (a Raw Caverns sub-biome, inside DL 6–16)** — the fungal hollow, reached by a
+[sub-biome stair](#stairs--vertical-movement). Its roster takes the floor over from the Caverns', concentrating
+the plant and fey rows that are otherwise a thin slice of the cavern cast; it introduces no threat of its own,
+which is what makes it the gentlest of the three sub-biomes and the right one to meet first.
+
+| Creature | ~DL | Type / status effect |
+|----------|:--:|---------|
+| Mushroom patches, lichen | 6–16 | Poison spore (passive) |
+| Molds (green/brown/red/yellow) | 8–18 | Poison; **confusion** spore deeper |
+| Shrieker | 7–16 | Harmless itself — *alarms* the floor |
+| Carnivorous flowers, devil-snare | 8–18 | Entangle + physical |
+| Elemental ferns (blazing/swamp) | 10–20 | Fire / poison; slow breeders |
+| Violet fungus | 10–18 | Physical (grapple) |
+| Nature-fey (nymphs, sprites, satyr) | 8–20 | Physical; charm |
+| Cave spiders, worms | 6–18 | Poison; entangle (web) |
 
 **Band II war-party & elemental layer (DL 11–25, cross-biome)** — the orc/beast war-parties,
 elemental hounds, minor elementals, and first casters that [Depth bands](MOBS.md#depth-bands) gives band II; they
@@ -314,6 +357,7 @@ the type, the dragon is the "full-strength later" form.
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
 | Skeletons (+ fire/plague/shadow) | 14–28 | Physical; resist cold/poison; vuln radiant |
+| Skeleton archers, bone-slingers | 14–28 | Physical (loosed); resist cold/poison; vuln radiant |
 | Cultists / priests | 14–26 | **★ Fear**; necrotic; heal allies; curse |
 | Zombies (+ giant/ettin ranks) | 16–28 | Physical; disease; resist poison |
 | Ghouls, shades / spirits | 14–28 | Necrotic; fear; partial phys-immune |
@@ -324,8 +368,10 @@ the type, the dragon is the "full-strength later" form.
 | Foul bats, vampire-bats, werebats | 14–26 | Disease / minor drain |
 | Corrupted treants (demon-/evil-tree) | 22–34 | Physical + necrotic; vuln fire |
 
-**The Ruined Deeps (DL 24–40) — mind & magic; elements intensify** *(adult dragons run through
-here via the smear above)*
+**The Ruined Deeps (DL 26–40) — mind & magic; elements intensify** *(adult dragons run through
+here via the smear above)* — the nagas, imps and mimics open at **DL24**, two floors above the biome's own
+window, and that is deliberate: they ride the neighbour tail onto the last Crypts floors, which is what the
+cross-fade is for.
 
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
@@ -345,12 +391,18 @@ here via the smear above)*
 | Megafauna (mastodon/mumak/titanothere), unicorns | 26–40 | Physical (heavy charge) |
 | Mimics (small/large/giant) | 24–38 | Physical |
 
-**Frozen pocket (a Ruined-Deeps sub-theme, ~DL 26–40)** — an ice/snow stretch (dedicated ice
-tileset); **Cold (+Chilled)** is its signature, escalating the band-II cold intro.
+**Frozen pocket (a Ruined-Deeps sub-biome, inside DL 26–40)** — an ice/snow floor on the dedicated ice
+tileset, reached by a [sub-biome stair](#stairs--vertical-movement); **Cold (+Chilled)** is its signature,
+escalating the band-II cold intro. Its roster **takes over** the floor from the Deeps' rather than adding to
+it — the host keeps only a thin tail
+([`POOL_TAIL`](GENERATION.md#pools-not-a-biome-key--how-the-cross-biome-layers-spawn-at-all)), so these seven
+rows carry most of the population, which is why they span the host's range rather than sitting in the middle
+of it.
 
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
 | Winter-wolves, ice-trolls | 26–40 | Cold; troll regen |
+| Freezing spheres, ice-vortices | 26–40 | Cold (ranged bolts) — the pocket's artillery |
 | Frost-giants, yeti | 28–42 | **Cold**; stun |
 | Snow-golems, ice-devils | 28–42 | Cold; immune cold |
 | Snowy-owlbears, snow-griffons, snowy-owls, arctic-terns | 26–38 | Physical / cold |
@@ -359,32 +411,39 @@ tileset); **Cold (+Chilled)** is its signature, escalating the band-II cold intr
 | Cold-dragon (young → adult) | 26–44 | **Cold** (via the smear) |
 
 **The Infernal Descent (DL 38–50) — greater everything; no new threats** *(adult dragons of every
-type reach here via the smear above — the deep-dragon presence, no ancient tier)*
+type reach here via the smear above — the deep-dragon presence, no ancient tier)* — the four non-unique rows
+open at **38**, with the biome's window rather than at the band edge. A biome whose roster starts later than
+its architecture has floors with no native inhabitants at all, and the uniques below are what band IV adds,
+not what makes the Descent the Descent.
 
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
-| Fire-giants, surtur, titans | 40–50 | Fire / physical; multi (titan) |
-| Liches (+ archlich, demilich), **wizard-of-yendor** | 40–50 | Necrotic/Arcane; summon; drain |
+| Fire-giants, surtur, titans | 38–50 | Fire / physical; multi (titan) |
+| Hell-hound packs, lemure/manes swarms | 38–50 | Fire; the Descent's numbers row |
+| Liches (+ archlich, demilich), **wizard-of-yendor** | 38–50 | Necrotic/Arcane; summon; drain |
 | Greater devils (vrock, hezrou, nalzok), lava-demons | 41–50 | Fire/Necrotic; summon |
 | **Demon-lord pantheon** (asmodeus, orcus, demogorgon, …) | 45–50 | multi; boss uniques |
 | **Four Horsemen** (death, famine, pestilence, war) | 45–50 | Necrotic / disease / physical (uniques) |
-| Greater undead, elder vampires, **vlad-the-impaler** | 40–50 | Necrotic; drain; charm |
-| Iron/gold golems, storm/earth elementals, greater vortices | 40–50 | Physical/elemental; heavy resists |
+| Greater undead, elder vampires, **vlad-the-impaler** | 38–50 | Necrotic; drain; charm |
+| Iron/gold golems, storm/earth elementals, greater vortices | 38–50 | Physical/elemental; heavy resists |
 | Phoenix | 42–50 | Fire + Radiant; reignites |
 | **The Balor** | 49+ | Fire + physical; **kill = win** ([The roster](MOBS.md#the-roster-by-dawnlike-family)) |
 
-**The Flooded Deeps (branch off bands II–III) — optional aquatic side-branch**
+**The Flooded Deeps (a Crypts / Catacombs sub-biome, inside DL 14–28)** — the drowned catacomb, reached by a
+[sub-biome stair](#stairs--vertical-movement). Its roster takes the floor over from the Crypts', so as with the
+frozen pocket these rows carry most of a floor's population across the host's range — the Crypts' own cast
+stays on as a tail, which is where the floor gets its drowned undead.
 
 | Creature | ~DL | Type / status effect |
 |----------|:--:|---------|
-| Electric eels | 13–24 | **Lightning** (the branch's source) |
-| Octopus / squid, **kraken** (boss) | 18–30 | Physical; **held** |
+| Electric eels | 15–26 | **Lightning** (the sub-biome's source) |
+| Fish / sharks (barracuda, piranha, stonefish) | 15–30 | Physical |
 | Jellyfish, man-o-war | 16–28 | Poison; paralyze |
-| Fish / sharks (barracuda, piranha, stonefish) | 8–30 | Physical |
-| Leeches | 14–28 | Necrotic drain |
+| Leeches | 15–28 | Necrotic drain |
 | Lobsters, bobbit-worms | 16–30 | Physical (ambush) |
 | Water-nymphs | 16–28 | Charm / cold |
-| Water-trolls, water-demons, water-hulks | 20–32 | Physical; regen / confusion gaze |
+| Octopus / squid, **kraken** (boss) | 18–30 | Physical; **held** |
+| Water-trolls, water-demons, water-hulks | 20–30 | Physical; regen / confusion gaze |
 
 > **Deferred to the [Next steps](MOBS.md#next-steps-after-this-pass) numbers pass:** spawn weights per biome, pack sizes,
 > breeder/summon caps ([Summons & companions](COMBAT.md#summons--companions)), exact first-seen DL tuning, and the DawnLike
@@ -394,8 +453,11 @@ type reach here via the smear above — the deep-dragon presence, no ancient tie
 
 How a floor is actually built, once its biome and roster are chosen (above). This fixes the
 system *shape* — the pipeline, the generator modes, and the invariants — with all **frequencies,
-sizes, and counts deferred to the balance/perf pass** (below), like the rest of the docs. It
-honours four locked constraints: generation is **deterministic** (seed + command stream,
+sizes, and counts deferred to the balance/perf pass** (below), like the rest of the docs.
+**[GENERATION.md](GENERATION.md) is the algorithm** that realises this shape: the pseudocode for every
+stage, the formula behind each dial named here, and one parameter table covering every biome and sub-biome.
+Read this section for *what the generator must do*, that doc for *how it does it*.
+This shape honours four locked constraints: generation is **deterministic** (seed + command stream,
 [Architecture](TECH.md#architecture)), floors **regenerate** on every visit ([Descent structure](PROGRESSION.md#descent-structure)),
 the working set stays **bounded for mobile** ([Mobile-web platform constraints](TECH.md#mobile-web-platform-constraints)/[Performance](TECH.md#performance)), and the **biome drives
 everything** (generator mode + tilesets + decor + roster).
@@ -407,11 +469,12 @@ everything** (generator mode + tilesets + decor + roster).
 
 A fixed, deterministic sequence; each stage draws from the run's RNG stream:
 
-1. **Choose biome & params** — depth → biome via the ladder, with the **overlap cross-fade** (a
-   seam floor may blend the neighbour's roster). The biome fixes the **generator mode**, the
-   wall/floor/decor sheets, the mob-family weights, and the size band.
+1. **Resolve biome & params** — depth → biome via the ladder and the run's **seam depths**, or the
+   sub-biome if you arrived by its stair. The biome fixes the **generator mode**, the wall/floor/decor
+   sheets, the mob-family weights, and the size band. This step draws from the **seed**, not the floor's
+   stream, which is what makes a biome stable across revisits while its layout is not.
 2. **Size the floor** — dimensions **scale with depth up to a hard mobile cap** (below).
-3. **Carve** — run the biome's **generator mode** (structured / organic / maze, below) to lay
+3. **Carve** — run the biome's **generator mode** (structured or organic, below) to lay
    down floor-vs-wall cells.
 4. **Rubble & hazards** — stamp destroyed/rubble zones and biome hazards (water / lava `Pit`).
 5. **Guarantee connectivity** — verify one connected open region holding every stair; tunnel
@@ -423,28 +486,38 @@ A fixed, deterministic sequence; each stage draws from the run's RNG stream:
    the cell grid + entities to the sim, which renders tiles *or* glyphs from the dual record
    ([Architecture](TECH.md#architecture)).
 
-### Three generator modes (chosen per biome)
+### Two generator modes (chosen per biome)
 
 | Mode | Biomes | How it carves | Feel |
 |------|--------|---------------|------|
-| **Structured** (rooms + corridors) | Worked Mines, Crypts, Ruined Deeps, Infernal | Partition the map into a coarse grid, drop **rooms** in some cells (varied sizes + special shapes), **tunnel corridors** between neighbours; doors at the mouths | Worked, architectural — the classic dungeon |
-| **Organic** (cellular) | Raw Caverns, Flooded branch | Seed noise, then **smooth** into blobby open caves; link the pockets; carve water / chasm edges (`Pit`) | Natural rock / flooded hollows |
-| **Maze** (labyrinth) | *overlay*, low frequency | Dense **winding corridors**, few/no rooms — a change-of-pace floor rolled rarely over any structured biome | Claustrophobic, get-lost tension |
+| **Structured** (rooms + corridors) | Worked Mines, Crypts, Ruined Deeps + frozen pocket, Infernal | Partition the map into a coarse grid, drop **rooms** in some cells (varied sizes + special shapes), **tunnel corridors** between neighbours; doors at the mouths | Worked, architectural — the classic dungeon |
+| **Organic** (cellular) | Raw Caverns + Overgrown, Flooded Deeps | Seed noise, then **smooth** into blobby open caves; link the pockets; carve water / chasm edges (`Pit`) | Natural rock / flooded hollows |
 
-Corridor character tracks the mode: **straighter** in the worked Mines, **irregular** in caverns.
+Corridor character tracks the mode: **straighter** in the worked Mines, **irregular** in caverns — one
+per-biome dial, not a third mode. Each mode's carve algorithm is in
+[Carve](GENERATION.md#stage-3--carve).
+
+A **maze** third mode — dense winding corridors, no rooms, rolled rarely over a structured host — was
+specified and then **tabled**. It is the one carve that legitimately keeps 1-cell wall pillars, so it needs
+an exemption from the pass that removes them, which in turn bars it from two of the twelve wall themes. Two
+modes and one unconditional rule is the cheaper design and nothing in the descent leans on the third
+([parked, with the reasoning](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide)).
 
 ### Floor size — scales with depth, capped for mobile
 
-Floors **grow as you descend** (deeper = larger / more rooms — the escalating-scope choice),
-`size ≈ base + growth·depth`, **clamped to a hard `CAP`** that keeps the grid inside the WASM
-memory budget ([Mobile-web platform constraints](TECH.md#mobile-web-platform-constraints)). The cap is the ceiling the marathon descent asymptotes to,
-not a size you outgrow. `base`, `growth`, and `CAP` are **Phase-0-measured** on a real phone
-([Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
+Floors **grow as you descend** (deeper = larger / more rooms — the escalating-scope choice), **clamped to
+a hard cap** that keeps the grid inside the WASM memory budget
+([Mobile-web platform constraints](TECH.md#mobile-web-platform-constraints)). The cap is the ceiling the
+marathon descent asymptotes to, not a size you outgrow, and the floors that reach it are **landscape**-shaped
+like the screen. The growth formula and its dials are in
+[Floor size](GENERATION.md#stage-2--floor-size); they are **Phase-0-measured** on a real phone rather than
+chosen ([Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
 
 ### Rooms, corridors & doors (structured mode)
 
 - **Room shapes:** rectangles as the staple, plus **cross/plus, circular/oval, and pillared**
-  rooms (obstacle pillars) sprinkled for variety — the Moria-flavour set.
+  rooms (obstacle pillars) sprinkled for variety — the Moria-flavour set. Their carve rules and mix
+  weights are in [Structured](GENERATION.md#3a--structured-rooms--corridors).
 - **Vaults / special rooms:** rare, **guarded, loot-dense** rooms rolling a **richer iLvl/quality
   table** ([Drop sources](EQUIPMENT.md#drop-sources)); often **sealed** behind a locked or secret door — a floor's
   risk/reward payoff. Depth raises their richness.
@@ -488,26 +561,50 @@ layout + the *Mines* aesthetic. Biome-biased to the Mines / structured floors. B
 - **Trap-doors / shafts** (locked, [Descent structure](PROGRESSION.md#descent-structure)) — hidden, drop you a level
   for fast / dangerous descent; you land at a **random open cell**, not on a stair. The **Scroll of
   Deep Descent** ([Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)) is the consumable multi-floor version.
+- **A sub-biome stair** is how you reach a **sub-biome** — a second, visually distinct `>` appearing beside
+  the ordinary one on some floors of a host biome. Taking it makes the **next** floor the sub-biome instead
+  of the mainline floor, and that floor's own `>` carries on down as normal. So it is a **fork, not a
+  detour**: the descent branches and rejoins, both routes cost exactly one floor, and it can neither skip
+  depth nor tax you a floor for looking. It never replaces the ordinary way down — both stairs are on the
+  floor, and the choice is yours. Rate and the rule about seam floors are in
+  [Sub-biomes are opt-in](GENERATION.md#sub-biomes-are-opt-in-and-each-has-its-own-stair).
+- **A stair into a new biome sits in a room of that biome.** Where a down-stair leads somewhere themed
+  differently — the floor below a seam, or a sub-biome stair — its room carries the destination's floor,
+  decor and hazard, so the change is something you see before you commit
+  ([the transition room](GENERATION.md#stairs)).
 - **Regeneration means stairs never "match up":** taking `<` (or re-diving) builds a **fresh** upper
   floor — the **biome is depth-keyed (stable), the layout is re-rolled**
   ([Descent structure](PROGRESSION.md#descent-structure)). Re-diving DL10 is always a Caverns floor, never the *same*
-  Caverns floor.
+  Caverns floor. The stability half of that is not an accident of tuning: the biome comes from the **seed**
+  and the layout from the **live stream**, which is exactly why one holds still while the other does not
+  ([RNG discipline](GENERATION.md#rng-discipline--one-seed-three-kinds-of-stream)).
 
 ### Connectivity — a hard invariant
 
 After carving + rubble, the floor must be **one connected open region containing every stair, the
 entrance, and every vault door**. If the carve fragments it, the generator **tunnels connectors**
 (or discards and re-rolls off the next stream draw — still deterministic). **No unreachable stairs,
-no soft-locks** — a rule, not a tunable.
+no soft-locks** — a rule, not a tunable. The repair loop, its reroll budget, and the fallback that
+guarantees generation always terminates are in
+[Connectivity](GENERATION.md#stage-5--connectivity-and-the-guarantee-that-generation-terminates).
 
 ### Determinism *and* regeneration — how both hold at once
 
-Floor generation **draws from the run's live RNG stream** (seeded once; advanced by play —
+A floor's **layout draws from the run's live RNG stream** (seeded once; advanced by play —
 [Architecture](TECH.md#architecture)), **not** a pure function of depth. So the two locked properties coexist:
 **revisiting** a floor yields a *new* layout (the stream has moved on), yet a **shared seed played
 with the same command stream reproduces every floor** — exactly what **seed sharing / daily
 challenges** need ([Quality-of-life features](PLAN.md#quality-of-life-features), [Architecture](TECH.md#architecture)). The save stores only depth +
 character, never a layout ([Persistence & save format](TECH.md#persistence--save-format)).
+
+A floor's **biome** is the other half of that, and it goes the other way: it is a pure function of the seed
+and the depth, so it does *not* re-roll. Which is the whole point — a layout that changes is regeneration, a
+biome that changes is the descent losing its shape.
+
+The stream mechanics that hold both at once — and that additionally keep a *generator* change from
+desyncing a shared seed — are in [RNG discipline](GENERATION.md#rng-discipline--one-seed-three-kinds-of-stream).
+The town is the one floor whose *layout* does **not** re-roll either, and the same mechanics are what make it
+stable.
 
 ### Mobile-performance approach
 
@@ -522,17 +619,20 @@ character, never a layout ([Persistence & save format](TECH.md#persistence--save
 ### Biome → generator coupling
 
 Binds the biome ladder to concrete generation (mob families live in the ladder + spawn tables above;
-DawnLike sheets per [DAWNLIKE.md](DAWNLIKE.md)):
+DawnLike sheets per [DAWNLIKE.md](DAWNLIKE.md)). This table is the **binding**; the per-biome dials each
+mode reads — hazard coverage, rubble density, lit ratio, secret-door base, corridor straightness, cave
+fill — are one table in [The biome parameter table](GENERATION.md#the-biome-parameter-table):
 
 | Biome | Mode | Walls / floor / decor | Signature layout features |
 |-------|------|-----------------------|---------------------------|
 | **Worked Upper Mines** | Structured (straight tunnels) | wood + cut-stone/brick; worked-stone floor; `Ore` veins | torch-**lit** rooms common; **rubble** zones |
 | **Raw Caverns** | Organic | cracked/vine/natural walls; cave floor; `Pit` water/chasm | blobby caves; **dark**-biased; few doors |
+| ↳ **Overgrown** *(sub-biome)* | Organic | its host's walls and floor; fungus over the top | the same hollows, fungus-choked |
 | **Crypts / Catacombs** | Structured | brick + darkened + smooth; tomb floor; bones/statues `Decor` | **dark**; more **secret doors**; **tomb vaults** |
-| **The Ruined Deeps** | Structured (irregular) | crystal + cracked; ruined/tiled floor · **frozen pocket:** ice/snow walls + ice floor | most **special-shape** rooms; mixed lit/dark; frozen-pocket stretches |
+| ↳ **The Flooded Deeps** *(sub-biome)* | Organic + water | blue/brick walls; tiled floor; `Pit` water + `Ground` edges | flooded hollows; deep-water tiles; aquatic ambush |
+| **The Ruined Deeps** | Structured (irregular) | crystal + cracked; ruined/tiled floor | most **special-shape** rooms; mixed lit/dark |
+| ↳ **Frozen pocket** *(sub-biome)* | Structured (irregular) | ice/snow walls; cyan-step tiled floor; ice scatter | as its host, iced over; brighter than the Deeps around it |
 | **The Infernal Descent** | Structured + lava | darkened/crystal (red); scorched floor; `Pit` **lava** | **dark**; lava hazards; rich vaults |
-| **The Flooded Deeps** *(branch)* | Organic + water | `Pit` water + `Ground` edges; blue floor | flooded hollows; deep-water tiles; aquatic ambush |
-| *Maze floor* *(overlay)* | Maze | inherits the host biome's sheets | all-corridor; rare; deeper-biased |
 
 ---
 
@@ -570,7 +670,7 @@ is why it is fifteen rows rather than 208:**
 | `+` | **Closed door** — `door/wooden`·`stone`·`fortification`·`lock`·`portcullis-*` | wood brown · stone grey · iron steel · gold yellow |
 | `'` | **Open or broken door** — the same families in their open frame | matches its own closed form |
 | `<` | **Up** — `stairs/small`·`large`·`ladder-*`, ascending. `stairs/corner` is a piece of a staircase's art, not a separate feature, so it takes whichever glyph its staircase has | grey |
-| `>` | **Down** — the same, descending; includes the town's dungeon entrance | grey |
+| `>` | **Down** — the same, descending; includes the town's dungeon entrance | grey — except a **sub-biome stair**, which takes its destination's tint: ice cyan · water blue · fungus green |
 | `0` | **Portal** — `portal/*` (4) and `door/archway-*` | stone grey · gold yellow · heavenly white · infernal red |
 | `^` | **Trap** — all 30 `trap/*`, plus `tile/hazard` | **damage type**, reusing the creature table's damage palette so a fire trap and a fire hound agree |
 | `~` | **Liquid** — `pit/water`·`lava`·`acid`·`toxic`·`murk`·`turbulent`, `tile/water-deep`·`shallow`·`lava`·`acid`, `ground/*-spill` | water blue · deep water navy · lava orange · acid green · toxic lime · murk plum |
@@ -578,6 +678,13 @@ is why it is fifteen rows rather than 208:**
 | `&` | **Interactive fixtures** — `decor/altar` (Temple ID + uncurse), `decor/fountain`·`basin`, `decor/throne`, `decor/bed` (Home rest), and the Smithy's Forge | altar white · fountain blue · throne gold · bed brown · Forge orange |
 | `1`–`6` | **The town's numbered doors** — `sign/number-1…6` ([One main street](TOWN.md#one-main-street-arrive-left--descend-right)) | white |
 
+> **The sub-biome stair is the one place `>` cannot be a single colour.** In tile mode the two ways down are
+> different sprites — a staircase and a ladder ([Stairs](#stairs--vertical-movement)) — so the choice between
+> them is visible at a glance. In glyph mode both are `>`, and a **choice you cannot see is not a choice**:
+> the same parity argument the fixtures make below, applied to a stair rather than an altar. Rule 3 supplies
+> the answer without a new glyph — the sub-biome `>` wears its destination's colour, so the branch reads as
+> what it leads to.
+>
 > **Why fixtures get a glyph when other decor does not.** Gameplay parity between the two render modes is
 > an *architectural guarantee*, not a nicety ([Architecture](TECH.md#architecture)) — so anything you can
 > **use** has to be findable in ASCII. An invisible altar means the Temple's free identify cannot be
@@ -604,22 +711,27 @@ is why it is fifteen rows rather than 208:**
 ## Deferred to the balance / perf pass
 
 The system above fixes *shape*; these are the numbers and the perf validation, none decidable on
-paper:
+paper. Each now has a **provisional starting value** in
+[GENERATION.md](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide) so the generator can be
+built and measured — this list stays the authority on what is still *open*:
 - **Sizes:** the `base` / `growth` / `CAP` floor-size dials (Phase-0-measured, [Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
-- **Frequencies:** vault rate, special-shape mix, **maze-floor** chance, rubble density, lit/dark
+- **Frequencies:** vault rate, special-shape mix, **sub-biome stair** rate, rubble density, lit/dark
   ratio per biome, secret- and locked-door rates, **locked-chest rate**, **stair counts**, trap-door
   rate. The locked rates and the **key drop rate** ([Keys](CONSUMABLES.md#keys-key)) have to be tuned as one
   number: keys are banked and spent freely, so total locks per dive versus total keys per dive is the
   only ratio that matters ([Keys](CONSUMABLES.md#keys-key)).
 - **Organic params:** cellular-automata fill % + smoothing iterations per cavern biome.
 - **Spawn weights / pack sizes / breeder-summon caps** — the [Next steps](MOBS.md#next-steps-after-this-pass) numbers pass.
-- **Town hub (DL 0) tile map** — the hub's *geography* is designed ([Access & layout](TOWN.md#access--layout): surface
-  village, single main street, left-end Waystone/spawn + right-end entrance); the **literal authored
-  tile placement**
-  is the remaining **content task** (stable, not regenerated).
+- **Town hub (DL 0)** — the hub's *geography* is designed ([Access & layout](TOWN.md#access--layout): surface
+  village, single main street, left-end Waystone/spawn + right-end entrance) and its **assembly is
+  specified** ([The town](GENERATION.md#the-town-dl-0--assembled-not-carved): a fixed skeleton whose lots,
+  plaza and smallholding vary by seed). Deferred are its **draw weights**, and the **interior kit
+  placement** inside each building shell — a content task, not an algorithm one.
 - **Reactive descent** (prior actions steer the next biome) stays a **stretch goal**, not v1.
 - **Validation:** every generator mode measured against a real mid-range phone (Phase 0/1).
 
 ## References
+- [GENERATION.md](GENERATION.md) — the algorithm that realises [Layout generation](#layout-generation):
+  pipeline pseudocode, every formula, the per-biome constants, and the town's assembly
 - [PROGRESSION.md](PROGRESSION.md) (depth/bands/descent) · [MOBS.md](MOBS.md) (families) ·
   [DAWNLIKE.md](DAWNLIKE.md) (wall/floor/decor inventory) · [PLAN.md](PLAN.md)

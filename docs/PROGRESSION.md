@@ -12,11 +12,11 @@ together.
   your current depth.
 - **Levels regenerate on revisit** (Moria-style) — *not* persistent. Lighter saves for the
   web target, discourages farming a single floor, classic feel.
-- **Stats from equipped gear only** — no automatic per-level stat gains and **no permanent
-  stat potions**. Per-level growth is HP / Mana / Stamina / saves / abilities; the **five
-  combat stats** (STR/DEX/CON/INT/WIS) rise solely through equipped gear with +stat properties
-  ([Item power](EQUIPMENT.md#item-power--quality--item-level)). Higher stats come from better gear. *(Charisma is the exception — creation-only,
-  never gear-boosted; [The six stats](STATS.md#the-six-stats).)*
+- **Stats come from three places and no others: the roll, a per-class growth matrix, and equipped
+  gear** ([Where a statline comes from](STATS.md#where-a-statline-comes-from--the-roll-the-matrix-the-gear)). There are **no permanent stat
+  potions** and no stat points to spend — levelling grants stats from an authored budget rather than
+  from a choice ([the matrix](RACES-CLASSES.md#stat-growth--the-matrix)). *(Charisma is the exception —
+  creation-only, and the one stat that neither grows nor rolls on gear; [The six stats](STATS.md#the-six-stats).)*
 - **Max character level: 30, decoupled from dungeon depth.** The XP curve is **non-linear**
   (fast early, tapering) and tuned so you approach the cap **late** — target **clvl 30 ≈ dlvl
   40–45**, not dlvl 30; past it, power comes from gear and stat-items, not more levels. Full
@@ -25,7 +25,8 @@ together.
   no mid-level save; reloads regenerate the level; death overwrites the checkpoint immediately
   (Hardcore/Graybeard → dead, Casual → town). Sense-a-death reload is tolerated. Full model in [Descent structure](#descent-structure).
 
-> Numbers (XP table, stat-potion rates, regen rates) are **balance-pass** placeholders.
+> The **XP table and the scaling curve are written** ([The scaling spine](#the-scaling-spine--mlvl-and-the-xp-curve));
+> every constant carries a provisional `†` value. Regen rates remain balance-pass placeholders.
 
 ---
 
@@ -41,7 +42,7 @@ overlays the finer, soft-edged biome ladder on top:
 | **II — Deep Mines** | 11–25 | Orc/beast war-parties, first undead, young dragons (all types), minor elementals. Elemental resists start mattering. |
 | **III — The Deeps** | 26–40 | Drainers, curses, adult dragons, demons, golems, elemental hound packs. |
 | **IV — The Descent** | 41–50 | Liches, greater demons, demon-lords & Four Horsemen, adult dragons (all types), greater undead. Endgame. |
-| **Boss** | ~49+ (recurring) | **The Balor** — kill it to **win**; the run then **ends (victory)**, no drop *(mechanics deferred; [Descent structure](#descent-structure))*. |
+| **Boss** | ~49+ (recurring) | **The Balor** — kill it to **win**; the run then **ends (victory)**, no drop. Numbers scored against all six kits ([The Balor](MOBS.md#the-balor-scored-against-all-six-kits)); script open. |
 
 > Bands are the **coarse** difficulty grouping; a **finer, soft-edged biome ladder** overlays
 > them ([DUNGEON.md](DUNGEON.md)) so threats **cross-fade** at the seams instead of switching at band
@@ -55,12 +56,12 @@ overlays the finer, soft-edged biome ladder on top:
   you **level quickly in the early floors**, and the cost-to-next **tapers steeply** later, so
   you approach the cap **late** — the target is **clvl 30 ≈ dlvl 40–45**, *not* dlvl 30. Past the
   cap, the last floors (~46–50) advance on **gear + stat-items** only. The curve is shaped to the
-  *depth you're expected to be at*, never pegged 1:1 to dlvl. *(XP table → balance pass.)*
+  *depth you're expected to be at*, never pegged 1:1 to dlvl. *(The XP table is [below](#the-xp-curve).)*
 - **Monster power is pegged to *expected clvl-at-depth*, not to dlvl.** A floor's threats scale
   to the character level a player is *expected* to have reached at that depth (from the curve
   above), so "dlvl 20" doesn't mean "level-20 monsters" — it means "monsters tuned for whatever
   clvl the curve puts you at by dlvl 20." Difficulty then tracks the player's real power curve
-  instead of the raw depth number. *(Monster level / XP-by-depth → balance pass, [Next steps](MOBS.md#next-steps-after-this-pass).)*
+  instead of the raw depth number. *(What an `mlvl` buys a monster is [Statblocks](MOBS.md#statblocks--what-an-mlvl-buys); the XP award is [below](#the-xp-curve).)*
 
   **That peg is `mlvl(depth)`** — the one depth→power index the whole game reads, defined here and
   consumed downstream: it **scales the mob** ([Mob scaling](MOBS.md#mob-scaling--mlvldepth)) and it
@@ -80,16 +81,18 @@ overlays the finer, soft-edged biome ladder on top:
   `mlvl` says how hard a floor's threats hit; it has nothing to say about *which* threats appear. That is
   **placement** — biome rosters and depth windows, which cross-fade and taper — and it belongs to
   [DUNGEON.md](DUNGEON.md#no-harsh-edges--the-threat-introduction-rule).
-- **Per level you gain:** HP, Mana, Stamina (via the class/race growth in
-  [The race×class matrix](RACES-CLASSES.md#the-raceclass-matrix-rough-values) + [Resources](STATS.md#resources--three-first-class-pools)), improving saves and
+- **Per level you gain:** a slice of your class's **stat growth matrix**
+  ([the matrix](RACES-CLASSES.md#stat-growth--the-matrix)) — which is what raises HP, Mana and Stamina,
+  since each pool is its stat term ([Resources](STATS.md#resources--three-first-class-pools)) — plus improving saves and
   Stealth/Perception, and — on **even** levels — **one new ability** (below).
-- **You do *not* gain stat points per level** — see [Stat advancement](#stat-advancement-equipped-gear-only).
+- **You do not *choose* where those stats go** — the matrix is authored per class, so there is no
+  allocation step ([Stat advancement](#stat-advancement)).
 
 ### Expected clvl at depth — the band anchors
 
 `mlvl(depth)` is *expected clvl at depth*, so the curve joining the two axes has to be pinned somewhere
 or nothing downstream can be checked against it. **These five anchors are that curve's fixed points**;
-interpolating between them is a balance-pass job, as is the XP table that produces it.
+interpolating between them is [the spine's square-root law](#mlvldepth--and-why-it-is-a-square-root), and the XP table that produces it is [below](#the-xp-curve).
 
 | Depth | Band | Expected clvl |
 |:--:|---|:--:|
@@ -99,8 +102,9 @@ interpolating between them is a balance-pass job, as is the XP table that produc
 | dlvl 41 | **IV — The Descent** | ~29 |
 | dlvl ~43 | — | **30 (cap)** |
 
-The shape is the non-linear one described above — **more than half the ladder is climbed inside Band I**,
-and the last seven levels take the remaining thirty floors. Three things read off these anchors:
+The shape is the non-linear one described above, and the [spine](#the-scaling-spine--mlvl-and-the-xp-curve) makes it exact: **the first ten
+floors carry the ladder to clvl 14 — very nearly half of it** — while the last seven levels take
+seventeen floors, and the final seven floors grant none at all. Three things read off these anchors:
 
 - **`mlvl(depth)`** — mob scaling ([Mob scaling](MOBS.md#mob-scaling--mlvldepth)) and drop quality
   (`iLvl`, [Item Level](EQUIPMENT.md#item-level-ilvl)), plus the defender's level term in every save contest
@@ -143,14 +147,155 @@ magnitudes behind them are outstanding.
 
 ---
 
-## Stat advancement (equipped gear only)
+## The scaling spine — `mlvl` and the XP curve
 
-The progression-relevant point: **a level-up never touches your stats.** Leveling gives HP /
-Mana / Stamina, saves, Stealth/Perception, and abilities ([Character leveling](#character-leveling)) — the five combat stats rise
-**only** through equipped gear, and Charisma is fixed at creation.
+> **This section pins numbers, on the same terms [GENERATION.md](GENERATION.md) does.** The rest of the
+> bible defers numbers to the balance pass because a number without a playable build is a guess. A
+> *curve* is different: `mlvl(depth)` is read by mob scaling, drop quality and every save contest, so
+> until it has a shape none of the three can be checked against anything. Every constant below carries
+> a **starting value marked `†`** — the value Phase 0 measures and the balance pass overwrites. The
+> **formulas are the decision; the constants are scaffolding.** Changing a `†` is a balance edit, not a
+> design one.
+>
+> **Notation is [GENERATION.md's](GENERATION.md#notation)** — same primitives, same `←`, same `†`.
 
-The full model — *higher stats come from better gear*, no permanent stat potions, and the *temporary*
-stat-drain (cured by Restoration; **XP is never drained**) — is the authority in
+### `mlvl(depth)` — and why it is a square root
+
+```
+mlvl(depth) = clamp(round(1 + K_MLVL · √(depth − 1)), 1, 30)      // K_MLVL = 4.43 †
+```
+
+**The exponent is derived from the anchors, not chosen.** Writing the curve as `1 + a·(depth−1)^p` and
+solving it at two of the five [anchors](#expected-clvl-at-depth--the-band-anchors) — `a·10^p = 14` at
+dlvl 11, `a·40^p = 28` at dlvl 41 — gives `4^p = 2`, so **`p = ½` exactly**, and `a = 14/√10 = 4.427`.
+The remaining three anchors are then a *prediction* of that fit rather than an input to it, and all
+three land: dlvl 1 → 1, dlvl 26 → 23, dlvl 43 → 30. A square-root law is what the band anchors were
+already describing; this only names it.
+
+Two properties fall out, and both are load-bearing elsewhere:
+
+- **The cap lands at dlvl 43** — three floors *inside* Band IV, which is what
+  [the capstone note](#expected-clvl-at-depth--the-band-anchors) claims. The last seven floors grant no
+  levels at all, so the endgame runs on gear alone.
+- **The curve is steepest at the very top.** `mlvl` jumps **+4** from dlvl 1 to dlvl 2, its largest
+  single-floor step anywhere — the fast end of the XP table and the steep end of this curve are one
+  fact seen from two sides.
+
+> **You fight a floor about two levels under its `mlvl`, and every downstream pass has to know that.**
+> `mlvl` is *expected clvl **at** depth*, but a player earns those levels **on** the floor — so they
+> arrive holding what they left the floor above with, and leave level with the curve. Against the
+> reference descent that **arrival gap** is a near-constant **−2** from Band I to Band IV, worst at
+> **−3 on dlvl 2**, and it does **not** widen with depth. It is a property of the definition rather
+> than a defect, and it is the tension the descent is supposed to have: the floor is always slightly
+> ahead of you until you clear it.
+>
+> The consequence is a rule for the statblock pass ([Mob scaling](MOBS.md#mob-scaling--mlvldepth)):
+> **tune a monster against the clvl a player *arrives* at, not against the nominal `mlvl`.** Reading the
+> nominal number as the player's power flatters every fight by exactly the levels that fight has not
+> paid out yet — and dlvl 2, the sharpest case, is also the floor where a new character has the least
+> to absorb a mistake with.
+
+### The XP curve
+
+```
+xp_to_next(clvl) = round(XP_BASE · clvl ^ XP_EXP)                 // XP_BASE = 23 †, XP_EXP = 3
+xp_total(clvl)   = Σ xp_to_next(1 … clvl − 1)
+xp_award(m)      = round(XP_KILL · m ^ XP_KILL_EXP) · race.xp     // XP_KILL = 10 †, XP_KILL_EXP = 2
+```
+
+`race.xp` is **1.10 †** for the Human's *Fast learner* and 1.0 for everyone else — the roster's one XP
+hook, and a perk rather than a tax on anyone ([Races](RACES-CLASSES.md#races)).
+
+**The two exponents are the design; `XP_BASE` is the only fitted number.** They are not free:
+
+- **`XP_KILL_EXP = 2`** — a mob's HP and its damage both scale linearly in `mlvl`
+  ([Mob scaling](MOBS.md#mob-scaling--mlvldepth)), so the *threat* it represents, and therefore its worth,
+  is quadratic.
+- **`XP_EXP = 3`** follows from the other two. Kills are worth `mlvl²` and `mlvl ∝ √depth`, so XP earned
+  per floor grows about linearly in depth and cumulative XP grows as `depth²`. Wanting `clvl ∝ √depth`
+  means `depth ∝ clvl²`, so cumulative XP must grow as `clvl⁴` — and `Σ k³ ≈ L⁴/4`. **The cubic
+  level cost is what the square-root scaling law forces.**
+
+`XP_BASE` is then fitted so the reference descent reaches the cap where the anchors say it does. One
+free parameter, five anchors, and it lands within **±1 clvl at every one of them**.
+
+#### The reference descent — the yardstick the fit is against
+
+A fixed, deliberately dull model of a run, so that "expected clvl at depth" means something checkable.
+It is **not** a claim about how anyone plays:
+
+```
+kills(depth)  = packs(depth) · PACK_MEAN · KILL_RATE       // PACK_MEAN = 2.2 †, KILL_RATE = 0.70 †
+xp(depth)     = kills(depth) · xp_award(mlvl(depth))
+```
+
+`packs(depth)` is [GENERATION.md's spawn budget](GENERATION.md#the-spawn-budget), which is already
+denominated in `mlvl`. `PACK_MEAN` settles the pack size that doc explicitly
+[defers to this pass](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide); `KILL_RATE`
+says a player fights most of what it meets and walks past the rest.
+
+**One floor per depth is the model, and that is the point.** A player who clears two floors at a depth
+out-levels the curve; one who dives past floors falls behind it. `mlvl` follows the *expected* clvl, not
+yours, which is exactly what makes diving a wager rather than a difficulty setting
+([Character leveling](#character-leveling)).
+
+### Constants
+
+| Constant | Value | What it is |
+|---|:--:|---|
+| `K_MLVL` | **4.43** † | Coefficient of the square-root scaling law. Fixed by the anchors, not free |
+| `XP_EXP` | **3** | Level-cost exponent. Forced by `XP_KILL_EXP` and the √ law |
+| `XP_KILL_EXP` | **2** | Kill-worth exponent. Forced by mob HP and damage both being linear in `mlvl` |
+| `XP_BASE` | **23** † | The one fitted constant — sets where the cap lands |
+| `XP_KILL` | **10** † | Scale only; only `XP_KILL : XP_BASE` is meaningful |
+| `race.xp` | **1.10** † | The Human's *Fast learner*; 1.0 for every other race |
+| `PACK_MEAN` | **2.2** † | Mean creatures per spawn point |
+| `KILL_RATE` | **0.70** † | Share of a floor's spawns the reference player kills |
+
+### The self-check
+
+Asserted by the [balance harness](TECH.md#the-balance-harness), the same way the generator asserts its
+own floor invariants ([The self-check](GENERATION.md#the-self-check)). Each guards something that
+otherwise fails silently — a curve that looks plausible and puts the player two bands out of step:
+
+| Assertion | What its failure looks like without the check |
+|---|---|
+| `mlvl` reproduces all five band anchors | Every downstream system tuned against a curve nobody agreed to |
+| `mlvl` is monotonic over dlvl 1–50 | A floor that is easier than the one above it |
+| The cap is first reached at dlvl 43 | A capstone that arrives before the endgame band, or after the run ends |
+| No single-floor `mlvl` step exceeds +4 | A difficulty cliff inside a ladder whose whole rule is that it has none |
+| The reference descent hits every anchor ±1 clvl | An XP table and a threat curve that quietly disagree |
+| The arrival gap never exceeds −3, and does not widen with depth | A difficulty curve that runs away from the player instead of tracking them |
+| The cap is not reached before Band IV | Thirty floors of a game with nothing left to earn |
+
+### What this spine does *not* settle
+
+- **Pool growth per level.** The `HP`/`MP`/`SP` formulas are [STATS.md's](STATS.md#resources--three-first-class-pools)
+  and their coefficients wait on one open decision about the *shape* of the stat term
+  ([Open questions & deferred work](PLAN.md#open-questions--deferred-work)).
+- **What an `mlvl` actually buys a monster** — HP, damage, to-hit, Armor, saves — is
+  [Statblocks](MOBS.md#statblocks--what-an-mlvl-buys), denominated in this curve. `xp_award` above is
+  the flat rate; the **per-archetype multiplier** on top of it lives there too, alongside the rule that
+  a creature the generator did not place is worth nothing at all.
+
+---
+
+## Stat advancement
+
+The progression-relevant point: **a level-up grants stats, from an authored per-class budget rather
+than from a choice.** Levelling gives saves, Stealth/Perception, abilities
+([Character leveling](#character-leveling)) and a slice of the class's **150-point growth matrix**
+([the matrix](RACES-CLASSES.md#stat-growth--the-matrix)) — which is where the three pools come from too,
+since a pool is now its stat term and nothing else ([Resources](STATS.md#resources--three-first-class-pools)). Every other stat
+point is equipped gear, and Charisma neither grows nor rolls.
+
+**There is nothing to allocate.** The matrix is fixed per class, so two characters of the same class
+level identically; what differs is the roll they started from and the gear they found. That is
+deliberate — it keeps the free unlimited re-roll a question of shape rather than a race to a maximum
+([Scale](STATS.md#scale--the-score-is-the-number)).
+
+The full model — the three-way split, no permanent stat potions, and the *temporary* stat-drain
+(cured by Restoration; **XP is never drained**) — is the authority in
 **[Item power](EQUIPMENT.md#item-power--quality--item-level)**. See also [The six stats](STATS.md#the-six-stats) (CHR creation-only).
 
 ---
@@ -179,9 +324,15 @@ stat-drain (cured by Restoration; **XP is never drained**) — is the authority 
 One simple model, shared by all three modes (Casual / Hardcore / Graybeard — [Quality-of-life features](PLAN.md#quality-of-life-features)):
 - **One checkpoint per character** — no multiple slots, no mid-level saving.
 - **Checkpoint on level entry.** Entering a level writes the checkpoint: your **character
-  status + current depth**, *not* the level layout. Because levels **regenerate** (above),
-  reloading drops you at the same depth in a **freshly generated** level — you can't reload the
-  same layout twice.
+  status + current depth + which stair you took to get here**, *not* the level layout. Because levels
+  **regenerate** (above), reloading drops you at the same depth in a **freshly generated** level — you can't
+  reload the same layout twice.
+  - **The stair you took is the third field, and it is not layout.** Taking a
+    [sub-biome stair](DUNGEON.md#stairs--vertical-movement) makes the next floor a sub-biome instead of the
+    mainline floor, so depth alone no longer says *which biome* you are standing in
+    ([Stage 1](GENERATION.md#stage-1--biome-and-sub-biome-access)). Without it a reload on a flooded floor
+    would hand you a dry catacomb — regenerating the layout is the deal, silently undoing a route you chose
+    is not. It is a single enum, so the save stays as light as the rest of this model.
 - **No mid-level save.** A **full reload** (process killed / relaunch) resumes at the **start of
   your current depth** in a new layout; progress made *within* the current level (its loot, its
   XP) is not preserved across a reload.
@@ -236,11 +387,11 @@ adds nothing mechanical beyond Hardcore — its extra is the **locked classic-gl
 - **[ABILITIES.md](ABILITIES.md)** now grants 15 abilities per class, one per even clvl ([Character leveling](#character-leveling)).
 - **Dungeon generation** (rooms, corridors, stair/trap-door rules, **depth-themed biomes**
   coupling wall-set ↔ mob-family ↔ band) — **system designed** in [DUNGEON.md](DUNGEON.md) (gen
-  pipeline, per-biome generator modes, stairs, vaults, connectivity); numbers deferred to the
-  balance/perf pass.
+  pipeline, per-biome generator modes, stairs, vaults, connectivity), with every constant given a
+  provisional value in [GENERATION.md](GENERATION.md); only the measured ones wait on hardware.
 
 ## Deferred / next steps
-1. **XP table** and monster XP-by-depth (balance pass).
+1. ~~**XP table** and monster XP-by-depth~~ — **done** ([The XP curve](#the-xp-curve), [Statblocks](MOBS.md#statblocks--what-an-mlvl-buys)).
 2. **Stat-gain item rates** and caps (balance pass).
 3. **Dungeon-generation numbers:** floor sizes, feature frequencies, and per-biome params — the
    layout *system* is designed ([DUNGEON.md](DUNGEON.md)); these are its balance/perf dials.

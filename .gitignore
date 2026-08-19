@@ -16,9 +16,12 @@
 # Nothing here is ignored on licence grounds. Nothing needs to be.
 
 # Generated review/inspection renders — throwaway viewers, rebuilt on demand, not part of the art.
+# Their EMITTERS are tracked: the page is regenerable, but the choices about how to present it are
+# design decisions worth keeping.
 dawnlike/review.html
 dawnlike/grid.png
 dawnlike/recolor-sheet.png
+tools/balance.html
 
 # OS / editor noise
 Thumbs.db

@@ -79,6 +79,74 @@ swapped after the viability gate, so they sit above the Godot/mobile specifics.
 
 ---
 
+## The balance harness
+
+`tools/balance/` is an **executable mirror of the math docs** — the numbers-pass counterpart of what
+`dawnlike/scenes.js` is to the generation pipeline ([Plumbing](DAWNLIKE.md#plumbing)). It is a **tool,
+not game code**: the no-game-code rule governs Godot scenes and scripts, and nothing here imports an
+engine.
+
+It exists because the deferred numbers split cleanly in two, and only one half needs a build. *Does a
+fireball feel good* needs play. *Does the XP table reach clvl 30 where the band anchors say it does*,
+*do the two stated pool orderings actually hold once gear lands* — those are arithmetic, and arithmetic
+can be settled before Godot exists. Running it is how the [scaling spine](PROGRESSION.md#the-scaling-spine--mlvl-and-the-xp-curve)
+gets to state a constant and have it stay true.
+
+```bash
+node tools/balance/reports.js            # every report and every assertion
+node tools/balance/reports.js mlvl       # one report — mlvl · xp · pools · resolution · statblock ·
+                                         #   balor · viewport · ai · equipment · loot · abilities ·
+                                         #   economy · classes · biomes
+node tools/balance/page.js               # the same run as a page: tools/balance.html
+```
+
+Four things about it are worth knowing before trusting or changing it:
+
+- **The docs are authoritative; this is a second implementation.** Same drift risk `review.js` carries
+  and the same justification — it is the only *executable* check on the math, and it has already caught
+  errors in the docs that prose review did not. When the two disagree, the doc is right and the harness
+  is the bug — *except* where the harness is what proved the doc wrong, which is the case it is for.
+- **A failing assertion is a finding, not a crash.** The harness asserts things the design docs *claim*
+  — the band anchors, the target pool orderings, the legality of a 90-point roll. A failure means a doc
+  says something the arithmetic does not support, and the fix is upstream in the doc.
+- **It covers the whole bible** — the scaling spine, resolution, statblocks, the Balor fight, the
+  viewport, monster AI, equipment, loot, ability magnitudes, the economy and the roster budgets — and
+  `page.js` renders that same run as `tools/balance.html`, a throwaway viewer gitignored exactly like
+  `dawnlike/review.html`. The page re-implements no assertion: `reports.js` records each as it runs, so
+  the two cannot disagree.
+- **Two reports score things against each other rather than against their own doc**, and they are the
+  ones that answer *is anything mis-tuned*: `classes` runs all six kits through the same fights, and
+  `biomes` joins DUNGEON.md's placements to MOBS.md's archetypes so a stretch of the descent can be
+  scored as a player meets it. Both run on `encounter.js`, a generalisation of the Balor simulator to
+  any class, race, creature and pack size. **Its modelling assumptions are printed at the top of the
+  `classes` report** rather than buried, because a comparison is only as good as what it left out —
+  statuses are not simulated at all, which under-rates the three Utility classes.
+
+### What it cannot answer
+
+**It is a consistency checker for this bible, not a playtest.** It can tell you the Paladin's Defense 5
+does not pay out. It cannot tell you whether the Paladin is fun, and the difference is not a matter of
+adding more terms.
+
+- **It is reliable on closed-form arithmetic over authored tables** — does a budget sum, does a measured
+  ordering match the one a doc states, does every ability row resolve to something the system can see,
+  and *did a change move a number it should not have*. That last one is the quietly valuable job: it is
+  what lets a constant move by an order of magnitude with proof that nothing downstream drifted.
+- **It is unreliable the moment the answer depends on what a player chooses to do.** Retreat, kiting,
+  breaking contact and re-stealthing, picking your ground, deciding a fight is not worth taking — none
+  of it is modelled, and it is most of what skilled play *is*. Findings that lean on those are ceilings
+  and floors, never estimates.
+- **It answers descriptive questions well and prescriptive ones badly, and this is the trap.** *"What
+  does this cost?"* is sound. *"What is the optimal X?"* is not: a static optimum over a monotone cost
+  lands at an extreme **by construction**, so the answer will be the smallest or largest value offered
+  whatever the design does. Treat a corner solution as a null result, not a finding — three separate
+  ones were reported and retracted before that was written down.
+- **A yardstick is not a population.** Scoring a class against a convenient reference block rather than
+  against the creatures actually placed at that depth has produced a wrong answer twice, in different
+  systems. If a measure needs an opponent, it should draw one from the roster that owns the depth.
+
+---
+
 ## Rendering & camera
 
 - **Tile rendering & zoom.** Tiles render at **integer scale** for crisp
@@ -87,13 +155,38 @@ swapped after the viability gate, so they sit above the Godot/mobile specifics.
   enabled and **clamped** to a sane range: the zoom is a continuous **float during the pinch
   gesture**, then **snaps to the nearest integer scale on release**, so the game always *sits* at a
   crisp 2×/3×/4× — smooth gesture, pixel-perfect at rest. FOV/fog hides unexplored tiles, so zooming
-  out isn't a scouting cheat. **Phase 0 measures** the comfortable *default* scale (2× vs 3×) and the
-  exact clamp range on a real phone. *(The pinch **gesture** as a control is documented in
+  out isn't a scouting cheat. *(The pinch **gesture** as a control is documented in
   [Display modes](UI.md#display-modes--tile--classic-glyph); this section owns the rendering model.)*
   - **Zoom-out doubles as the map.** There is **no minimap or separate map screen** (
     [HUD & screens](UI.md#hud--screens)); pinching *out* to a level-overview view is the map (FOV/fog-bounded, so still not a cheat).
-    This means the clamp's **lower bound** must reach an overview scale — part of the Phase-0 zoom
-    measurement above.
+
+### The scale ladder — and the conflict that sets it
+
+**How many tiles fit on a screen is division, not measurement**, and dividing it catches a conflict
+between three separately-reasonable decisions: **integer-scale rendering**, **zoom-out-is-the-map**, and
+a **96×64 floor cap** ([Stage 2](GENERATION.md#stage-2--floor-size)). At a play area of ~98% × 78% of a
+landscape viewport, after the HUD and thumb clusters ([Layout](UI.md#layout)):
+
+| Screen | 0.25× | 0.5× | 1× | 2× | 3× | 4× |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|
+| small phone (667×375) | 163×73 | 81×36 | 40×18 | 20×9 | 13×6 | 10×4 |
+| typical phone (844×390) | 206×76 | 103×38 | 51×19 | **25×9** | 17×6 | 12×4 |
+| large phone (932×430) | 228×83 | 114×41 | 57×20 | 28×10 | 19×6 | 14×5 |
+
+Two things fall out, and both fix a stated intent rather than merely informing it:
+
+- **No integer *upscale* shows a whole floor** — not even 1×, which sees 51×19 against a 96×64 cap. So
+  "zoom-out is the map" **requires downscale rungs**, and 0.5× is not enough either: it is short on
+  every screen and on a small phone not even wide enough. **The map rung is 0.25×.** That stays crisp
+  because a **1:4 downscale is exact on a 16px tile** — four source pixels to one, no resampling — so
+  the ladder is *integer ratios*, up **or** down, rather than integer multipliers.
+- **3× is not playable on a phone.** It shows **six rows** of play area, below the floor for seeing a
+  room and where its exits go. **The default is 2×**, and 3×/4× are desktop-comfortable rungs rather
+  than a choice Phase 0 has to make.
+
+**The ladder is therefore `0.25× · 0.5× · 1× · 2× · 3×`, defaulting to 2×, with 0.25× as the map.**
+What Phase 0 still measures is *frame rate and load time* at those rungs — genuinely hardware
+questions — not which rungs exist.
 - **Atlas & palette.** 16×16 sprites on a fixed 16-color DawnBringer palette → a coherent look and a
   smaller payload ([Persistence & save format](#persistence--save-format) size budget). Sheet organization — the `0/1` two-frame animation
   convention, and which sheets actually put **recolors** in their columns versus **distinct art**
@@ -153,7 +246,9 @@ section owns only *how it's stored.*
 - **What's written:** one **checkpoint per character**, written on **level entry**; its
   **contents are defined in [Descent structure](PROGRESSION.md#descent-structure)**. The storage consequence that
   matters here: the **level layout is not saved** — because levels **regenerate**, there's **no
-  persistent level state to sync**, a deliberately light save well-suited to the web target.
+  persistent level state to sync**, a deliberately light save well-suited to the web target. The **route** is
+  saved and is not layout: one enum recording which stair you descended, without which depth alone no longer
+  identifies the biome ([Saves, checkpoints & death](PROGRESSION.md#saves-checkpoints--death)).
 - **Cloud-friendly format.** Keep the save small and portable so it can sync/back up later.
 - **Seed sharing / reproducibility.** The deterministic sim ([Architecture](#architecture)) means a seed + command stream
   reproduces a run — enables seed sharing and daily challenges ([Quality-of-life features](PLAN.md#quality-of-life-features)).
@@ -249,7 +344,10 @@ target. *(This is [Open questions & deferred work](PLAN.md#open-questions--defer
 - **C# web-export constraint** — if any hot path wants C#, validate its Web export first ([Engine & language](#engine--language)).
 - **Threading reliability** — COOP/COEP headers aren't universal on mobile; the single-threaded
   fallback ([Mobile-web platform constraints](#mobile-web-platform-constraints)) must stay first-class.
-- **Default tile scale & pinch clamp range** — measured on a real phone in Phase 0 ([Rendering & camera](#rendering--camera)).
+- ~~**Default tile scale & pinch clamp range**~~ — **settled by arithmetic**: the ladder is
+  `0.25× · 0.5× · 1× · 2× · 3×`, the default is **2×** and the map rung is **0.25×**
+  ([The scale ladder](#the-scale-ladder--and-the-conflict-that-sets-it)). What Phase 0 measures is
+  **frame rate and load time** at those rungs, which is a hardware question; which rungs exist is not.
 
 ---
 
@@ -299,11 +397,10 @@ res://
 │  │  ├─ command.gd           # Command records — the sim's only input channel
 │  │  └─ sim_event.gd         # SimEvent types presentation subscribes to (moved/damaged/died/…)
 │  ├─ dungeon/
-│  │  ├─ dungeon_generator.gd # 7-stage gen pipeline; dispatches a generator mode per biome (DUNGEON)
+│  │  ├─ dungeon_generator.gd # 8-stage gen pipeline; dispatches a generator mode per biome (DUNGEON)
 │  │  ├─ gen_mode.gd          # GeneratorMode strategy base
-│  │  ├─ gen_structured.gd    # rooms+corridors generator  ┐ three design-mandated distinct
-│  │  ├─ gen_organic.gd       # cellular/organic caves      │ modes → named individually
-│  │  ├─ gen_maze.gd          # maze generator / overlay     ┘ (DUNGEON)
+│  │  ├─ gen_structured.gd    # rooms+corridors generator  ┐ two design-mandated distinct
+│  │  ├─ gen_organic.gd       # cellular/organic caves      ┘ modes → named individually (DUNGEON)
 │  │  ├─ connectivity.gd      # single-region invariant validator (tunnel-or-reroll)
 │  │  ├─ fov.gd               # field-of-view/LOS compute; lit/dark room reveal
 │  │  ├─ floor_map.gd         # one floor's grid + Room records (walls/floors/features)
@@ -318,10 +415,11 @@ res://
 │  │  ├─ item_instance.gd     # a rolled item (iLvl × quality × family/slot × stat lines)
 │  │  ├─ inventory.gd         # inventory + equipment slots; weapon-set swap; encumbrance → Slowed
 │  │  ├─ identification.gd    # gear per-item ID (altar / Scroll of Identify) (EQUIP)
-│  │  └─ curse.gd             # cursed-quality + monster-curse lock; Remove Curse clears (EQUIP)
+│  │  └─ curse.gd             # the curse flag: 15% roll, lock + 0.75x, both sources; Remove Curse restores (EQUIP)
 │  ├─ actor/
 │  │  ├─ actor.gd             # base actor state (pos, resources, statuses, stats) — player + monster
-│  │  ├─ stats.gd             # stat/mod system mod=(stat−10)/2 + HP/MP/SP pools & cost-routing (STATS)
+│  │  ├─ stats.gd             # raw stat scores — NO modifier; the per-class growth matrix; HP/MP/SP
+│  │  │                       #   pools (the stat term alone: no base, no floor) & cost-routing (STATS)
 │  │  ├─ character.gd         # player: XP/level (cap 30), even-level ability grants (PROG)
 │  │  ├─ race_class.gd        # race×class matrix combiner + per-race intrinsics (RACES-CLASSES)
 │  │  ├─ ability_kit.gd       # 15-slot kit, all castable; 5 hotkeys are a view over it; mode sets vs hotkey groups; upgrade-lines; passives; effects (ABILITIES)
@@ -346,7 +444,8 @@ res://
 │  │  ├─ weapon_def.gd        # WeaponDef/slot: scaling stat, hands, range, weight, accuracy, special
 │  │  ├─ armor_family_def.gd  # ArmorFamilyDef (5 families: armor/weight/stealth/budget/stat pool)
 │  │  ├─ material_tier_def.gd # MaterialTierDef (cosmetic sprite/name ladders + iLvl bands)
-│  │  ├─ quality_tier_def.gd  # QualityTierDef (7 rungs cursed→Unique; border color; stat-line shape)
+│  │  ├─ quality_tier_def.gd  # QualityTierDef (6 rungs Common→Unique; border color; stat-line shape.
+│  │  │                       #   The curse is NOT a rung — it is an orthogonal flag, in curse.gd)
 │  │  ├─ accessory_def.gd     # AccessoryDef (rings/amulet/crown)
 │  │  ├─ arrow_def.gd         # ArrowDef (6 physical shot effects; off-hand gear, not ammo)
 │  │  ├─ shield_def.gd        # ShieldDef (3 weight classes × 5 tiers; armor/block/weight/stealth)
@@ -355,13 +454,15 @@ res://
 │  │  ├─ unique_item_def.gd   # Named/Unique item defs (EQUIP)
 │  │  ├─ ability_def.gd       # AbilityDef: slot, resource+cost, type/status/save, shape, upgrade ref
 │  │  ├─ class_kit_def.gd     # ClassKitDef (per-class kit metadata)
-│  │  ├─ race_def.gd          # RaceDef (stat mods, HP/lvl, infravision, stealth/perc, intrinsics)
-│  │  ├─ class_def.gd         # ClassDef (primary/secondary stat, HP/MP/SP growth, loadout, kit ref)
+│  │  ├─ race_def.gd          # RaceDef (creation stat mods, proportional growth mods, infravision,
+│  │  │                       #   stealth/perc, intrinsics) — TWO stat tables, different currencies
+│  │  ├─ class_def.gd         # ClassDef (primary/secondary stat, the 150-pt stat growth row, loadout,
+│  │  │                       #   kit ref). NO per-pool /lvl rates — a pool is its stat term
 │  │  ├─ intrinsic_def.gd     # IntrinsicDef (2 per race: fey-mind, thick-hide, berserk, stout, fortune, …)
 │  │  ├─ role_budget_def.gd   # RoleBudgetDef (4-axis Σ=12)
 │  │  ├─ proficiency_def.gd   # ProficiencyDef (class×weapon)
 │  │  ├─ stat_def.gd          # StatDef (6 stats incl. CHR)
-│  │  ├─ resource_def.gd      # ResourceDef (HP/MP/SP growth + universal stat term)
+│  │  ├─ resource_def.gd      # ResourceDef (HP/MP/SP: one universal stat term, nothing else)
 │  │  ├─ weapon_scaling_profile.gd # WeaponScalingProfile (type → stat + accuracy/variance feel)
 │  │  ├─ damage_type_def.gd   # DamageTypeDef (10 types) — COMBAT owns; MOBS/ABILITIES consume
 │  │  ├─ status_effect_def.gd # StatusEffectDef (~19: behavior, resisting save, duration)
@@ -391,7 +492,7 @@ res://
 │     ├─ vaults/              #   VaultDef/SpecialRoomDef .tres
 │     ├─ combat/              #   DamageTypeDef/StatusEffectDef/SaveDef/BehaviorArchetypeDef .tres
 │     ├─ shops/               #   5 ShopDef .tres
-│     └─ tuning.tres          #   the balance-constants instance (all numbers deferred)
+│     └─ tuning.tres          #   the balance-constants instance — every † constant in the bible
 │
 ├─ presentation/              # ── RENDERS sim state; subscribes to events; never mutates sim ──
 │  │                          #    Anchor files; widgets/effects split out as they grow.
@@ -416,7 +517,7 @@ res://
 │  │  ├─ portrait.gd          # class portrait (the composited per-class Commissions figure)
 │  │  ├─ weapon_set_indicator.gd # active weapon-set readout
 │  │  ├─ message_strip.gd     # persistent 1–2 line message strip
-│  │  └─ quality_display.gd   # slot-border quality ramp + rarity pip + unidentified frame
+│  │  └─ quality_display.gd   # slot-border quality ramp + cursed frame + rarity-pip rank + unidentified frame
 │  └─ shaders/
 │     └─ red_tint.gdshader    # Balor presence shader
 │
@@ -433,7 +534,7 @@ res://
 ├─ ui/                        # ── screens (.tscn + .gd colocated) ──
 │  ├─ screens/
 │  │  ├─ title_screen.(tscn|gd)        # title / continue
-│  │  ├─ character_create.(tscn|gd)    # race/class + 60-pt stat roll & unlimited re-roll; character inspect
+│  │  ├─ character_create.(tscn|gd)    # race/class + 90-pt stat roll & unlimited re-roll; character inspect
 │  │  ├─ game_screen.(tscn|gd)         # main play scene: hosts renderer+camera+HUD+input; wires sim
 │  │  ├─ ability_screen.(tscn|gd)      # every learned ability castable; drag-to-bind the 5 hotkeys (UI)
 │  │  ├─ inventory_screen.(tscn|gd)    # list, comparison, press-hold inspect, use
@@ -458,8 +559,9 @@ res://
 │  └─ audio_manager.gd        # AudioManager: buses + user-gesture unlock; muted-play support
 │
 ├─ assets/                    # ── raw imported art/fonts ──
-│  ├─ tilesets/dawnlike/      # 4 sheets packed from the ship set + index.json (name -> sheet,cell):
-│  │  │                       #   terrain / mobs / items / glyphs — cut by domain, not by biome
+│  ├─ tilesets/dawnlike/      # 6 sheets packed from the ship set + index.json (name -> sheet,cell):
+│  │  │                       #   terrain / mobs / items / effects / glyphs / gui — cut by domain,
+│  │  │                       #   not by biome. index.json also carries the `panels` nine-patch blocks
 │  │  └─ .gdignore            #   skip raw-source import churn where appropriate
 │  ├─ tilesets/neomoria.tres  # composed TileSet resource
 │  ├─ fonts/                  # SDS_6x6.ttf, SDS_8x8.ttf — DawnLike's CC-BY bitmap faces, not OFL

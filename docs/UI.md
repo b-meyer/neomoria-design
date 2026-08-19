@@ -185,10 +185,15 @@ The on-screen combat cluster is the **left-thumb** group of **6 buttons**: **5 b
   [CONSUMABLES.md](CONSUMABLES.md)). There is **no consumable hotbar / quick-slot** — the inventory
   menu *is* the "belt."
 - **Item quality display** — quality shown by **inventory-slot border color**
-  (gray→white→green→blue→cyan→orange→yellow, cursed→Unique), **not** by recoloring the sprite,
+  (white→green→blue→cyan→orange→yellow, Common→Unique), **not** by recoloring the sprite,
   with a **colorblind-safe secondary cue** (small rarity icon/pip) alongside. Unidentified gear
-  shows a **neutral "unidentified" frame** (cursed hidden until worn); the true border is revealed
-  on ID. ([The quality ladder](EQUIPMENT.md#the-quality-ladder)/[Cursed items](EQUIPMENT.md#cursed-items-the-quality-tier-below-common)/[Gear identification](EQUIPMENT.md#gear-identification).)
+  shows a **neutral "unidentified" frame**; the true border is revealed on ID.
+  ([The quality ladder](EQUIPMENT.md#the-quality-ladder)/[Gear identification](EQUIPMENT.md#gear-identification).)
+- **A cursed item wears the gray frame, and the pip keeps telling you the rung.** The border says
+  *state*, the pip says *quality* — so a cursed Legendary reads as both at a glance, which a single
+  channel could not carry ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)). Splitting the two is also what keeps the pip
+  doing colorblind work: it is now the only place rank lives, rather than a redundant echo of the
+  border. Gray is free for this because the ladder is six rungs, not seven.
 - **Message log** — a **persistent 1–2 line strip** along the top edge that **taps to expand** into a
   full-screen, recent-first log. The full view is **filterable** (combat / loot / status /
   exploration-system) and **searchable**, with **tap-through** to inspect a referenced monster or item
@@ -372,7 +377,8 @@ With the two ladder recolors that makes **ten skins for ten jobs**:
 
 | Skin | Job |
 |---|---|
-| `gray-black` `white-black` `green-black` `blue-black` `cyan-black` `orange-black` `yellow-black` | the seven [quality](EQUIPMENT.md#the-quality-ladder) rungs, cursed → Unique |
+| `white-black` `green-black` `blue-black` `cyan-black` `orange-black` `yellow-black` | the six [quality](EQUIPMENT.md#the-quality-ladder) rungs, Common → Unique |
+| `gray-black` | **cursed** — the one item state that is not a rung ([The curse](EQUIPMENT.md#the-curse--a-flag-on-any-item)) |
 | `dark-black` | **unavailable** — the grey an unaffordable or gated ability button wears ([The combat control cluster](#the-combat-control-cluster)) |
 | `red-black` | the **armed** state: a live target reticle, and danger generally |
 | `brown-black` | the plain ground for dialogs, tooltips and menu panels |
@@ -380,9 +386,9 @@ With the two ladder recolors that makes **ten skins for ten jobs**:
 The role names the palette rather than the job, deliberately: a skin has no identity beyond its
 colours, and several jobs may share one.
 
-**The item-quality ladder is the one job with a fixed colour sequence**, and two of its seven rungs had
-no frame. [The quality ladder](EQUIPMENT.md#the-quality-ladder) runs `gray → white → green → blue → cyan → orange → yellow`;
-five of those were already frame colours, **orange is in DB16 but was on no frame**, and **Epic's
+**The item-quality ladder is the one job with a fixed colour sequence**, and two of its six rungs had
+no frame. [The quality ladder](EQUIPMENT.md#the-quality-ladder) runs `white → green → blue → cyan → orange → yellow`;
+four of those were already frame colours, **orange is in DB16 but was on no frame**, and **Epic's
 purple is not in DB16 at all**. Both are closed as recolors of the neutral `gray-black` frame — the one
 frame holding neither target colour, so neither map merges a tone the bevel still needs. Nothing drawn.
 

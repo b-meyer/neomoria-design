@@ -7,10 +7,11 @@ The gear layer, designed to tie **directly into stats and classes** ([STATS.md](
 **This one file owns the whole gear story** — slots and weapon/armor systems ([What changed from Umoria](#what-changed-from-umoria-locked-directives)–[Consumables](#consumables--the-shifted-gap)), the
 cosmetic **material tiers** ([Material tiers](#material-tiers--cosmetic-sprite-ladders)) and the **sprite-role map** binding every slot to its art
 ([Sprite-role map — every slot's art](#sprite-role-map--every-slots-art)), and the **item power model**: quality × item-level, stat rolls,
-uniques/named, cursed, generation/smart-loot, and gear identification ([Item power](#item-power--quality--item-level)–[Gear identification](#gear-identification)). *(Consumables and
+uniques/named, the curse, generation/smart-loot, and gear identification ([Item power](#item-power--quality--item-level)–[Gear identification](#gear-identification)). *(Consumables and
 their identification live in [CONSUMABLES.md](CONSUMABLES.md).)*
 
-**Deferred to the balance pass:** exact damage dice, Armor values, weights, prices, and the
+**Now written:** damage dice ([the weapon table](#the-weapon-table)), Armor values and weights
+([the armor table](#the-armor-table)), prices ([TOWN.md](TOWN.md#the-price-formula)), and the
 quality/level magnitude numbers. This fixes the *systems and the class alignment*, not the numbers.
 
 ---
@@ -352,6 +353,50 @@ accurate/tight end, the heavy **crossbow** the swingy/hard-hitting end ([Loadout
 reloads next turn — a long-range nuke, [Turn economy](STATS.md#turn-economy--1-action--1-turn)) each carry the accuracy↔variance
 spread. Firing is **free** — arrows are gear, not ammo; the **Arrows** off-hand item adds effects ([Accessories & light](#accessories--light)).)*
 
+#### The weapon table
+
+```
+avg_damage(iLvl, slot) = (DMG_BASE + DMG_PER_ILVL · iLvl) · slot.mult     // 3 †, 0.8 †
+damage_range           = avg · (1 ± slot.spread)
+```
+
+Shown at **iLvl 30**; every number scales down the same curve to iLvl 1. `acc` feeds `Accuracy`
+directly ([Step 1](RESOLUTION.md#step-1--hit)); `dps` is damage per *turn*, which is where the
+crossbow's reload shows up.
+
+| Slot | Scales | Damage | Avg | Acc | Spread | DPS | Hands | Range |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Dagger** | DEX | 12–18 | 15 | **+3** | ±20% | 14.9 | 1H | 1 |
+| **Finesse sword** | DEX | 13–22 | 18 | +2 | ±25% | 17.6 | 1H | 1 |
+| **1H sword** | STR | 14–26 | 20 | +1 | ±30% | 20.3 | 1H | 1 |
+| **1H mace** | STR | 15–27 | 21 | 0 | ±30% | 21.1 | 1H | 1 |
+| **1H axe** | STR | 14–29 | 22 | 0 | ±35% | 21.6 | 1H | 1 |
+| **2H sword** | STR | 15–39 | 27 | −2 | ±45% | 27.0 | 2H | 1 |
+| **2H axe** | STR | 14–43 | 28 | −3 | ±50% | 28.4 | 2H | 1 |
+| **2H mace** | STR | 13–46 | 30 | **−4** | **±55%** | 29.7 | 2H | 1 |
+| **Bow** | DEX | 14–24 | 19 | +2 | ±25% | 18.9 | 2H | 7 |
+| **Crossbow** | DEX | **22–59** | **41** | −2 | ±45% | 20.3 | 2H | **9** |
+| **Thrown** | DEX | 11–22 | 16 | +1 | ±35% | 16.2 | 2H | 4 |
+| **1H wand** | INT | 13–22 | 18 | +1 | ±25% | 17.6 | 1H | 6 |
+| **1H tome** | WIS | 13–22 | 18 | +1 | ±25% | 17.6 | 1H | 6 |
+| **2H staff** | INT | 15–36 | 26 | −1 | ±40% | 25.6 | 2H | 6 |
+| **2H grand tome** | WIS | 15–36 | 26 | −1 | ±40% | 25.6 | 2H | 6 |
+
+**The axis is a real trade, not a label.** Accuracy and spread run at a **−0.97 correlation** down the
+table: every point of accuracy is bought with width, from the dagger's `+3 / ±20%` to the 2H mace's
+`−4 / ±55%`. That is what makes the Warrior's mastery worth a kit slot — it cancels the accuracy half
+and keeps the width.
+
+**The crossbow is the one row that reads oddly and should.** It hits for **41 on average and up to 59**,
+the largest single number in the game, and its **DPS is 20.3 against the bow's 18.9** — a 1.07× edge,
+not a 2× one, because it spends every other turn reloading
+([Multi-turn actions](RESOLUTION.md#multi-turn-actions)). You take it for the **burst and the range**,
+not for the throughput.
+
+*(Variants within a slot sit at different points on the same axis — an accurate greatsword and a swingy
+one are both 2H swords, [above](#damage-profile--accuracy-vs-variance). The table gives the slot's
+centre.)*
+
 ---
 
 ## Implements (Wand, Staff & Tome) — how casters hold a "weapon"
@@ -508,7 +553,69 @@ shield exactly as it discounts plate. **Class is not gated**: anyone may carry a
 place by weight rather than a rule, matching how the armour windows work.
 
 **Naming falls out of the existing convention** (`{tier} {slot}`): *Studded Leather Shield*, *Oak
-Shield*, *Steel Shield*. *(Exact Armor, block and weight values → balance pass.)*
+Shield*, *Steel Shield*.
+
+### The armor table
+
+```
+armor(iLvl, family, slot) = (ARM_BASE + ARM_PER_ILVL · iLvl) · family.mult · slot.share   // 2 †, 0.85 †
+```
+
+**Slot shares sum to 1.0 for a shield user**, so a family's multiplier reads directly as the character's
+total: `body 0.45 · head 0.15 · hands 0.10 · feet 0.10 · shield 0.20`. A character without a shield
+carries 80% of its family's total, which is the shield's real cost to a two-hander.
+
+| Family | Mult | Weight | Alone | +Leather | +Wooden | +Metal | Mitigation † |
+|---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| **Cloth** | 0.35 | 1 | 7.7 | 10.7 | 12.4 | 14.6 | 21% |
+| **Leather** | 0.55 | 3 | 12.1 | 15.1 | 16.8 | 19.0 | 25% |
+| **Mail** | 0.80 | 5 | 17.6 | 20.6 | 22.3 | 24.5 | 31% |
+| **Scale** | 1.05 | 7 | 23.1 | 26.1 | 27.8 | 30.0 | 35% |
+| **Plate** | 1.35 | 10 | 29.7 | 32.7 | 34.4 | 36.6 | **40%** |
+
+| Shield | Mult | Weight |
+|---|:--:|:--:|
+| **Leather** | 0.55 | 1 |
+| **Wooden** | 0.85 | 2 |
+| **Metal** | 1.25 | 4 |
+
+#### The defence↔stat-line split
+
+The **within-window** trade — how much of its budget the lighter tier moves off armor and onto stat
+lines ([Armor system](#armor-system--the-two-path-defense)):
+
+```
+stat_line_mult = 1.30 †  for the LIGHT tier of your window
+                 0.80 †  for the HEAVY tier
+                 1.00    out of window — no bonus either way, and the wrong stat besides
+```
+
+| Window | Light tier | Heavy tier |
+|---|---|---|
+| **Mage / Priest** | cloth — **1.30×** lines | leather — 0.80× lines |
+| **Rogue / Ranger** | leather — **1.30×** lines | mail — 0.80× lines |
+| **Warrior / Paladin** | scale — **1.30×** lines | plate — 0.80× lines |
+
+**It is keyed on the tier a family occupies *for your class*, not on the family**, which is why
+**leather is 1.30× for a Rogue and 0.80× for a Mage** — the same armour, two windows, opposite roles.
+That is the mechanism behind "lighter = more stat lines is a choice *within your window*": the split
+cannot be arbitraged across windows, because out-of-window armour gets neither multiplier *and* rolls a
+stat you do not want.
+
+*(Values at **iLvl 30**; † mitigation is the full-plate-and-metal-shield figure against the
+[flat-then-percentage curve](RESOLUTION.md#step-5--mitigation).)*
+
+Two properties the table exists to guarantee:
+
+- **Endgame plate mitigates 40%, not 80%.** The soft cap means stacking armor approaches but never
+  reaches immunity, so the deepest creature can always hurt the heaviest build — the same reason the
+  hit contest has a 5% floor.
+- **The armor choice is worth 26 points of Stealth**, cloth-and-nothing against plate-and-metal
+  (weight 1 versus 14, at `ARMOR_NOISE = 2.0`). That is the number behind
+  "[the main, most-felt difference between heavy and light armor is Stealth, not the mitigation
+  math](STATS.md#defense--armor-vs-evasion-and-the-stealth-cost-of-weight)" — a 15-point mitigation
+  spread against a 26-point detection spread, so the promise is quantitatively true and not just
+  asserted.
 
 ### The twelve builds — canonical names for the two ends
 
@@ -588,17 +695,34 @@ exchange for **+CHR**, the one stat that never rolls on ordinary gear ([The six 
 **Arrow effects (locked — all physical).** Arrows shape the *physical* shot only — geometry and
 damage/accuracy/range tradeoffs — so they stay **within** the no-procs rule above; elements and
 statuses remain the domain of abilities (**Elemental Arrows**, **Entangle**, **Snare Trap** —
-[Ranger](ABILITIES.md#ranger--ranged-control--the-wild)). Pick the arrow that fits the fight (numbers → balance pass;
-quality/iLvl scales magnitude):
+[Ranger](ABILITIES.md#ranger--ranged-control--the-wild)). Pick the arrow that fits the fight (magnitudes
+below; quality/iLvl scales them):
 
 | Arrow | Effect | When you want it |
 |-------|--------|------------------|
-| **Broadhead** | No modifier — highest flat damage | Default; raw damage |
+| **Broadhead** | No modifier — the damage baseline | Default; raw damage |
 | **Bodkin** | Ignores a chunk of the target's flat **Armor** (slightly less raw damage) — armor's parallel to Aimed Shot's Evasion-ignore | High-armor / plated foes |
 | **Penetrator** | Shot **passes through** in a straight line, hitting each enemy behind the first (per-tile falloff) | Corridors / lined-up packs |
 | **Longflight** | **+range / better falloff, −damage** | Kiting; opening from max range |
 | **Precision** | **+accuracy and/or +crit, −base damage** | Taming a swingy weapon; reliable hits |
 | **Heavy** | **+damage, −range**, plus **knockback 1 tile** on hit (the one positional rider — physical, precedent Shield Bash) | Buying space from a melee closer |
+
+**The magnitudes.** Every arrow is a **trade against Broadhead**, never an addition to it — shown on a
+bow at iLvl 30, where the unmodified shot averages 19:
+
+| Arrow | Damage | Modifier |
+|---|:--:|---|
+| **Broadhead** | ×1.00 → **19** | — |
+| **Bodkin** | ×0.90 → 17 | ignores **50%** † of the target's Armor |
+| **Penetrator** | ×0.85 → 16 | pierces the tile line behind, at **0.6×** † per tile |
+| **Longflight** | ×0.85 → 16 | **+3** † range |
+| **Precision** | ×0.85 → 16 | **+3** † accuracy, **+8** † crit |
+| **Heavy** | ×1.20 → **23** | **−2** † range, knockback **1** |
+
+**Only Heavy out-damages the baseline, and it pays two tiles of range and a knockback rider for it** —
+which on a class that fights at range is a real cost rather than a free upgrade. Everything else buys
+its effect out of the damage column, so there is no strictly-best arrow and no arrow that is merely
+Broadhead-plus.
 
 ---
 
@@ -999,6 +1123,10 @@ depart from it, each for a stated reason below.
 
 ## Item power — Quality × Item-Level
 
+> **The *algorithm* that rolls an item is [LOOT.md](LOOT.md)** — the quality weights by depth, the
+> `iLvl` draw, the stat-line magnitudes, the smart-loot bias as a probability, and what a full descent
+> accumulates. This section fixes what the two axes *mean*; that doc spends them.
+
 Every item's numbers come from two axes, multiplied:
 
 - **Item Level (iLvl)** — the *power budget*. Scales raw magnitude (weapon damage, Armor, the
@@ -1015,26 +1143,27 @@ Every item's numbers come from two axes, multiplied:
 carry **+stat** bonuses (STR/DEX/CON/INT/WIS). **No brands, slays, resistances, or utility procs** —
 deliberately simpler than Umoria/Angband.
 
-**Stats come from gear — and *only* gear.** Base stats are fixed at creation (race + class —
-[The six stats](STATS.md#the-six-stats), [The race×class matrix](RACES-CLASSES.md#the-raceclass-matrix-rough-values)); the **only** way to raise a stat is **equipped gear** with a +stat
-line. No per-level stat gains, **no permanent stat potions**, no stat-tomes. Higher stats simply come
-from better gear, and stats drop the moment you unequip — so **stat-drain is temporary** (Wraith/undead drain
+**Stats come from gear and from levelling — and nothing else.** Base stats are set at creation (race
++ class — [The six stats](STATS.md#the-six-stats), [The race×class matrix](RACES-CLASSES.md#the-raceclass-matrix-rough-values)), levelling adds `+1` to your class **primary**
+alone, and every other point is **equipped gear** with a +stat line
+([Where a statline comes from](STATS.md#where-a-statline-comes-from--the-roll-the-matrix-the-gear)). **No permanent stat potions**, no stat-tomes, and nothing
+that raises a stat other than those three. Gear is **70%** of an endgame statline, and it drops the
+moment you unequip — so **stat-drain is temporary** (Wraith/undead drain
 is a *debuff* to effective stats, cured by Restoration, rest, or town — never permanent loss;
 **XP is never drained**). *Temporary* stat-buff consumables (short combat boosts) still exist —
 that's the consumables pass ([CONSUMABLES.md](CONSUMABLES.md)) — but they're never permanent gains.
 
 ### The quality ladder
 
-Seven rungs, shown by an **inventory-slot border color** (not by recoloring the sprite — the
+Six rungs, shown by an **inventory-slot border color** (not by recoloring the sprite — the
 DawnLike tile keeps its material look; the border carries rarity). A **colorblind-safe secondary
-cue** (a small rarity pip) rides alongside the color ([Quality-of-life features](PLAN.md#quality-of-life-features)). **The five rungs cursed→Epic
+cue** (a small rarity pip) rides alongside the color ([Quality-of-life features](PLAN.md#quality-of-life-features)). **The four rungs Common→Epic
 are available at any depth**, growing more common as you descend; **Legendary and Unique are the two
 exceptions — neither drops in band I** except from a chest or vault, which rolls a band deeper
 ([Quality roll](#quality-roll-shifts-richer-with-depth), [Richer sources](#richer-sources--one-band-deeper-and-that-is-the-whole-rule)). **Armor value increases with quality tier** as well as iLvl.
 
 | Quality | Border | +stat structure |
 |---------|--------|-----------------|
-| **Cursed** | gray | 1–2 **negative** lines + reduced armor/attack; **locks on equip** ([Cursed items](#cursed-items-the-quality-tier-below-common)) |
 | **Common** | white | none |
 | **Uncommon** | green | mild **primary** |
 | **Rare** | blue | **primary** + mild **secondary** |
@@ -1046,14 +1175,20 @@ exceptions — neither drops in band I** except from a chest or vault, which rol
 > the **quality roll** richer — the rung, not the power budget. It is deliberately on *quality* rather
 > than on `iLvl`: `iLvl` tracks `mlvl(depth)` and is the depth treadmill every character rides
 > ([Item Level](#item-level-ilvl)), where the quality roll is the luck layer on top, which is what a luck
-> intrinsic should touch. Magnitude → balance pass.
+> intrinsic should touch. Magnitude: it multiplies the rare-and-better weights by **1.5** †
+> ([The Halfling's Fortune](LOOT.md#the-halflings-fortune)).
 
 *Which* stat "primary/secondary" resolves to is **class-based** ([Smart loot](#smart-loot--class-aware-rolls-a-soft-bias-not-a-filter)): the **primary** line rolls
 your class **primary** — on **body armor** via the material pool (in-window your stat, off-window a
 random stat from that material, [Armor system](#armor-system--the-two-path-defense)); the **secondary** line rolls your class **secondary *or* CON** on
-any slot. Class primary/secondary: [Classes](RACES-CLASSES.md#classes). *(The 7-rung ladder runs
-`gray → white → green → blue → cyan → orange → yellow`; **Unique** is its own top tier above
+any slot. Class primary/secondary: [Classes](RACES-CLASSES.md#classes). *(The 6-rung ladder runs
+`white → green → blue → cyan → orange → yellow`; **Unique** is its own top tier above
 Legendary, not a subset of it — see [Uniques & named items](#uniques--named-items).)*
+
+> **Nothing on this ladder is bad.** Every rung is an item you would wear; they differ in how much
+> they give. The thing that can make an item *worse* than the one you have is the **curse**, and it is
+> a flag riding on top of the ladder rather than a rung of it ([The curse](#the-curse--a-flag-on-any-item)) —
+> which is what lets a Legendary be cursed, and what makes taking that gamble interesting.
 
 > **Epic is cyan rather than the genre-standard purple because DB16 has no purple** — the same palette
 > limit the cloth ramp hits ([Material tiers](#material-tiers--cosmetic-sprite-ladders)). Cyan is the one hue the ladder
@@ -1138,42 +1273,56 @@ can find one.
 
 ---
 
-## Cursed items (the quality tier below common)
+## The curse — a flag on any item
 
-**A curse is a quality tier *below* common** — the bottom rung of the same ladder ([The quality ladder](#the-quality-ladder)), not a
-separate system. A cursed item rolls **negative +stat lines** and a **reduced primary** (lower
-attack/armor than a common of equal iLvl), and — uniquely — **locks on equip**: once worn it can't
-be removed until the curse is lifted. That's the whole mechanic: **cursed = bad stats + stuck.**
+**A curse is not a quality.** Every item rolls its rung on the ladder ([The quality ladder](#the-quality-ladder)) and then rolls,
+**independently and at a flat 15% †**, whether it is cursed ([The curse roll](LOOT.md#the-curse-roll)). A Legendary is exactly as
+likely to be cursed as a common, and a cursed item is a **real item with a real quality underneath**.
 
-**Border color:** cursed sits at the bottom of the ladder in **gray** (`gray → white → green → blue
-→ cyan → orange → yellow`), plus the colorblind pip ([The quality ladder](#the-quality-ladder)).
+While the curse holds, the item **cannot be unequipped** and delivers **75% †** of its normal output —
+stat lines, armor and attack all turned down by the same dial. It is the same item, turned down.
 
-**The lock & its cure.** A cursed item can't be unequipped while the curse holds. It's cleared by
-**Remove Curse** (Priest spell — [Priest](ABILITIES.md#priest--healing-wards--radiant-judgment) — or the **Scroll of Remove
-Curse**, [Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)), which only **unlocks** it — it does *not* repair the
-bad stats (it's still cursed-quality). So the loop is: uncurse → unequip → discard.
+**Curing restores it completely.** **Remove Curse** (Priest spell — [Priest](ABILITIES.md#priest--healing-wards--radiant-judgment) — the **Scroll of
+Remove Curse** ([Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)), or the **Temple** service ([Utilities](TOWN.md#utilities))) leaves
+**no residue**: full stats, full gold value, an ordinary item of its true quality. A curse costs
+**gold and tempo, never the item.**
 
-**How you get stuck — the gamble (ties to ID, [Gear identification](#gear-identification)).** Unidentified gear hides its quality, so an
-**unID item might be cursed.** Equipping unID gear in the field to use it *now* is the risk vector:
-if it's cursed, it locks. The safe play is to carry unID gear to **town** (or read a **Scroll of
-Identify**) before wearing it — which gives the town-ID loop real teeth: impatience is what gets you
-cursed. *(This requires unID gear to **not** betray cursed quality via its border pre-ID — see [Gear identification](#gear-identification):
-an unidentified item shows a neutral "unidentified" frame, and ID reveals the true border, gray
-included.)*
+- The **spell and the scroll** clear every curse on your person, worn or carried.
+- The **Temple** clears **one item you choose**, for a fee that scales with what the item is worth
+  ([Utilities](TOWN.md#utilities)) — cheap to shed a bad common you got stuck with, dear to claim a Legendary you
+  gambled on and won. That the class slot and the item slot beat the paid service is the point.
 
-**Two sources of the *Cursed status*, one cure.** "Cursed" always means **locked equipment**; the
-item tier is just the version that also carries bad stats:
-1. **Cursed-quality items** lock *themselves* on equip (above).
-2. **Monster curse attacks** (mummies, wraiths — [Status effects & their saves](COMBAT.md#status-effects--their-saves) / [The roster](MOBS.md#the-roster-by-dawnlike-family))
-   apply the **Cursed** status to your *currently-worn* gear, locking it mid-fight — a tactical
-   threat (you can't swap to a resist piece or better weapon until it clears). No stat change; just
-   the lock.
-Both are lifted by the same **Remove Curse**.
+**An unworn cursed item is inert** — no lock, no penalty. It simply can't be equipped safely, and it
+can be cured before you ever put it on.
 
-**Economy.** An **unworn** cursed item is just junk you can sell for scrap (a poor, CHR-adjusted
-price — [The six stats](STATS.md#the-six-stats)); the danger exists only once equipped. Cursed drops at a **low weight** that
-doesn't climb with depth ([Quality roll](#quality-roll-shifts-richer-with-depth)) — a persistent early-and-throughout gamble, not a deep-dungeon
-escalation; richer sources (chests/vaults) roll cursed rarely or never.
+**What the lock actually costs you.** The slot, and the **weapon-set swap** on it
+([Weapon-set swap](#weapon-set-swap--a-primary-and-a-backup-set)) — a per-turn tool every class uses, and the real bite of a curse that
+lands mid-fight. It is *not* the loss of a defensive option: gear carries **no resistances** at all
+in this design ([Damage types](COMBAT.md#damage-types)), so there is no resist piece to be cut off from.
+
+**Two sources, one mechanic.** These differ only in where the flag comes from:
+1. **A cursed drop** carries the flag from generation, hidden until identified or worn.
+2. **A monster curse attack** (mummies, wraiths — [Status effects & their saves](COMBAT.md#status-effects--their-saves) / [The roster](MOBS.md#the-roster-by-dawnlike-family))
+   applies the **same flag** to a piece you are already wearing.
+
+Same lock, same 75%, same cure, same trip to town to undo it.
+
+### The gamble, and why it lands on the good items
+
+Unidentified gear hides **both** its quality and its curse, and the two are revealed by the same
+event: the ID altar, a **Scroll of Identify**, the identified-on-drop roll — **or putting it on**
+([Gear identification](#gear-identification)). Equipping an unknown item is a real choice: use it *now*, or carry it to town and
+know first.
+
+The tension concentrates itself, with no extra machinery. **Identification-on-drop falls as quality
+rises** ([Identification on drop](LOOT.md#identification-on-drop)) — a plain iron sword announces itself, a Unique essentially never
+does — so the **unidentified pool is a far richer slice of the drop stream than the stream itself**:
+at dlvl 43, **31% of unID items are Epic-or-better against 15% of all drops** ([The curse roll](LOOT.md#the-curse-roll)). The item
+you most want to put on right now is the one you know least about.
+
+**Economy.** A cursed item is never junk, because curing it gives you the item. The decision is
+whether the fee is worth the rung ([Utilities](TOWN.md#utilities)) — and at the shallow end it usually is not, which is what
+keeps the choice live rather than automatic.
 
 ---
 
@@ -1193,71 +1342,70 @@ How a dropped item gets its iLvl, quality, family/material, and +stat lines — 
 - The item's **material tier sprite** is then read off the iLvl band ([Material tiers](#material-tiers--cosmetic-sprite-ladders)) — cosmetic only.
 
 ### Quality roll (shifts richer with depth)
-Starting weights (per depth band — deeper = richer; exact numbers → balance pass):
 
-| Band | Common † | Uncommon | Rare | Epic | Legendary | Unique |
-|------|:--------:|:--------:|:----:|:----:|:---------:|:------:|
-| I (dlvl 1–10) | 69 | 25 | 5 | 1 | – | – |
-| II (11–25) | 53.9 | 30 | 13 | 2 | 1 | 0.1 |
-| III (26–40) | 33.8 | 35 | 22 | 7 | 2 | 0.2 |
-| IV (41–50) | 17.7 | 33 | 30 | 14 | 5 | 0.3 |
-| **V** *(no floor — richer sources only, below)* | 8.6 | 26 | 36 | 20 | 9 | 0.4 |
+**The curve itself is [LOOT.md's](LOOT.md#the-quality-roll)** — six weights in `mlvl`, drawn
+proportionally, with Common decaying as everything above it climbs. It is stated in full there and
+deliberately not restated here; what this section owns is what the two axes *mean*, not what they
+resolve to.
 
-> **† Common is the remainder, not a tuned number:** `Common = 100 − (all other tiers)`. That is the
-> whole normalization rule, and it is why every row sums to exactly **100** — these are real
-> percentages, not weights needing normalization at roll time. It also means the table can never drift
-> out of true: **retune any tier and Common absorbs it**, with nothing else to recompute by hand.
-> Common is the filler tier, so being the balance is what it is *for*.
+**Every tier including Unique rolls off that one curve**, so there is no side-channel chance and no
+hand-placement anywhere: quality is a single weighted draw per item. Three consequences are the
+gear-side reading of it:
 
-**Every tier including Unique rolls off this one curve**, so there is no side-channel chance and no
-hand-placement anywhere: quality is a single weighted draw per item. Two consequences the table
-states outright:
-
-- **The top two tiers are depth-gated.** **Legendary** and **Unique** are `–` in band I — they cannot
-  drop in the first ten floors at all. **Unique** then climbs 0.1 → 0.2 → 0.3, so its ceiling is
-  **3× its floor** and even at the bottom of the dungeon it is a fraction of a percent of drops.
-  Legendary tracks the same shape a rung earlier (1 → 2 → 5).
-- **Epic reaches band I**, at weight 1. So the *first* band still has a top-end thrill — it just tops
-  out at Epic rather than at Rare, and the marquee rungs stay something you descend toward.
+- **The top two tiers are depth-gated, not merely rare.** **Legendary** and **Unique** carry weight
+  **exactly zero** in band I — they cannot drop from a floor in the first ten floors at all. A rule
+  enforced by a small probability is not enforced, which is why the gate is a zero rather than a
+  rounding error ([the quality roll](LOOT.md#the-quality-roll)).
+- **Epic reaches band I.** So the *first* band still has a top-end thrill — it just tops out at Epic
+  rather than at Rare, and the marquee rungs stay something you descend toward.
+- **Common never reaches zero.** Even at the bottom it is a fifth of drops, which is what keeps
+  [the overlap rule](#why-it-scales-smoothly) meaningful: the floor keeps producing sellable weight
+  rather than only upgrades.
 
 **The roll is independent each time**, so a run can produce none, one, or several Uniques, and the same
 Unique twice ([Uniques & named items](#uniques--named-items)) — the odds make "several" very unlikely rather than capping it.
-**Cursed** rolls at a small, roughly **flat** chance across all bands
-([Cursed items](#cursed-items-the-quality-tier-below-common)) — the early-and-throughout trap, the one tier that does *not* escalate with depth.
+**The curse is not on this curve at all** ([The curse](#the-curse--a-flag-on-any-item)) — it is a separate flat roll over whatever
+this one produced, so it neither competes with a rung for weight nor escalates with depth.
 
 #### Richer sources — one band deeper, and that is the whole rule
 
-**A "rich" source rolls the band *below* the one you are standing in.** Not a second table, not a
-multiplier — the same five rows, read one line down:
+**A "rich" source rolls the curve as though it sat about a band further down.** Not a second table and
+not a multiplier — the same curve, read further along ([`RICHER_OFFSET`](LOOT.md#richer-sources--chests-and-vaults)):
 
 | Source | Rolls at |
 |--------|----------|
-| Ordinary drops (kills, floor loot) | your **current** band |
-| **Chests · vaults · bosses** ([Drop sources](#drop-sources)) · the **Black Market** ([Uniques are Black-Market-only](TOWN.md#uniques-are-black-market-only)) | **one band deeper** |
+| Ordinary drops (kills, floor loot) | your **current** depth |
+| **Chests · vaults · bosses** ([Drop sources](#drop-sources)) · the **Black Market** ([Uniques are Black-Market-only](TOWN.md#uniques-are-black-market-only)) | **about one band deeper** |
 
-**Band V exists for exactly this** — it is the shift target for band-IV sources and **never a floor's
-own band**, since the descent stops at dlvl 50. That is why its row is labelled *no floor*: nothing
-generates at band V except a rich source at the bottom of the dungeon, which is the richest roll in the
-game and reads as one (8.6% Common, 29.4% Epic-or-better).
+Two things the shift buys that a separate rich-source table would not:
 
-Two things the band shift buys that a separate rich-source table would not:
+- **One dial, one curve, no new numbers.** A vault is *"a floor deeper than you are"* — legible to a
+  player and to whoever tunes it. Retuning the curve automatically retunes every rich source reading it.
+- **It makes chests the early Unique route.** A band-I chest evaluates deep enough to reach the gated
+  rungs, so a chest is the only thing in the first ten floors that can produce a Legendary or a Unique
+  at all ([Uniques & named items](#uniques--named-items)) — the depth gate holds for ordinary drops while a *guarded*
+  source can still pay out. This is the reward structure vaults were always supposed to have.
 
-- **One dial, five rows, no new numbers.** A vault is *"a floor deeper than you are"* — legible to a
-  player and to whoever tunes it. Retuning a band automatically retunes every rich source that shifts
-  into it.
-- **It makes chests the early Unique route.** A band-I chest rolls **band II**, so a chest is the only
-  thing in the first ten floors that can produce a Legendary or a Unique at all
-  ([Uniques & named items](#uniques--named-items)) — the depth gate holds for ordinary drops while a *guarded* source can still
-  pay out. This is the reward structure vaults were always supposed to have.
+> **The tail past the last floor is what "band V" always meant.** A band-IV rich source shifts into a
+> stretch of the curve **no floor ever occupies**, since the descent stops at dlvl 50 — the richest
+> roll in the game, and the reason a late-run vault or Black Market visit is worth banking for. That
+> only works because the quality roll reads an **uncapped** depth index: `iLvl` still caps at 30, so
+> the last seven floors stop raising item *power* exactly as they stop raising character level
+> ([Item Level](#item-level-ilvl)), but *quality* keeps shifting. Capping both is a live bug rather
+> than a hypothetical — it made a dlvl-50 vault roll precisely what the floor beside it rolled.
 
 ### Stat budget — two dials, multiplied
 - **iLvl → power budget:** `B(iLvl) = BASE + K·iLvl` — *linear, so smooth* (e.g. BASE 10, K 5).
 - **Quality → multiplier + line count:** higher quality applies a `>1` multiplier and adds more
-  **+stat lines** (cursed: `<1` and *negative* lines). The **primary value** (weapon attack /
-  armor's Armor) takes the bulk; each **+stat line** adds **+N to a stat**, its magnitude scaling
+  **+stat lines**. The **primary value** (weapon attack /
+  armor's Armor) takes the bulk; each **+stat line** adds **+N to a stat** — **+8 to +30 at depth**,
+  by quality ([The quality ladder](#the-quality-ladder)) — its magnitude scaling
   with the budget — so deep gear gives *bigger* bonuses, not just *more* of them.
 - **Armor value** is set by the piece's **family** ([Armor system](#armor-system--the-two-path-defense)) × **quality** × **iLvl**; the family's
   budget lean decides how much of the budget goes to armor vs +stat lines.
+- **The curse is a third dial, and it sits outside these two** ([The curse](#the-curse--a-flag-on-any-item)): it multiplies
+  everything the first two produced by `0.75` † while it holds, and stops multiplying when cured. It
+  changes what an item *delivers*, never what it *is*.
 
 ### Drop sources
 - **Monster kills:** drop chance scaled by the foe's depth/tier; tougher/deeper = more & better.
@@ -1319,13 +1467,17 @@ appearance-class, per save** — that track lives in [Identification of consumab
   (the one field option; uncommon, so town stays the primary path — 
   [Scrolls](CONSUMABLES.md#scrolls-scroll--44-variants-43-in-the-appearance-pool)). **No quaff/use-ID for gear** (that's the consumables track). Gear is unique per roll, so
   there's no type-learning; each item is its own ID.
+- **Wearing it identifies it.** Equipping an unidentified piece reveals the whole item — quality,
+  stats, and whether it is cursed — and is the third ID path. It is the only one that carries risk,
+  and that is what makes it a decision rather than a free action ([The curse](#the-curse--a-flag-on-any-item)).
 - **Pre-ID display:** an unidentified item shows a **neutral "unidentified" frame** — **not** its
-  true quality border — so a **cursed** item can't be spotted before it's worn ([Cursed items](#cursed-items-the-quality-tier-below-common)). Identification
-  reveals the real border (gray→yellow) and the item's stats.
+  true quality border — so neither its rung nor its **curse** can be read before it is worn.
+  Identification reveals the real border (white→yellow), the item's stats, and the curse if it
+  carries one.
 
 **Design intent:** gear stays a clean town-ID loop that pulls you back via the **Waystone**
-([Descent structure](PROGRESSION.md#descent-structure)); the curse gamble ([Cursed items](#cursed-items-the-quality-tier-below-common)) gives that loop teeth — wear unID gear
-in the field and it *might* lock.
+([Descent structure](PROGRESSION.md#descent-structure)); the curse gamble ([The curse](#the-curse--a-flag-on-any-item)) gives that loop teeth — wear unID gear
+in the field and one time in seven it costs you the slot until you can pay to undo it.
 
 ---
 
