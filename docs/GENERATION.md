@@ -32,7 +32,7 @@
 | The town's assembly algorithm and its invariants | What the town *is* — the shops, services and street plan, [Access & layout](TOWN.md#access--layout) |
 
 **Clean-room.** The algorithm below is our own, derived from how Moria *plays*, not from its GPL source
-([Licensing & IP](PLAN.md#licensing--ip-hard-constraints)).
+([Licensing & IP](LICENSING.md)).
 
 ---
 

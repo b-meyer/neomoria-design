@@ -374,7 +374,7 @@ const add = (title, body) => SECTIONS.push({ title, id: slug(title), body });
       ${w.purchases.toFixed(1)} deep Epic purchases.`))(EC.dumpStatWatch(43))
     + table(['Clock', 'Value'],
       [['Hunger — turns per ration', EC.EC.HUNGER_TURNS_PER_RATION],
-       ['Darkness', `Perception −${EC.EC.DARK_PERCEP_PENALTY}, accuracy −${EC.EC.DARK_ACC_PENALTY}`]],
+       ['Darkness', `accuracy −${EC.EC.DARK_ACC_PENALTY} — vision only; Perception is untouched`]],
       'The clocks — Hardcore and Graybeard only')
     + table(['Light source', 'Radius cap', 'Turns at cap', 'Turns at radius 4', 'Stealth cost at cap'],
       Object.keys(EC.EC.LIGHT).map((s) => {

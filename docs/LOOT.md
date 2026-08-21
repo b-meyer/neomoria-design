@@ -372,7 +372,7 @@ the score.
   *for your class* rather than on the family ([the split](EQUIPMENT.md#the-defencestat-line-split)).
 - **Prices**, which are [TOWN.md's](TOWN.md) — an item's gold value is a function of `iLvl` and quality
   and belongs with the buy/sell spread rather than here.
-- **The 43 Unique designs' own numbers** ([Uniques & named items](EQUIPMENT.md#uniques--named-items)); they are
+- **The 47 Unique designs' own numbers** ([Uniques & named items](EQUIPMENT.md#uniques--named-items)); they are
   hand-designed by definition and only their *drop weight* is set here.
 
 ## References

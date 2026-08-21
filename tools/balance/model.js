@@ -42,13 +42,31 @@
  * durability moved into the CON column of RACE_GROWTH, which is one race mechanism instead of two and
  * still scales, because the CON term it feeds now carries all of Health's growth.
  */
+/**
+ * INFRAVISION IS A FLAT TILE BONUS, AND IT WAS A MULTIPLIER UNTIL THE ARITHMETIC KILLED THAT.
+ *
+ * As x1.0/x1.1/x1.2/x1.3 on a light source's radius it bought, in whole tiles actually lit:
+ *
+ *     source   base   x1.0  x1.1  x1.2  x1.3
+ *     torch       4      0     0     0     1
+ *     lantern5    8      0     0     1     2
+ *     lamp        9      0     0     1     2
+ *
+ * x1.1 is worth ZERO on every source in the game, so the Elf's and the Orc's infravision did not
+ * exist; the Halfling's did nothing on a torch; and the Dwarf's paid 1/1/1/2/2/2 with no pattern a
+ * player could learn. A multiplier over a 4..9 integer range cannot help but do this.
+ *
+ * Flat +N costs no new numbers — N IS the old "sight in true darkness" column — and it MERGES the two
+ * halves that used to sit under one name: unlit sight is just 0 + N, so the darkness floor falls out
+ * of the bonus instead of being a second rule beside it.
+ */
 const RACES = {
   //          STR DEX CON INT WIS CHR   stealth percep
-  human:    { str:  0, dex:  0, con:  0, int:  0, wis:  0, chr:  0, stealth:  0, percep:  0, xpBonus: 0.10 },
-  elf:      { str: -5, dex: +2, con: -3, int: +5, wis: +1, chr:  0, stealth: +1, percep: +2, xpBonus: 0 },
-  halfling: { str: -5, dex: +5, con: -3, int:  0, wis: -2, chr: +5, stealth: +3, percep:  0, xpBonus: 0 },
-  dwarf:    { str: +3, dex: -2, con: +2, int: -3, wis: +2, chr: -2, stealth: -2, percep: +1, xpBonus: 0 },
-  orc:      { str: +5, dex:  0, con: +2, int: -4, wis:  0, chr: -3, stealth: -1, percep: -2, xpBonus: 0 },
+  human:    { str:  0, dex:  0, con:  0, int:  0, wis:  0, chr:  0, stealth:  0, percep:  0, xpBonus: 0.10, infra: 0 },
+  elf:      { str: -5, dex: +2, con: -3, int: +5, wis: +1, chr:  0, stealth: +1, percep: +2, xpBonus: 0, infra: 1 },
+  halfling: { str: -5, dex: +5, con: -3, int:  0, wis: -2, chr: +5, stealth: +3, percep:  0, xpBonus: 0, infra: 2 },
+  dwarf:    { str: +3, dex: -2, con: +2, int: -3, wis: +2, chr: -2, stealth: -2, percep: +1, xpBonus: 0, infra: 3 },
+  orc:      { str: +5, dex:  0, con: +2, int: -4, wis:  0, chr: -3, stealth: -1, percep: -2, xpBonus: 0, infra: 1 },
 };
 
 

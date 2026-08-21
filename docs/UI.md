@@ -2,7 +2,7 @@
 
 The authority for what the player **sees and touches**: input model, the combat control cluster,
 HUD and screens, display modes, onboarding, and accessibility. It consolidates the UI/UX decisions
-that inform [Quality-of-life features](PLAN.md#quality-of-life-features)/[Technology](PLAN.md#technology) and the topic docs, and owns the HUD layout, the button model,
+that inform [The quality-of-life set](#the-quality-of-life-set--what-separates-this-from-a-port)/[Technology](TECH.md) and the topic docs, and owns the HUD layout, the button model,
 facing/aim, consumable use, and the map — each cross-referencing its mechanical authority.
 
 > **Status:** The core UI model — the **10-button two-thumb layout**
@@ -12,7 +12,7 @@ facing/aim, consumable use, and the map — each cross-referencing its mechanica
 > only small tuning sub-questions remain ([Open UI sub-questions](#open-ui-sub-questions-tuning)).
 > The *engineering* side of presentation (rendering model, the sim/render separation that makes the
 > ASCII toggle possible) lives in [TECH.md](TECH.md); the *art* side (DawnLike-derived sprites) in
-> [Art & tileset](PLAN.md#art--tileset).
+> [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only).
 
 ---
 
@@ -32,6 +32,46 @@ facing/aim, consumable use, and the map — each cross-referencing its mechanica
   costs a glance. That is the intended difficulty of the purist presentation, not a defect, and it is
   bounded by one rule: **whatever tile mode shows at a glance, both modes must show on examine**
   ([Examine](#examine--one-screen-both-modes)). A fact obtainable in neither, or in only one, is still a bug.
+
+---
+
+## The quality-of-life set — what separates this from a port
+
+The differentiators from a straight port of a 1988 game, and the reason "respect the player"
+([VISION.md](VISION.md#vision)) is a pillar rather than a nicety. Each line names the section that owns
+it; this is the index, not a second statement of any of them.
+
+- **Touch-first input** — tap to move and inspect (attacks are armed first), long-press context, swipe or
+  an on-screen d-pad; keyboard/mouse/gamepad supported where present but never assumed
+  → [Input model](#input-model).
+- **Smart autopilot** — auto-explore, auto-rest, filtered auto-pickup, corridor-run,
+  travel-to-known-location, and "disturb on monster" interrupts. On a phone, fewer taps is a core design
+  pressure, not just convenience → [Input model](#input-model).
+- **Run command** — Umoria auto-travel as a touch-load reducer; still **1 tile = 1 turn**, but each
+  sprint **costs Stamina** ([Resources](STATS.md#resources--three-first-class-pools)) → [Input model](#input-model).
+- **Readable, thumb-reachable UI** — persistent HUD, large touch targets, press-and-hold inspection,
+  inventory with item comparison, searchable message log → [Layout](#layout), [HUD & screens](#hud--screens).
+- **Two-thumb, 10-button layout** — a left-thumb cluster of six (five bindable slots plus basic attack,
+  where a slot may hold the weapon swap or an ability **group**) and a right-thumb 4-way d-pad with a
+  run-mode toggle; **bump-to-attack** for adjacent foes; directional abilities aim on use
+  → [The combat control cluster](#the-combat-control-cluster).
+- **Onboarding** — in-game tutorial, contextual help, clear ability and status descriptions. Umoria's
+  opacity is attacked directly → [Onboarding](#onboarding).
+- **Convenience** — monster and item recall, stack management, and a cooldown **town-recall Waystone**
+  (no recall scrolls to stock). No separate map screen and no consumable hotbar: **zoom-out is the map**
+  and **consumables are used from the inventory menu** → [HUD & screens](#hud--screens).
+- **Accessibility** — scalable UI, colorblind-friendly palettes with secondary cues, the classic-glyph
+  toggle, screen-reader-friendly text, reduced motion, and **audio-optional play** (fully playable muted)
+  → [Accessibility](#accessibility).
+- **Save ergonomics** — one **checkpoint per character**, written on level entry; death overwrites it
+  immediately. Cloud-friendly format, plus seed sharing for reproducible runs and daily challenges.
+  Semantics → [Descent structure](PROGRESSION.md#descent-structure); storage →
+  [Persistence & save format](TECH.md#persistence--save-format).
+
+**Three difficulty modes** — Casual, Hardcore and Graybeard — are part of this set but are **rules**, not
+presentation, so they are owned by
+[Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard). Only Graybeard's render
+lock reaches this doc, at [Display modes](#display-modes--tile--classic-glyph).
 
 ---
 
@@ -233,7 +273,7 @@ The on-screen combat cluster is the **left-thumb** group of **6 buttons**: **5 b
   move the shop screen already makes, taking its stock from a `ShopDef` rather than existing six times.
   - **Casual death is not a run end and gets no run-end screen.** With permadeath off, a death
     resolves the checkpoint to *back in town* with the dive's loot dropped and the character kept
-    ([Quality-of-life features](PLAN.md#quality-of-life-features)) — a setback, handled as the town transition plus a
+    ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard)) — a setback, handled as the town transition plus a
     highlighted log line. Showing a run-end summary there would report the run as over when it isn't.
 - **Container screen** — the two-pane transfer view for any container: a dungeon chest, and the
   **town stash**, which is a persistent container and not a screen of its own ([TOWN.md](TOWN.md)).
@@ -273,12 +313,23 @@ neither is mistaken for the other.
   **Toggle it anytime from the menu** — mid-run is fine, it just redraws the same grid.
 - **Visual-only.** Gameplay is identical in both modes (same sim, RNG, outcomes, information). The
   architecture that guarantees this is [Architecture](TECH.md#architecture); the glyph data (case = rank,
-  color-disambiguated) is [Glyph bindings](MOBS.md#glyph-bindings-the-ascii-half); the art policy is [Art & tileset](PLAN.md#art--tileset).
-- **Graybeard locks it on.** The Graybeard difficulty ([Quality-of-life features](PLAN.md#quality-of-life-features)) is Hardcore + the
-  classic-glyph presentation locked for the run — no toggle back. The ASCII renderer (and Graybeard
-  with it) is a **secondary-priority goal** — a scope-reduction lever, deferrable if the schedule
-  needs it ([Art & tileset](PLAN.md#art--tileset)) — but the dual tile+glyph data is authored from day one so it can
-  slip without rework.
+  color-disambiguated) is [Glyph bindings](MOBS.md#glyph-bindings-the-ascii-half); the art policy is
+  [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only).
+- **Graybeard locks it on.** The Graybeard difficulty
+  ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard)) is Hardcore + the
+  classic-glyph presentation locked for the run — no toggle back. The toggle (and Graybeard
+  with it) is a **secondary-priority goal** — an explicit scope-reduction lever, deferrable if the
+  schedule needs it ([Phase 3](PLAN.md#phase-3--scale-out-and-ship)) — but the dual tile+glyph data is
+  authored from day one so it can slip without rework.
+- **It is a second *atlas*, not a second renderer** — which is what keeps it a cheap lever to hold open
+  rather than a feature to cut. `glyphbake.js` already renders printable ASCII into **94 16×16 tiles** off
+  DawnLike's own `SDS_8x8` face ([the pack step](DAWNLIKE.md#the-pack-step--six-sheets-and-an-index)), so
+  the toggle picks which tile an entity draws: no font, no text layout, no parallel draw path. **The
+  bindings are done too**, across all four content domains — creatures
+  ([MOBS.md](MOBS.md#glyph-bindings-the-ascii-half)), terrain
+  ([DUNGEON.md](DUNGEON.md#glyph-bindings-the-ascii-half)) and items, gear, consumables and the player
+  ([EQUIPMENT.md](EQUIPMENT.md#glyph-bindings-the-ascii-half)) — with no mark claimed twice, which
+  `tools/check-glyphs.js` enforces. What is left is the toggle and the atlas switch.
 - **Pinch-zoom gesture.** Continuous float during the pinch, **snaps to the nearest integer scale on
   release** (crisp at rest). The rendering model is [Rendering & camera](TECH.md#rendering--camera); this is the control.
 - **Zoom-out doubles as the map.** Pinching *out* gives a level-overview view (FOV/fog-bounded) that
@@ -294,7 +345,7 @@ neither is mistaken for the other.
 - In-game **tutorial**, contextual help, and clear ability/status descriptions. Umoria's biggest
   barrier is opacity — attack it directly.
 - **The tutorial overlay is deferred**, and deferred rather than dropped: opacity is a stated pillar
-  ([Quality-of-life features](PLAN.md#quality-of-life-features)) and the ability/status descriptions that carry most of the
+  ([The quality-of-life set](#the-quality-of-life-set--what-separates-this-from-a-port)) and the ability/status descriptions that carry most of the
   load are per-content text, not a screen. It is the one screen with no art bound to it, so nothing in
   the interface pass waits on it. Clear descriptions ship regardless of whether the overlay does.
 
@@ -308,7 +359,7 @@ neither is mistaken for the other.
 - **Screen-reader-friendly text** where feasible; **reduced-motion** option — which needs no treatment
   of its own, because the [examine screen](#examine--one-screen-both-modes) is static and already carries every
   status a `fx/hex-*` animates ([How a status reads in classic-glyph mode](COMBAT.md#how-a-status-reads-in-classic-glyph-mode--the-examine-screen)).
-- **Audio-optional play** — the game is **fully playable muted**; sound is polish (Phase 5).
+- **Audio-optional play** — the game is **fully playable muted**; sound is polish ([Phase 3b](PLAN.md#phase-3--scale-out-and-ship)).
 
 ---
 
@@ -507,14 +558,17 @@ two Phase-0 measurements:
 - **Diagonal AoE aim — decided: parked.** 4-direction AoE is **accepted** — directional AoE
   (cone / line / cleave) aims in the **four cardinal directions** via the d-pad arrows. Diagonal aim
   (a tap-a-tile aim or an 8-way gesture) is a **possible later enhancement**, not required.
-- **Run-toggle feel** — whether it persists across level transitions and auto-disables on disturb.
+- **Run-toggle feel — decided.** Run **does not persist across a level transition** (a new floor is an
+  unknown floor, and arriving already running is how you walk into the first thing on it) and **does
+  auto-disable on disturb** — anything that would interrupt corridor-run stops the toggle too, so there
+  is one rule for "something happened" rather than two.
 - **Pinch zoom-out clamp** — the lower bound that makes zoom-out a usable map, measured in Phase 0
   ([Rendering & camera](TECH.md#rendering--camera)).
 
 ---
 
 ## References
-- [Art & tileset](PLAN.md#art--tileset) (art policy) / [Quality-of-life features](PLAN.md#quality-of-life-features) (QOL, difficulty modes) — the project-level source
+- [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only) (art policy) / [The quality-of-life set](#the-quality-of-life-set--what-separates-this-from-a-port) (QOL, difficulty modes) — the project-level source
 - [TECH.md](TECH.md) — rendering model, sim/render separation, platform constraints
 - [Targeting, range & line of sight](COMBAT.md#targeting-range--line-of-sight)/[Bump-to-attack](COMBAT.md#bump-to-attack--moving-into-a-monster-attacks-it) · [Weapon-set swap](EQUIPMENT.md#weapon-set-swap--a-primary-and-a-backup-set) · [Resources](STATS.md#resources--three-first-class-pools)/[Turn economy](STATS.md#turn-economy--1-action--1-turn) ·
   [ABILITIES.md](ABILITIES.md) · [Item power](EQUIPMENT.md#item-power--quality--item-level) · [TOWN.md](TOWN.md) ·

@@ -84,7 +84,13 @@ const EC = {
     lamp:     { cap: 9, eff: Infinity },      // the Unique: the fuel clock stops, the noise does not
   },
   FUEL_UNITS: 2400,                            // a full tank; turns = FUEL_UNITS · eff / radius
-  DARK_PERCEP_PENALTY: 6, DARK_ACC_PENALTY: 4,
+  // DARKNESS DOES NOT TOUCH PERCEPTION, and the deleted constant is why the rule needs saying.
+  // DARK_PERCEP_PENALTY was 6 against a SENSE_BASE of 6 — wired up it would have taken a Warrior to
+  // ZERO tiles of sense in the dark, contradicting STATS.md's "a sense radius … needs no light" and
+  // CLAUDE.md's "a dark character is informed, not blind". It was never consumed, only printed, which
+  // is the only reason it survived. Swinging at what you cannot SEE is still worse: that is the
+  // accuracy term, and vision is the thing darkness takes.
+  DARK_ACC_PENALTY: 4,
 
   // Consumable magnitudes, as fractions of the relevant pool
   POTION_HEAL: { minor: 0.25, standard: 0.45, greater: 0.70, full: 1.0 },
@@ -112,6 +118,20 @@ const litRadius = (source, want = Infinity) => {
  * Turns of fuel at a chosen radius. Brighter burns faster, and a better source stretches the same
  * fuel further — which is what makes an upgrade an upgrade even for a build that runs it dimmed.
  */
+/**
+ * WHAT YOU SEE = the radius the source is running, PLUS your race's flat infravision.
+ *
+ * Infravision is RECEIVER-side and light noise is EMITTER-side, which is why this is not the number
+ * stealthOf() reads: a Dwarf's torch throws exactly as many photons as anyone else's, it is the Dwarf
+ * that reads them further. So infravision is sight you are not charged Stealth for — bounded at +3,
+ * gear-unreachable, and one of the few axes race owns outright.
+ *
+ * With no light at all this returns the race's infravision alone, which IS the old "sight in true
+ * darkness" column. That is the merge: one number, and the Hardcore fuel-out floor falls out of it.
+ */
+const sightRadius = (source, want, infra = 0) =>
+  (source == null ? 0 : litRadius(source, want)) + infra;
+
 const burnTurns = (source, radius = litRadius(source)) =>
   EC.LIGHT[source].eff === Infinity ? Infinity
     : Math.round(EC.FUEL_UNITS * EC.LIGHT[source].eff / litRadius(source, radius));
@@ -140,7 +160,7 @@ function descentIncome(maxDepth, chr) {
  * THE DUMP-STAT WATCH LIVES HERE, not in the reporters, because it had TWO implementations and they
  * disagreed: reports.js scored CHR 8 → 17 and page.js scored CHR 12 → 26 while hard-coding a
  * conclusion ("nearly twelve deep Epic purchases") that it never computed. The docs then cited both —
- * TOWN.md carried one figure and PLAN.md/STATS.md the other. One exported function is the fix.
+ * TOWN.md carried one figure and STATS.md the other. One exported function is the fix.
  *
  * THE ENDPOINTS ARE BOTH INSIDE THE 9..26 CREATION BAND and race-neutral. CHR 8 was not reachable
  * without a race penalty, which made the old low end incoherent against the band it was sampling.
@@ -157,5 +177,5 @@ function dumpStatWatch(maxDepth = 43) {
   };
 }
 
-module.exports = { EC, itemValue, buyMult, sellMult, buyPrice, sellPrice, startingGold, litRadius, burnTurns,
+module.exports = { EC, itemValue, buyMult, sellMult, buyPrice, sellPrice, startingGold, litRadius, sightRadius, burnTurns,
   uncurseFee, forgeFee, descentIncome, CHR_DUMP, CHR_INVEST, dumpStatWatch };

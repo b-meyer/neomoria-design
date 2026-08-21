@@ -463,7 +463,7 @@ the working set stays **bounded for mobile** ([Mobile-web platform constraints](
 everything** (generator mode + tilesets + decor + roster).
 
 > **Clean-room, not a port.** The algorithm is our own, derived from how Moria *plays*, not from
-> its GPL source ([Licensing & IP](PLAN.md#licensing--ip-hard-constraints)) — "the classic Moria feel," original code.
+> its GPL source ([Licensing & IP](LICENSING.md)) — "the classic Moria feel," original code.
 
 ### The generation pipeline (per floor)
 
@@ -594,7 +594,7 @@ A floor's **layout draws from the run's live RNG stream** (seeded once; advanced
 [Architecture](TECH.md#architecture)), **not** a pure function of depth. So the two locked properties coexist:
 **revisiting** a floor yields a *new* layout (the stream has moved on), yet a **shared seed played
 with the same command stream reproduces every floor** — exactly what **seed sharing / daily
-challenges** need ([Quality-of-life features](PLAN.md#quality-of-life-features), [Architecture](TECH.md#architecture)). The save stores only depth +
+challenges** need ([The quality-of-life set](UI.md#the-quality-of-life-set--what-separates-this-from-a-port), [Architecture](TECH.md#architecture)). The save stores only depth +
 character, never a layout ([Persistence & save format](TECH.md#persistence--save-format)).
 
 A floor's **biome** is the other half of that, and it goes the other way: it is a pure function of the seed
@@ -639,7 +639,7 @@ fill — are one table in [The biome parameter table](GENERATION.md#the-biome-pa
 ## Glyph bindings (the ASCII half)
 
 The terrain companion to the creature table in [MOBS.md](MOBS.md#glyph-bindings-the-ascii-half), for the
-optional **classic-glyph mode** ([Art & tileset](PLAN.md#art--tileset)). The alphabet is real art:
+optional **classic-glyph mode** ([Display modes](UI.md#display-modes--tile--classic-glyph)). The alphabet is real art:
 `glyphbake.js` bakes printable ASCII into 94 16×16 tiles off DawnLike's own `SDS_8x8` face
 ([glyphbake.js](DAWNLIKE.md#the-pack-step--six-sheets-and-an-index)), so a glyph binding
 resolves to a tile exactly as a sprite binding does. Colors are **DawnBringer 16**, the same palette the
@@ -693,9 +693,9 @@ is why it is fifteen rows rather than 208:**
 >
 > **`&` is shared with containers, and that turned out to be the right answer.** The fixtures have no
 > Umoria glyph — Moria has no altars, fountains or thrones — and nearly every punctuation mark is spoken
-> for by the item vocabulary. This row was originally flagged as a reservation the items pass would have to
-> negotiate; it did, and the two **merged** rather than competing: `&` is Angband's chest glyph, and a
-> chest and a fountain are both *an immovable thing you use by standing on it*. One category, not two. So
+> for by the item vocabulary. The fixtures and the containers **merge** rather than compete: `&` is
+> Angband's chest glyph, and a chest and a fountain are both *an immovable thing you use by standing on
+> it*. One category, not two. So
 > `&` covers `container/*` as well ([item glyphs](EQUIPMENT.md#glyph-bindings-the-ascii-half)), and the
 > constraint is closed.
 
@@ -714,7 +714,9 @@ The system above fixes *shape*; these are the numbers and the perf validation, n
 paper. Each now has a **provisional starting value** in
 [GENERATION.md](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide) so the generator can be
 built and measured — this list stays the authority on what is still *open*:
-- **Sizes:** the `base` / `growth` / `CAP` floor-size dials (Phase-0-measured, [Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
+- **Sizes:** the `base` / `growth` / `CAP` floor-size dials, measured in two halves — Phase 0 sets the
+  **tile budget** a floor is sized under, [1a](PLAN.md#1a--the-floor) measures what **generating** one
+  that size costs ([Performance](TECH.md#performance)/[Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)).
 - **Frequencies:** vault rate, special-shape mix, **sub-biome stair** rate, rubble density, lit/dark
   ratio per biome, secret- and locked-door rates, **locked-chest rate**, **stair counts**, trap-door
   rate. The locked rates and the **key drop rate** ([Keys](CONSUMABLES.md#keys-key)) have to be tuned as one

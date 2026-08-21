@@ -1,10 +1,13 @@
 # Neomoria — Technical Architecture
 
 The engineering authority for Neomoria: engine, language, architecture, rendering, the mobile-web
-platform constraints, persistence, deployment, and the make-or-break viability gate. Extracted from
-[Technology](PLAN.md#technology)/[Deployment targets](PLAN.md#deployment-targets) (and the architecture half of [Art & tileset](PLAN.md#art--tileset)) and consolidated with the technical
-notes that were scattered across the topic docs. **[PLAN.md](PLAN.md) is still the entry point**;
-this doc owns the *how it's built* layer.
+platform constraints, persistence, deployment, and the make-or-break viability gate. It owns the
+*how it's built* layer — including the architecture half of the
+[classic-glyph toggle](UI.md#display-modes--tile--classic-glyph), which is a sim/render separation
+question rather than an art or UI one. What gets built in which order is
+[PLAN.md](PLAN.md); what the player sees and touches is [UI.md](UI.md); **how Godot itself is used —
+the pinned version, the API surface, the project settings, the export preset and the idioms — is
+[GODOT.md](GODOT.md)**, and this doc stays engine-agnostic wherever it can.
 
 > **Status:** Design phase — **no code yet.** Everything here is *pre-build intent*: the decisions
 > we're committing to before Phase 0, not descriptions of shipped systems. The one technical fact
@@ -18,7 +21,8 @@ this doc owns the *how it's built* layer.
 
 ### Engine — Godot 4.x
 - Free, **MIT-licensed** engine → no license friction, and its permissive license aligns with ours
-  ([Licensing & IP](PLAN.md#licensing--ip-hard-constraints)).
+  ([Licensing & IP](LICENSING.md)). **The version is pinned, not "4.x"** — which release, and the rule
+  for moving off it, are [GODOT.md](GODOT.md#the-version--godot-47x)'s.
 - **HTML5/WebAssembly export** is the target that matters most; desktop export
   (Windows/macOS/Linux) comes free from the same project if we keep it.
 - Good 2D tooling (TileMap, TileSet, atlases) for a tile-based roguelike.
@@ -29,11 +33,16 @@ this doc owns the *how it's built* layer.
   **before** we commit further ([Phase 0 viability gate & open technical questions](#phase-0-viability-gate--open-technical-questions)). If it can't, revisit the engine rather than the target.
 
 ### Language
-- **GDScript** as the primary language for gameplay/UI — fastest iteration, best Web-export
-  compatibility, no native-compile step.
-- Reserve **C#** or **GDExtension (C++)** only if a hot path (e.g. dungeon gen at scale) demands
-  it. Note: C# Web export support is more constrained than GDScript — validate before committing
-  any C# to the critical path.
+- **GDScript** for everything — gameplay, UI, and the editor-side tools. Fastest iteration, no
+  native-compile step, and the only language the web target supports at all.
+- **C# is not available, and this is not a preference.** Godot 4 cannot export C# to the web; .NET and
+  the engine both require the WebAssembly main module. The web build **is** the product
+  ([Deployment & CI](#deployment--ci)), so C# is off the table for every path — including one that would
+  run only on desktop, which would fork the codebase along the seam
+  [VISION.md](VISION.md#vision) forbids.
+- Reserve **GDExtension (C++/Rust)** for a hot path that measurement proves needs it, and only after the
+  cheaper steps ([GODOT.md](GODOT.md#language--gdscript-and-the-escape-hatch-is-not-c)). On web it needs
+  `Extension Support` enabled and a thread-mode-matched build, so it is not a drop-in.
 
 ---
 
@@ -58,16 +67,16 @@ swapped after the viability gate, so they sit above the Godot/mobile specifics.
   ([tile](EQUIPMENT.md#sprite-role-map--every-slots-art) / [glyph](EQUIPMENT.md#glyph-bindings-the-ascii-half)),
   which also covers the player. Creatures own the 52 letters and symbols went to terrain and items, so the
   only mark shared between domains is `&` — containers and interactive fixtures, deliberately merged.
-  > **The glyph half is baked as tiles, which is what makes "Phase 5 renderer" an overstatement.**
+  > **The glyph half is baked as tiles, which is what makes "a Phase 3 renderer" an overstatement.**
   > `glyphbake.js` renders printable ASCII into 94 16×16 indexed tiles from DawnLike's `SDS_8x8` face
   > ([glyphbake.js](DAWNLIKE.md#the-pack-step--six-sheets-and-an-index)). A glyph is therefore
   > a **tile reference like any other**, so the toggle swaps which atlas an entity draws from — there is
   > no font resource, no glyph metrics, no text layout and no second draw path to build. Colour is a
   > runtime tint over white ink, so the palette half of the scheme costs no art either. What is left for
-  > Phase 5 is the toggle and the atlas switch, not a renderer.
+  > Phase 3b is the toggle and the atlas switch, not a renderer.
 - **Presentation layer** (tiles, HUD, audio) subscribes to sim events and is **swappable** between
   tile mode and classic-glyph mode. Because the render mode can't affect outcomes, ASCII is
-  **visual-only** — the gameplay-parity guarantee ([Art & tileset](PLAN.md#art--tileset), [Display modes](UI.md#display-modes--tile--classic-glyph)) is an
+  **visual-only** — the gameplay-parity guarantee ([Display modes](UI.md#display-modes--tile--classic-glyph)) is an
   architectural consequence of this separation, not a feature bolted on. What the separation
   guarantees is that every fact is **obtainable** in both modes, not that it is equally *glanceable*:
   a tile can carry an overlay a glyph cell has no room for, and the examine screen is the floor under
@@ -219,8 +228,10 @@ These all stem from one fact: **we ship to a phone browser.** Respect them throu
   manifest locks orientation to landscape.**
 - **WASM memory.** Mobile browsers cap WebAssembly memory harder than desktop — keep the working set
   small; this bounds level size, texture memory, and how much we can precompute.
-- **Threading.** Web-export threads need **COOP/COEP** headers and aren't reliable on all mobile
-  browsers — keep a **single-threaded fallback path**.
+- **Single-threaded.** Web-export threads need **COOP/COEP** headers on every response and aren't
+  reliable on all mobile browsers, so the web build ships single-threaded — the configuration, not a
+  fallback ([GODOT.md](GODOT.md#web-export-the-pwa-and-the-host)). That is also what keeps *any* static
+  host and the embeddable iframe viable.
 - **Download-size budget.** Mobile data + WASM startup cost make size critical — aggressive asset
   atlasing, compression, and a small initial payload. (16×16 + fixed palette helps here, [Rendering & camera](#rendering--camera).)
 - **Performance headroom.** Phones are the weakest devices we target — see [Deployment & CI](#deployment--ci).
@@ -251,7 +262,10 @@ section owns only *how it's stored.*
   identifies the biome ([Saves, checkpoints & death](PROGRESSION.md#saves-checkpoints--death)).
 - **Cloud-friendly format.** Keep the save small and portable so it can sync/back up later.
 - **Seed sharing / reproducibility.** The deterministic sim ([Architecture](#architecture)) means a seed + command stream
-  reproduces a run — enables seed sharing and daily challenges ([Quality-of-life features](PLAN.md#quality-of-life-features)).
+  reproduces a run — enables seed sharing and daily challenges ([The quality-of-life set](UI.md#the-quality-of-life-set--what-separates-this-from-a-port)).
+  **The generator is ours, not the engine's:** Godot's `RandomNumberGenerator` is documented as not
+  reproducible across engine versions, so a shared seed would break on an engine upgrade
+  ([GODOT.md](GODOT.md#determinism--the-engines-rng-is-disqualified)).
 - **Background = pause only (decided).** On backgrounding, **freeze/pause the live session in
   memory** while the process stays alive. It is **not** a resumable save: a killed or relaunched
   process **always** cold-starts at character select and **regenerates** the current-depth level
@@ -284,16 +298,16 @@ phone at a steady frame rate**:
 
 - The **web build is the product**; desktop is a bonus export off the same project.
 - **CI builds the web target on every tag and auto-deploys** it to a static host for **phone**
-  playtesting (a Phase 0 deliverable, [Phase 0 viability gate & open technical questions](#phase-0-viability-gate--open-technical-questions) / [Roadmap](PLAN.md#roadmap-phased)).
+  playtesting (a Phase 0 deliverable, [Phase 0 viability gate & open technical questions](#phase-0-viability-gate--open-technical-questions) / [Phase 0](PLAN.md#phase-0--viability-gate--sim-skeleton)).
 - **Desktop drop criterion:** desktop is dropped the moment it forces input, layout, or
-  engine code that **diverges from the mobile-web path** ([Vision](PLAN.md#vision)). Desktop must never
+  engine code that **diverges from the mobile-web path** ([Vision](VISION.md#vision)). Desktop must never
   dictate a choice that hurts mobile web.
 
 ---
 
 ## Dependencies & tooling licensing
 
-The engineering-facing slice of the IP policy — the full constraints live in [Licensing & IP](PLAN.md#licensing--ip-hard-constraints).
+The engineering-facing slice of the IP policy — the full constraints live in [Licensing & IP](LICENSING.md).
 - **Vet every Godot addon/library for a permissive license** before use — no GPL/CC-BY-SA anywhere
   in the shipped product.
 - **Fonts:** SIL **OFL** or similarly permissive only. The ASCII mode's font source is already in hand:
@@ -304,50 +318,39 @@ The engineering-facing slice of the IP policy — the full constraints live in [
   font resource, not a code change.
 - **Tileset:** DawnLike is **CC-BY 4.0** — bundled, not relicensed; attribution required
   (DragonDePlatino + DawnBringer). Recolors/edits are derivative works that stay CC-BY. Full rules +
-  the deferred license-confirmation gate → [Licensing & IP](PLAN.md#licensing--ip-hard-constraints), [DAWNLIKE.md](DAWNLIKE.md).
-
----
-
-## Roadmap — the engineering spine
-
-The full phased roadmap is [Roadmap](PLAN.md#roadmap-phased) (it stays there as project sequencing). The
-engineering-relevant spine:
-- **Phase 0** — repo scaffold (the folder skeleton is the [project layout](#project-layout)), MIT
-  `LICENSE`, Godot skeleton, **CI web export + auto-deploy from day one**, deterministic RNG + core
-  turn loop (1 action = 1 turn), and the **viability gate** ([Phase 0 viability gate & open technical questions](#phase-0-viability-gate--open-technical-questions)).
-- **Phase 1** — procedural dungeon gen (**regenerating**, not persistent), FOV/lighting, DawnLike
-  tile rendering (follow-camera), auto-explore. Entities carry **both** a tile ref and an ASCII
-  glyph+color from the start ([Architecture](#architecture)), even though only tiles render yet.
-- **Phases 2–4** — character/combat, items/magic, town/economy (gameplay systems on top of the sim).
-- **Phase 5** — the **ASCII/classic-glyph renderer** lands here — a **secondary-priority goal**
-  (with Graybeard, [Quality-of-life features](PLAN.md#quality-of-life-features)): the **scope-reduction lever** if needed. The dual
-  tile+glyph data already exists ([Architecture](#architecture), [Sprite-role map](MOBS.md#sprite-role-map-tile-bindings)), so it can slip without rework.
-- **Phase 6** — release; seed sharing / daily runs aid balance.
+  the deferred license-confirmation gate → [Licensing & IP](LICENSING.md), [DAWNLIKE.md](DAWNLIKE.md).
 
 ---
 
 ## Phase 0 viability gate & open technical questions
 
 ### The viability gate — highest priority, overrides everything
-Does Godot's web export run acceptably on a **mid-range phone**? Stand up a trivial Godot web build
-(a movable `@` + touch input) and confirm **load time, frame rate, touch, audio unlock, and PWA
-install** are acceptable on a **real phone**. **This gate decides whether Godot is the right
+Does Godot's web export run acceptably on a **mid-range phone**? Stand up a Godot web build over the
+**real tileset** — a `CAP`-sized static floor at worst-case entity count, drawn from the composed
+`TileSet`, with touch input — and confirm **load time, frame rate, touch, audio unlock, and PWA install**
+are acceptable on a **real phone**. **A movable `@` on a toy map is not this gate:** the load under test
+is a full screen of tiles at `2×` with a FOV recompute behind it, and a build that renders neither passes
+for the wrong reason. **This gate decides whether Godot is the right
 engine** — don't build gameplay until it passes. If it fails, revisit the engine (a lightweight
 web/JS roguelike engine, or a custom Canvas/WebGL stack — all MIT-compatible) rather than the
-target. *(This is [Open questions & deferred work](PLAN.md#open-questions--deferred-work)-E.)*
+target. *(This is [what genuinely needs a playable build](PLAN.md#what-genuinely-needs-a-playable-build-and-only-these).)*
 
 ### Open technical questions
-- **Mobile background pause** *(decided — [Open questions & deferred work](PLAN.md#open-questions--deferred-work)-A):* background = an in-memory
+- **Mobile background pause** *(decided — [Phase 0](PLAN.md#phase-0--viability-gate--sim-skeleton)):* background = an in-memory
   **pause**; any cold start loads a **fresh** current-depth level, never a same-layout resume ([Persistence & save format](#persistence--save-format),
   [Descent structure](PROGRESSION.md#descent-structure)). The behavior is settled; the Phase-0 gate only
   **validates that the pause works**.
-- **C# web-export constraint** — if any hot path wants C#, validate its Web export first ([Engine & language](#engine--language)).
-- **Threading reliability** — COOP/COEP headers aren't universal on mobile; the single-threaded
-  fallback ([Mobile-web platform constraints](#mobile-web-platform-constraints)) must stay first-class.
+- **Language and threading** *(both closed — [GODOT.md](GODOT.md))*: **C# cannot export to web in Godot 4
+  at all**, so the escape hatch for a hot path is GDExtension and nothing else
+  ([Engine & language](#engine--language)); and the web build ships **single-threaded**, which removes the
+  COOP/COEP question rather than leaving it to a host
+  ([Mobile-web platform constraints](#mobile-web-platform-constraints)).
 - ~~**Default tile scale & pinch clamp range**~~ — **settled by arithmetic**: the ladder is
   `0.25× · 0.5× · 1× · 2× · 3×`, the default is **2×** and the map rung is **0.25×**
   ([The scale ladder](#the-scale-ladder--and-the-conflict-that-sets-it)). What Phase 0 measures is
   **frame rate and load time** at those rungs, which is a hardware question; which rungs exist is not.
+  Measuring it needs the tile renderer and the pinch clamp, which is why both are **Phase 0 deliverables
+  rather than Phase 1 ones** ([Phase 0](PLAN.md#phase-0--viability-gate--sim-skeleton)).
 
 ---
 
@@ -392,7 +395,9 @@ res://
 │  ├─ core/
 │  │  ├─ game_sim.gd          # GameSim: rules-engine facade; seed+command → state + SimEvents
 │  │  ├─ sim_state.gd         # serializable world-state root the checkpoint reads
-│  │  ├─ rng.gd               # DeterministicRNG: seeded stream; reproducible runs / seed sharing
+│  │  ├─ rng.gd               # DeterministicRNG: OUR OWN integer PRNG, masked to a fixed word size —
+│  │  │                       #   the engine's RNG is not reproducible across engine versions and seed
+│  │  │                       #   sharing needs it to be. fork/substream per GENERATION's RNG discipline
 │  │  ├─ turn_scheduler.gd    # 1-action=1-turn clock; Haste/Slow; multi-turn reload/channel (STATS)
 │  │  ├─ command.gd           # Command records — the sim's only input channel
 │  │  └─ sim_event.gd         # SimEvent types presentation subscribes to (moved/damaged/died/…)
@@ -499,9 +504,10 @@ res://
 │  ├─ render/
 │  │  ├─ renderer.gd          # Renderer interface both modes implement (swappable, visual-only)
 │  │  ├─ tile_renderer.gd     # integer-scale DawnLike TileMap renderer
-│  │  ├─ glyph_renderer.gd    # classic-glyph/ASCII renderer (Phase 5; parity with tiles)
+│  │  ├─ glyph_renderer.gd    # classic-glyph/ASCII renderer (Phase 3b; parity with tiles)
 │  │  ├─ fov_overlay.gd       # fog-of-war / unexplored dimming (reads sim FOV)
-│  │  ├─ animation_ticker.gd  # global 0/1 two-frame idle swap (DAWNLIKE convention)
+│  │  ├─ animation_ticker.gd  # the 0/1 two-frame idle swap for ACTOR SPRITES only — TileMapLayer content
+│  │  │                       #   animates in-engine and stays phase-synced (DAWNLIKE convention)
 │  │  ├─ tint_variant.gd      # 8-column palette recolor at render (ranks/materials/unidentified)
 │  │  ├─ vfx.gd               # Effect-sheet combat/spell VFX (projectiles/beams/status hexes)
 │  │  ├─ shader_tint.gd       # full-screen presence tints (Balor red); zero-art
@@ -570,10 +576,11 @@ res://
 ├─ platform/                  # ── web/PWA/export shell (non-runtime config) ──
 │  └─ web/
 │     ├─ index.html           # custom Godot web export shell (audio-unlock, loader, viewport)
-│     ├─ manifest.webmanifest # PWA manifest: landscape-lock, installable, fullscreen, icons
-│     ├─ service_worker.js    # offline caching (PWA installability)
-│     ├─ coi-serviceworker.js # COOP/COEP shim for WASM threads (single-thread fallback stays first-class)
-│     └─ _headers             # server COOP/COEP + wasm MIME (host config)
+│     │                       #   NO manifest.webmanifest and NO service_worker.js: Godot's PWA export
+│     │                       #   GENERATES both from the export preset — landscape lock, icons, offline
+│     │                       #   page and all. A hand-written pair is a second source of truth for the
+│     │                       #   same file. No COOP/COEP shim either; the build is single-threaded
+│     └─ _headers             # server wasm MIME + compression (host config)
 │
 ├─ tests/                     # ── GUT unit tests, sim-focused (deterministic → testable) ──
 │  ├─ test_rng.gd             # same seed → identical stream (reproducibility)
@@ -623,7 +630,10 @@ engineering constraints, not style preferences — the first one is load-bearing
 ---
 
 ## References
-- [PLAN.md](PLAN.md) — project plan / north-star ([Roadmap](PLAN.md#roadmap-phased) roadmap, [Licensing & IP](PLAN.md#licensing--ip-hard-constraints) licensing, [Open questions & deferred work](PLAN.md#open-questions--deferred-work) open questions)
+- [GODOT.md](GODOT.md) — the engine reference: the pinned version, the API surface, the project settings,
+  the export preset, the idioms and the traps. Every Godot-specific fact lives there, not here
+- [PLAN.md](PLAN.md) — the build plan ([Phase 0](PLAN.md#phase-0--viability-gate--sim-skeleton) is this doc's gate, [Open questions & deferred work](PLAN.md#open-questions--deferred-work))
+- [VISION.md](VISION.md) — the north star · [LICENSING.md](LICENSING.md) — the licensing constraints
 - [UI.md](UI.md) — UI/UX/controls (the presentation-facing companion to this doc)
 - [Descent structure](PROGRESSION.md#descent-structure) — save/checkpoint **semantics**
 - [DAWNLIKE.md](DAWNLIKE.md) — tileset inventory, sheet organization, GUI/fonts, licence, and how to regenerate the art

@@ -10,19 +10,31 @@ them.
 
 | Path | What it is |
 |------|------------|
-| [`docs/`](docs/) | The design bible — 15 topic docs. [`docs/PLAN.md`](docs/PLAN.md) is the hub: read it first. Each topic doc is the single source of truth for its area |
+| [`docs/`](docs/) | The design bible — 21 docs. [`docs/VISION.md`](docs/VISION.md) is the north star and [`docs/PLAN.md`](docs/PLAN.md) is the build sequence; the other 19 each own one area outright |
 | `dawnlike/` | The [DawnLike](https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181) tileset working space: the tools that decide which sprite plays which role, `manifest.csv`, the ledger that records it, and `packed/`, the six game-ready sheets the ledger resolves to |
 | `tools/` | Four repo-wide invariant checks — see [Checks](#checks) |
 
 ## Start here
 
-[`docs/PLAN.md`](docs/PLAN.md) is the north star: it states current intent and points at the topic docs
-that own each area. The topic docs are where the detail lives —
+Two entry points, and the difference matters:
+
+- [**`docs/VISION.md`**](docs/VISION.md) — **what the game is and why.** The vision pillars, the Umoria
+  lineage and where we diverge, and the index of the whole bible. Read it first.
+- [**`docs/PLAN.md`**](docs/PLAN.md) — **the build sequence for the game repo**, in Phases 0–3, each with
+  a named exit criterion. It plans the build, not the design.
+
+The topic docs are where the detail lives, and each is the single source of truth for its area —
 [DUNGEON](docs/DUNGEON.md) · [GENERATION](docs/GENERATION.md) · [TOWN](docs/TOWN.md) ·
-[MOBS](docs/MOBS.md) · [EQUIPMENT](docs/EQUIPMENT.md) · [CONSUMABLES](docs/CONSUMABLES.md) ·
-[ABILITIES](docs/ABILITIES.md) · [COMBAT](docs/COMBAT.md) · [STATS](docs/STATS.md) ·
+[MOBS](docs/MOBS.md) · [AI](docs/AI.md) · [EQUIPMENT](docs/EQUIPMENT.md) · [LOOT](docs/LOOT.md) ·
+[CONSUMABLES](docs/CONSUMABLES.md) · [ABILITIES](docs/ABILITIES.md) · [COMBAT](docs/COMBAT.md) ·
+[STATS](docs/STATS.md) · [RESOLUTION](docs/RESOLUTION.md) ·
 [PROGRESSION](docs/PROGRESSION.md) · [RACES-CLASSES](docs/RACES-CLASSES.md) ·
-[UI](docs/UI.md) · [TECH](docs/TECH.md) · [DAWNLIKE](docs/DAWNLIKE.md).
+[UI](docs/UI.md) · [TECH](docs/TECH.md) · [GODOT](docs/GODOT.md) · [DAWNLIKE](docs/DAWNLIKE.md) ·
+[LICENSING](docs/LICENSING.md).
+
+**TECH** is the engineering model — architecture, the sim boundary, the platform constraints; **GODOT** is
+the engine reference the game repo is built to — the pinned version, the project settings, the export
+preset, the idioms and the traps.
 
 **DUNGEON** says what a floor *is* — biomes, rosters, the threat schedule; **GENERATION** says how one is
 *built* — the pipeline in pseudocode, every formula, and the town's seeded assembly.
@@ -73,8 +85,8 @@ cell is inside its sheet, every animation group's frames sit in consecutive colu
 UI panel's nine pieces form a contiguous 3×3 block. All three fail *silently* — a wrong layout still
 renders, it just animates a sprite against its neighbour or frames a menu with one.
 
-`check-links.js` is the repo-wide anchor check that the house conventions — the blockquotes at the top of
-[PLAN.md](docs/PLAN.md) — ask for by name.
+`check-links.js` is the repo-wide anchor check that the house conventions
+([CLAUDE.md](CLAUDE.md#the-house-conventions--read-them-before-editing-any-doc)) ask for by name.
 
 To re-source the upstream art from its two upstream homes — rarely needed, since it is committed — see
 [**Re-sourcing the upstream art**](docs/DAWNLIKE.md#re-sourcing-the-upstream-art--rare-and-from-two-places).

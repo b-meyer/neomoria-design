@@ -802,7 +802,8 @@ randomization buys flavor for free with no ladder to author or maintain.
 - **The 2H staff is not one of these** — it takes the metal/wood ladder like any other weapon
   ([Sprite-role map — weapons](#sprite-role-map--weapons)).
 - **Arrows are no-tier but *not* randomized** — the one slot that is neither, for a reason worth
-  stating: see below.
+  stating: see below. Its Unique is bound by that same reason, and takes one of the six effect sprites
+  ([Uniques & named items](#uniques--named-items)).
 
 **Why arrows sit outside both rules.** Every slot's icon has exactly one visual job, and which job
 decides which rule it gets:
@@ -856,7 +857,7 @@ The historical variants are the [Weapon slots & their historical variants](#weap
 > sprite** and we generate its five tiers ourselves from two 5-step palette ramps — **metal**
 > (bronze/iron/steel/mithril/shadowsteel) and **wood** (oak/maple/hickory/yew/ebony) — **baked offline**
 > into `generated/` rather than swapped at runtime. That is recolor-within-palette, so
-> [Art & tileset](PLAN.md#art--tileset) stands unchanged: **no from-scratch art**. Bindings:
+> [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only) stands unchanged: **no from-scratch art**. Bindings:
 > [Sprite-role map — weapons](#sprite-role-map--weapons)–[Sprite-role map — head / hands / feet](#sprite-role-map--head--hands--feet).
 
 > **These tier sprites are inventory icons, not avatar layers.** The material-tier ladder recolors
@@ -870,7 +871,7 @@ The historical variants are the [Weapon slots & their historical variants](#weap
 
 ## Sprite-role map — every slot's art
 
-**This is the equipment half of the project's sprite-role map** ([Art & tileset](PLAN.md#art--tileset)) — which named
+**This is the equipment half of the project's sprite-role map** ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)) — which named
 DawnLike sprite each slot, variant and tier renders as. Every sprite below is an existing sprite in
 `dawnlike/named/` ([DAWNLIKE.md](DAWNLIKE.md)), used **as-is**, **recolored** along a tier ramp,
 or **palette-edited**; nothing here is drawn from scratch.
@@ -908,7 +909,7 @@ Two conventions run through all of it:
   **plain stave**, `LongWep_silver-spear` with its magic glint and a half-length specular streak
   removed, since the Mage's stave is a plain wooden implement. So even the edits are assembled from
   existing DawnLike pixels rather than drawn
-  ([Art & tileset](PLAN.md#art--tileset)). The athame's and crysknife's blade stripes are *alternating
+  ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)). The athame's and crysknife's blade stripes are *alternating
   palette entries*, so they de-stripe as part of the tier recolor (two bands pinned to one tone) with
   no pixel work at all.
 - **Cut categories donate art.** Polearms, the lance and the quarterstaff have no slot of their own
@@ -994,7 +995,7 @@ a fabric body.
 
 † Leather's three take a **speckled variant at the padded and studded tiers only** — see below.
 
-These are **recolors of existing sprites**, not new art, so [Art & tileset](PLAN.md#art--tileset) needs no exception.
+These are **recolors of existing sprites**, not new art, so [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only) needs no exception.
 
 > **Colour can be matched to the body; detail cannot.** Each accessory ladder is tuned so its tiers
 > land on the same palette the body of that tier produces — a dragon-hide boot is the same grey as a
@@ -1157,7 +1158,7 @@ that's the consumables pass ([CONSUMABLES.md](CONSUMABLES.md)) — but they're n
 
 Six rungs, shown by an **inventory-slot border color** (not by recoloring the sprite — the
 DawnLike tile keeps its material look; the border carries rarity). A **colorblind-safe secondary
-cue** (a small rarity pip) rides alongside the color ([Quality-of-life features](PLAN.md#quality-of-life-features)). **The four rungs Common→Epic
+cue** (a small rarity pip) rides alongside the color ([Accessibility](UI.md#accessibility)). **The four rungs Common→Epic
 are available at any depth**, growing more common as you descend; **Legendary and Unique are the two
 exceptions — neither drops in band I** except from a chest or vault, which rolls a band deeper
 ([Quality roll](#quality-roll-shifts-richer-with-depth), [Richer sources](#richer-sources--one-band-deeper-and-that-is-the-whole-rule)). **Armor value increases with quality tier** as well as iLvl.
@@ -1263,9 +1264,27 @@ about how many can drop in a run, which is unbounded.
   helmet** in exchange for **+CHR** — the sole way to raise CHR on gear (CHR is otherwise
   creation-only, [The six stats](STATS.md#the-six-stats)). **Endgame
   flavor:** all five render off a single `Hat` sprite, `princely-crown` — marquee legendary-feeling
-  headgear with **no from-scratch art** ([Art & tileset](PLAN.md#art--tileset)). Sharing one sprite is the deliberate
+  headgear with **no from-scratch art** ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)). Sharing one sprite is the deliberate
   choice: the crowns are told apart by **name and +stat**, the way the five rings and five amulets
   are, and a second crown silhouette would imply a distinction the mechanics don't make.
+
+- **Shield, hands, feet and arrows — one each, and the rule is that there are no exceptions.** **Every
+  equipment slot carries a Unique**, so the tier is a property of the *ladder* rather than of the slots
+  that happened to be interesting. The shield is the obvious one — a full 15-item slot across three
+  material classes, and the only off-hand a melee build ever equips. Gloves and boots are the least
+  interesting and get one anyway, because a slot with no top rung is a slot the player stops reading.
+- **The arrow Unique keeps its slot's job.** Arrows are the one slot whose icon must say **which of the
+  six** it is ([No-tier slots](#no-tier-slots--randomized-appearance)), so its Unique takes one of the six
+  effect sprites rather than a distinctive look. It is the only Unique whose art is constrained by
+  legibility instead of chosen for flavour.
+
+> **Every unnamed design ships on a placeholder, so naming never gates the build.** A design with no
+> proper name yet is **`Unique {Slot}`** — *Unique Shield*, *Unique Boots* — and a design with no art of
+> its own renders its slot's **top-tier (t5) sprite**; the no-tier slots take a fixed pick from their own
+> pool. Both placeholders are deliberately plain, because **a placeholder that looks finished is one
+> nobody replaces.** This is what takes the naming pass off
+> [3a's critical path](PLAN.md#3a--the-rest-of-the-content): the rung is playable, droppable and tunable
+> unnamed, and naming becomes polish.
 
 Uniques are **geared toward a build** — their fixed stats suit one class/end, which is what makes
 them feel designed rather than rolled. That is a property of the *design*, not a restriction on who
@@ -1486,9 +1505,9 @@ in the field and one time in seven it costs you the slot until you can pay to un
 2. **Stat-roll tuning:** which stats can roll on the accessory/minor slots (rings, amulet,
    head/hands/feet), the +N magnitude bands per iLvl, per-quality drop weights, and the family
    **defense↔stat-line split** magnitudes ([Armor system](#armor-system--the-two-path-defense), [Stat budget](#stat-budget--two-dials-multiplied)).
-3. **Uniques — 43 designs defined, one named.** The catalogue and the rules are settled
+3. **Uniques — 47 designs defined, one named.** The catalogue and the rules are settled
    ([Uniques & named items](#uniques--named-items)); what is deferred is naming and the last of the art. Everything below uses
-   **recolored/tinted** sprites — **no from-scratch art** ([Art & tileset](PLAN.md#art--tileset)).
+   **recolored/tinted** sprites — **no from-scratch art** ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)).
 
    | Group | Designs | Sprites | Names |
    |---|--:|---|---|
@@ -1496,6 +1515,7 @@ in the field and one time in seven it costs you the slot until you can pay to un
    | Body armour — one per build | 12 | bound, 5 shared by family ([Sprite-role map — body armour](#sprite-role-map--body-armour)) | none |
    | Ring / amulet / crown — five each, one per stat | 15 | bound ([Sprite-role map — other slots](#sprite-role-map--other-slots)) | 1 of 5 epithets (*of Might* = STR) |
    | **Light — the Magic Lamp** | **1** | bound (`Light_lamp`, [Sprite-role map — other slots](#sprite-role-map--other-slots)) | **done** — *Magic Lamp* |
+   | Shield · hands · feet · arrows — one each | 4 | placeholder: the slot's **t5** sprite (arrows take one of the six effect sprites) | placeholder — *Unique Shield* etc. |
 
    - **Weapon Uniques are the largest gap** — the only group with neither art nor names, and the
      hardest to art, since each has to read as distinct from the 15 renders that slot already ships
@@ -1508,11 +1528,10 @@ in the field and one time in seven it costs you the slot until you can pay to un
    - **The Magic Lamp is the one design that needs no work** — name and sprite both settled
      ([Light & vision](CONSUMABLES.md#light--vision-light)). It is also the precedent for what a Unique looks like on a
      *utility* slot: peerless there means **retiring a clock**, not a bigger number.
-   - **Open: whether shield, hands and feet get Uniques at all.** They currently have none. The
-     **shield** is the strongest case — a full 15-item slot, three material classes, and the only
-     off-hand a melee build ever equips — so its absence is more likely an omission than a choice;
-     gloves and boots are the weakest. **Arrows are settled with no Unique** — they carry no second
-     cosmetic axis at all ([No-tier slots](#no-tier-slots--randomized-appearance)).
+   - **Settled: every equipment slot gets a Unique**, shield, hands, feet and arrows included
+     ([Uniques & named items](#uniques--named-items)). **And none of this gates the build any more** — an
+     unnamed design ships as `Unique {Slot}` on its slot's t5 sprite, so what is left here is a polish
+     pass over names and art rather than a blocker.
 4. **Sprite-role map — bound for equipment** ([Sprite-role map — every slot's art](#sprite-role-map--every-slots-art)): every weapon slot/variant, armor
    family, head/hands/feet piece and accessory names its DawnLike sprite and its tier ramp, and each
    sprite's **disposition is stamped in `manifest.csv`** ([DAWNLIKE.md](DAWNLIKE.md)). The **tier-recolor

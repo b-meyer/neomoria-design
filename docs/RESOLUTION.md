@@ -27,7 +27,7 @@
 | What an attack costs and what it hits | How you *aim* it — [Targeting, range & line of sight](COMBAT.md#targeting-range--line-of-sight) |
 
 **Clean-room.** The algorithm below is our own, derived from how the design plays rather than from any
-GPL source ([Licensing & IP](PLAN.md#licensing--ip-hard-constraints)).
+GPL source ([Licensing & IP](LICENSING.md)).
 
 ---
 
@@ -396,25 +396,39 @@ Resolving it as an immunity rather than an enormous save is what keeps the
 
 ## Detection — Stealth against Perception
 
-The third contest, and the one that was previously a sentence. It runs **once per turn per creature
+The third contest. It runs **once per turn per creature
 that has not yet noticed you *and* has you inside its sense radius**, and its offense is the
 *monster's*:
 
 ```
 sense(p)       = SENSE_BASE + p.percep                            // tiles, needs no light
-sense(m)       = SENSE_BASE + m.percep                            // the same radius, from the other side
+noise(p)       = max(0, −stealth(p))                              // loudness IS negative Stealth
+reach(m, p)    = max(1, SENSE_BASE + m.percep + REACH_PER_NOISE · noise(p))  // REACH_PER_NOISE = 0.25 †
 perception(m)  = PERC_BASE + m.percep + mlvl(depth) · PERC_PER_LEVEL     // PERC_PER_LEVEL = 0.5 †
 stealth(p)     = STEALTH_BASE + p.stealth + STEALTH_PER_DEX · DEX(p) − ARMOR_NOISE · worn_armor_weight
                  − LIGHT_NOISE_PER_RADIUS · lit_radius(p)      // the radius you CHOSE to run
 
-if walk_distance(m, p) > sense(m):  noticed = false             // no roll at all — the gate
+if walk_distance(m, p) > reach(m, p):  noticed = false          // no roll at all — the gate
 else: noticed = chance(g, contest(perception(m) − DISTANCE_FALLOFF · walk_distance(m, p),
                                   stealth(p)) / 100)
 ```
 
-**The gate is the load-bearing line, and it costs no new constant.** Both sides sense at
-`SENSE_BASE + percep` — the contest is simply what happens *inside* a creature's radius, exactly as the
-player's radius is what tells them something is there. Without it the contest's
+**There is one detection system and noise is part of it, not beside it.** *Noise* is not a second
+channel with its own radius and its own roll — it is simply **the loud end of `stealth(p)`**, the same
+score armor weight and light radius already feed. Its one mechanical job is to **widen the reach at
+which the one contest runs**: a clanking, brightly-lit character is entitled to be noticed from further
+away than a creature's passive sense would otherwise carry. Everything that governs *whether* it is
+noticed is the contest below, unchanged.
+
+**Loudness widens the gate; quiet never narrows it, and that asymmetry was measured rather than
+assumed.** Stealth is already spent inside the contest through `DISTANCE_FALLOFF`, so letting a high
+score shrink the gate as well spends it twice. Built that way, a Rogue's reach collapsed to **1.8
+tiles** — no roll ran at six, and *the light dial went dead for exactly the kits it exists for*, every
+one of them at `+0pp`. A guard has to keep its floor. Only the loud end may move it.
+
+**The gate is the load-bearing line, and it costs exactly one constant.** `SENSE_BASE + m.percep` is
+where it sits for a silent character — the same radius the player senses at, read from the other side —
+and `REACH_PER_NOISE` is the only thing the whole noise question adds. Without the gate the contest's
 [`P_MIN` floor](#the-contest--one-shape-three-uses) applies at every distance on the floor, and a 5%
 chance re-rolled every turn is not a floor: a light-armour Rogue **twenty-five tiles away** is noticed
 64% of the time within twenty turns, so roughly one creature per turn wakes on a thirty-creature floor
@@ -425,8 +439,11 @@ and wrong for one re-rolled every turn; bounding the *range* rather than the *fl
 weakening the guarantee anywhere else.
 
 **The two radii are deliberately asymmetric, and that asymmetry is the stealth layer.** Yours is
-automatic — inside it you simply know. A creature's has to beat your **Stealth** to convert sensing into
-hunting. So a high-Perception character usually senses a creature before that creature is even entitled
+automatic and **fixed** — inside it you simply know, whatever you are wearing. A creature's is neither:
+it has to beat your **Stealth** to convert sensing into hunting, and *how far out it even gets to try*
+is set by how loud you are. So the quiet character shrinks the encounter to the contest alone, while the
+loud one hands creatures both a wider reach and a worse roll — one decision, one consequence, rather
+than two systems that happen to agree. So a high-Perception character usually senses a creature before that creature is even entitled
 to roll, which is what makes *route around it* the real option
 [STATS.md promises](STATS.md#skills--stealth--perception-kept) rather than a description of luck.
 
@@ -453,9 +470,9 @@ Four terms and each is carrying a stated design promise:
   ([Perception](STATS.md#skills--stealth--perception-kept)). It never permits targeting — vision still gates that — so the
   informed-but-dark character has to close or light up to act. Every class senses further than a torch
   lights, which is what makes "route around it" a real option rather than a description of luck.
-  - **It does double duty as the gate above**, which is why the detection pass added no constant of its
-    own. One number sets how far *either* side can be aware of the other, and the contest decides only
-    what the creature does about it.
+  - **It is also the gate's base.** One number sets how far either side is aware of the other when you
+    are silent; `REACH_PER_NOISE` is what a loud character adds on top, and the contest decides what the
+    creature does about it.
 - **Perception scales on `mlvl`**, so deep creatures are harder to sneak past on the same curve
   everything else reads ([The scaling spine](PROGRESSION.md#the-scaling-spine--mlvl-and-the-xp-curve)).
 
@@ -463,6 +480,13 @@ Four terms and each is carrying a stated design promise:
 `AWARE_MEMORY = 10 †` turns, so stealth is a *state you enter and lose*, not a coin flip re-rolled every
 turn at your back. The behaviour that hangs off the aware flag — what a creature then *does* — is the AI
 pass, not this doc.
+
+**A searching creature runs this same contest, and that is the whole of "it hears you."** Having lost
+you, it walks toward your last known position and re-rolls exactly the above each turn; winning refreshes
+that position to where you actually are ([Awareness](AI.md#awareness--the-state-a-creature-is-in)). So a
+plate Warrior with a lantern up cannot break contact by stepping round a corner — a wide reach and a bad
+roll follow it — while a cloth Rogue running dark keeps the creature searching where they *were*. No
+separate mechanism does this; it falls out of one reach and one contest.
 
 **What the Rogue's engine reads.** Backstab, Sneak Attack and Assassinate all key off being **unseen**
 rather than off position ([Rogue](ABILITIES.md#rogue--stealth-burst--escape)) — meaning `not m.aware`, per

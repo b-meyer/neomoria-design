@@ -2,7 +2,7 @@
 
 A reference catalog of everything the **DawnLike 16×16 Universal Rogue-like tileset v1.81**
 gives us to work with. This is our **content-bounds document**: when designing a monster,
-item, or dungeon feature (see [Art & tileset](PLAN.md#art--tileset)), check here first for an existing
+item, or dungeon feature (see [Art — DawnLike-derived only](#art--dawnlike-derived-only)), check here first for an existing
 sprite before inventing something with no art.
 
 Counts are exact: **cell** counts from sheet dimensions ÷ 16px, and **distinct-sprite** counts from
@@ -20,7 +20,7 @@ sheet's columns are frequently distinct creatures, not tints — [How the sheets
 ## License — CC-BY 4.0, corroborated three ways
 
 **There is no share-alike exposure here.** Every source that states a licence for this tileset states
-the same one, which matters because [Licensing & IP](PLAN.md#licensing--ip-hard-constraints) forbids CC-BY-SA:
+the same one, which matters because [Licensing & IP](LICENSING.md) forbids CC-BY-SA:
 
 | Where | States |
 |-------|--------|
@@ -39,7 +39,8 @@ places no share-alike obligation on them.
 > author's informal summary; CC-BY 4.0 §3(a) is what actually binds, and it requires — wherever adapted
 > material is distributed — that you credit the creator, **link the licence**, and **indicate that you
 > modified the material**. That third element is the one nothing in the README mentions, and it applies
-> squarely to us: 415 of the files we ship are modified (290 recolors, 31 hand edits, 94 glyph tiles).
+> squarely to us: 431 of the files we ship are modified (314 recolors, 23 hand edits, 94 glyph tiles —
+> the other 8 edits reach the ship set only through their recolors).
 > It is a *labelling* duty on distribution, not a duty to publish anything — CC-BY compels no
 > redistribution of either the original or our derivatives, which is why `generated/` can stay
 > git-ignored with no licence consequence ([CREDITS.md](../CREDITS.md)).
@@ -237,7 +238,7 @@ wands ✅, rings ✅, amulets ✅, food ✅, light sources ✅, money/gems ✅, 
 | `Tile` | 32 | **Stairs up/down, portals, altars,** and special floor markers — core dungeon-navigation tiles. |
 
 > **The terrain sheets encode their own autotiling, and the naming is the schema.** This is the single
-> most useful fact for the [terrain pass](#next-step-from-immediate-next-steps), and it means that pass is
+> most useful fact for the [terrain pass](#next-step--what-the-build-needs-from-this-repo), and it means that pass is
 > far more mechanical than it looks:
 >
 > - **`Wall` is 48 × 13, exactly.** 48 families = **12 themes** (`acid` · `blue` · `brick` · `deep` ·
@@ -279,7 +280,7 @@ appears.
   ([The two kinds of GUI art](UI.md#the-two-kinds-of-gui-art)).
 - `GUI/SDS_6x6.ttf`, `GUI/SDS_8x8.ttf` — two hand-made **monospaced** bitmap fonts, held in the working
   space at **`dawnlike/font/`**. **Directly relevant to the optional ASCII/classic-glyph mode**
-  ([Art & tileset](PLAN.md#art--tileset)): they give us a period-appropriate monospace glyph font that matches the
+  ([Display modes](UI.md#display-modes--tile--classic-glyph)): they give us a period-appropriate monospace glyph font that matches the
   tileset's aesthetic. Their licence follows the pack's (attribution), so anything rasterized out of
   them is DawnLike-derived, not ours.
 
@@ -329,13 +330,13 @@ appears.
 
 ## Umoria content NOT (well) represented in DawnLike
 
-> **Design stance (see [Vision](PLAN.md#vision)–[Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)): Neomoria is *not* a 1:1 Umoria clone.** Content is
+> **Design stance (see [Vision](VISION.md#vision)–[Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)): Neomoria is *not* a 1:1 Umoria clone.** Content is
 > **DawnLike-driven** — we build the cast from the tileset's larger roster and keep what
 > makes a good game. So the "gaps" below are mostly **not problems to solve**: a Umoria
 > creature with no sprite is simply one we *don't include*, not a hole to fill with custom
 > art. This analysis is therefore a **lineage checklist** — "which Umoria touchstones can we
 > render, and which would we consciously drop?" — not a to-do list. **No gap needs from-scratch
-> art**: all art is DawnLike-derived (as-is, recolor, or edit — [Art & tileset](PLAN.md#art--tileset)), and even the Balor uses
+> art**: all art is DawnLike-derived (as-is, recolor, or edit — [Art — DawnLike-derived only](#art--dawnlike-derived-only)), and even the Balor uses
 > an existing DawnLike `Demon` sprite ([The roster](MOBS.md#the-roster-by-dawnlike-family)).
 
 Cross-referencing Umoria's documented roster (monster classes and item/object symbols, per
@@ -344,7 +345,7 @@ covers the large majority of Umoria's touchstones**, and its extra creatures *ex
 cast beyond what Umoria had.
 
 Legend: ✅ good sprite exists · ⚠️ approximate (substitute, or just skip) · ❌ no sprite
-(skip it — no from-scratch art is authored, [Art & tileset](PLAN.md#art--tileset)).
+(skip it — no from-scratch art is authored, [Art — DawnLike-derived only](#art--dawnlike-derived-only)).
 
 ### Monsters
 
@@ -362,11 +363,11 @@ Genuinely absent (the only real gaps):
 
 | Umoria monster | Status | Notes / substitute |
 |----------------|:------:|--------------------|
-| **Quylthulg** | ❌ | The pulsing, immobile summoning organ has no clean analog. Skip, or repurpose/edit a Slime/Plant/Misc sprite — no from-scratch art ([Art & tileset](PLAN.md#art--tileset)). |
+| **Quylthulg** | ❌ | The pulsing, immobile summoning organ has no clean analog. Skip, or repurpose/edit a Slime/Plant/Misc sprite — no from-scratch art ([Art — DawnLike-derived only](#art--dawnlike-derived-only)). |
 | **Harpy** | ❌ | No bird-woman sprite. Nearest fits: a small Avian or a gryphon; otherwise skip. |
 | **Icky-Thing** | ⚠️ | Amorphous minor blob — reuse a Slime/Misc tint. |
 | **The Balor** (unique final boss) | ✅ | The DawnLike `Demon` sheet's **`balrog`** sprite, used **as-is** (renamed **Balor** for trademark clearance, [The roster](MOBS.md#the-roster-by-dawnlike-family)) — **no from-scratch art**. End-boss identity comes from a full-screen **red-tint** presence effect on approach, not a bespoke sprite. |
-| **Named uniques** (Grip, Fang, Bullroarer, Wormtongue, Mughash, Lagduf, Grishnákh, etc.) | ⚠️ | No *Tolkien-named* sprites — but the atlas carries many generic uniques (nazgul, medusa, the Four Horsemen, demon lords) usable as recolored base sprites. **No from-scratch art** ([Art & tileset](PLAN.md#art--tileset)). |
+| **Named uniques** (Grip, Fang, Bullroarer, Wormtongue, Mughash, Lagduf, Grishnákh, etc.) | ⚠️ | No *Tolkien-named* sprites — but the atlas carries many generic uniques (nazgul, medusa, the Four Horsemen, demon lords) usable as recolored base sprites. **No from-scratch art** ([Art — DawnLike-derived only](#art--dawnlike-derived-only)). |
 
 > **Naga, Umber Hulk, Xorn, Yeti, and Troll are dedicated DawnLike sprites** (verified against
 > `image_names.tsv` — the split/named atlas surfaces them where a combined-sheet row count would
@@ -377,7 +378,7 @@ Genuinely absent (the only real gaps):
 > 16×16 cells are a 1:1 fit. "Giants," dragons, etc. are all one cell in both. No size
 > mismatch to solve.
 
-### Items
+### Items — the gap audit
 
 Every Umoria item *class* has a sprite home (weapons, all armor slots, potions, scrolls,
 wands, rings, amulets, food, light, gold, gems, ammo, chests, spellbooks → `Book`, digging
@@ -388,7 +389,7 @@ tools → `Tool`). Minor gaps:
 | **Staves** (distinct from wands) | ✅ | Resolved: the 1H **wand** takes a randomized `Wand` sprite, the 2H **staff** takes `LongWep` (`silver-spear`, `pole-sickle`, `quarterstaff`) — two visibly different implements ([Sprite-role map — weapons](EQUIPMENT.md#sprite-role-map--weapons)). |
 | **Iron spikes** (jam doors) | ❌ | No dedicated sprite. Substitute an `Ammo`/`Tool`/`Rock` tile or make a tiny original. |
 | **Flask of oil** (lantern fuel) | ✅ | `Potion_frag-grenade` — a stoppered vessel of amber liquid with a wick, and already one of the two `Potion` sprites held **out of the appearance pool**, so claiming it costs the pool nothing ([Light & vision](CONSUMABLES.md#light--vision-light)). *(It is fuel only — not a thrown weapon.)* |
-| **Distinct artifacts** | ✅ | The twelve per-build Unique armors are bound to **distinct** named sprites, not tints ([Sprite-role map — body armour](EQUIPMENT.md#sprite-role-map--body-armour)); remaining marquee legendaries use **tinted/recolored** sprites, **no from-scratch art** ([Art & tileset](PLAN.md#art--tileset)). |
+| **Distinct artifacts** | ✅ | The twelve per-build Unique armors are bound to **distinct** named sprites, not tints ([Sprite-role map — body armour](EQUIPMENT.md#sprite-role-map--body-armour)); remaining marquee legendaries use **tinted/recolored** sprites, **no from-scratch art** ([Art — DawnLike-derived only](#art--dawnlike-derived-only)). |
 
 ### Dungeon features
 
@@ -402,7 +403,13 @@ pits/chasms, traps.
 | **Distinct trap types** (trap door, dart, gas, teleport/summon runes, fire/acid) | ⚠️ | `Trap` (~5 rows) + recolors likely can't give every Umoria trap a unique icon; expect to recolor or add a few originals for full variety. |
 | **Secret doors / seams** | ⚠️ | Represented as wall until found; use a wall tile pre-discovery and a door tile after. No new art, just state handling. |
 
-### Art — DawnLike-derived only ([Art & tileset](PLAN.md#art--tileset))
+---
+
+## Art — DawnLike-derived only
+
+**This is the project's art policy, and it is the whole of it.** Every other doc binds sprites *under*
+this rule; none restates it. The visual identity — and, importantly, the **content source** — come from
+this tileset rather than commissioned-from-scratch art.
 
 **All art comes from DawnLike** — used **as-is**, **recolored** by rewriting a sprite's palette within
 DawnBringer 16 (not by picking one of eight tint columns — see
@@ -426,13 +433,48 @@ assumed missing are in fact dedicated sprites — see the corrected [gap audit](
 palette-matched recolor/edit could still cover an odd one that earns its keep; only *from-scratch*
 and *foreign* art are off the table.
 
-The content-coverage audit ([Immediate next steps](PLAN.md#immediate-next-steps)) therefore closes with **no from-scratch-art** obligations —
+The content-coverage audit therefore closes with **no from-scratch-art** obligations —
 `CREDITS.md` tracks DawnLike attribution and logs any recolors/edits we make.
 
 > **License note:** we **recolor and edit** DawnLike sprites, which makes derivative works — and
 > **CC-BY 4.0 permits exactly that**, in the author's own words, with attribution as the only
 > condition ([License](#license--cc-by-40-corroborated-three-ways)). Nothing here is gated on a licence question; what is
-> outstanding is compliance — the credits file and the Platino sprite.
+> outstanding is compliance — the credits file and the Platino sprite ([LICENSING.md](LICENSING.md)).
+
+### "Recolor within the palette" is a checkable claim, not an assurance
+
+For equipment it is **enforced by the tooling**: a tier recolor rewrites only the PNG's palette chunk, and
+`spritebake.js verify` asserts of every baked sprite that it is still palette-indexed, that every palette
+entry is one of the sixteen, and that its **pixel bytes are byte-identical to the base**
+([the working space](#the-dawnlike-working-space)). Hand edits are expressed as data — clear this rect,
+graft that region — so they regenerate and stay reviewable in git rather than landing as opaque binaries.
+That is what makes the derivative-works position **auditable** rather than merely asserted, which is
+exactly what [LICENSING.md](LICENSING.md)'s attribution position needs.
+
+### The ladder keeps collapsing toward its cheap end
+
+The preferred order is **as-is → recolor → edit**, and in practice most gaps never need more than the
+first rung:
+
+- **Every one of the 476 bound mobs is as-is** — no recolor and no edit, including the shock hound that
+  was expected to need a tint (`Dog_cogdog` exists outright, [Sprite-role map](MOBS.md#sprite-role-map-tile-bindings)).
+  So authored recolors are an **equipment-only** technique so far.
+- **The equipment material ladders are recolors, not new art.** Gear's five cosmetic tiers per ladder come
+  from 5-step palette ramps applied to one base sprite per ladder and **baked offline** into
+  `dawnlike/generated/`. That covers head/hands/feet too, which follow the body piece's family and tier
+  rather than needing bespoke art
+  ([Sprite-role map — head / hands / feet](EQUIPMENT.md#sprite-role-map--head--hands--feet)).
+- **Non-art presence tricks are fair game** — shader/overlay tints, font-glyph overlays. The Balor's
+  *presence* is a full-screen red tint, not a unique sprite; numbered shop entrances are font-digit
+  composites; distinct traps are `Trap`-sheet recolors.
+
+`CREDITS.md` tracks DawnLike attribution **and logs every DawnLike-derived recolor/edit we make**, all
+kept in the DawnBringer palette.
+
+> **16×16 on a fixed 16-color palette also pays for itself in the size budget** — the mobile-web load
+> budget is a hard constraint ([Performance](TECH.md#performance)), and indexed PNGs on one small palette
+> pack to 191 KB for all 4,208 shipping sprites
+> ([the pack step](#the-pack-step--six-sheets-and-an-index)).
 
 ---
 
@@ -480,8 +522,8 @@ should leave the working tree unchanged — which is exactly what `tools/check-g
 cd dawnlike
 node edits.js              # 31 hand edits (9 item/light, the Priest's 16 cells, 6 numbered door signs)
 node glyphbake.js --apply  # 94 ASCII glyph tiles off font/SDS_8x8.ttf, + their manifest rows
-node spritebake.js bake    # 294 tier + effect recolors
-node spritebake.js verify   # expect: named/ 5,350 1:1 with its rows, generated/ 419, dirs disjoint,
+node spritebake.js bake    # 314 tier + effect recolors
+node spritebake.js verify   # expect: named/ 5,350 1:1 with its rows, generated/ 439, dirs disjoint,
                             #         and 4,208 shipping files checked
 ```
 
@@ -800,7 +842,7 @@ The constraints, none of them optional:
 - **`glyphbake.js` — the ASCII alphabet as tiles, so the classic-glyph mode is an atlas and not a
   renderer.** 94 tiles (printable ASCII bar space), each the `SDS_8x8` glyph doubled into 16×16.
   The point is architectural: the classic-glyph mode is a *secondary* goal with its renderer parked in
-  Phase 5 and an explicit licence to cut it ([Secondary presentation](PLAN.md#secondary-presentation--ascii--classic-glyph-mode-secondary-goal-visual-only)). Drawn as
+  Phase 3b and an explicit licence to cut it ([Secondary presentation](UI.md#display-modes--tile--classic-glyph)). Drawn as
   **text** it would be a second rendering path — font resource, glyph metrics, layout, its own draw
   call — which is the kind of work a deferred feature never survives. Drawn as **tiles** it is a
   different atlas: an entity's glyph is a tile reference like any other, so the sim/presentation split
@@ -912,7 +954,7 @@ index 0 (`#000000`) marked transparent by `tRNS`. Across all 5,350 sprites the t
 the 16 DawnBringer colors** and nothing else. So a tier recolor is produced by **rewriting the `PLTE`
 chunk** — remapping a sprite's material colors to another DB16 triple — leaving the pixel data
 **byte-identical**. That makes the bake pixel-perfect by construction, trivially reversible, and it
-turns [Art & tileset](PLAN.md#art--tileset)'s "recolor *within* the palette" from a promise into something a checker
+turns [the checkable claim](#recolor-within-the-palette-is-a-checkable-claim-not-an-assurance)'s "recolor *within* the palette" from a promise into something a checker
 can enforce: assert colortype 3, pixels unchanged from the base, and every palette entry ∈ DB16.
 
 **Four ladders, because a tier name has to match its material.** `metal`
@@ -1106,12 +1148,13 @@ in both cases it was. Two more rows in `recolor-spec.tsv`; nothing drawn.
 | [x] ~~**Effects (VFX)**~~ | 0 | **Done, by `effects.js`.** **145 bound** under `fx/*`, 9 excluded (rope, grappling hook, and a 1×1 transparent spacer that is not art). Bound to **damage types and delivery shapes** rather than to abilities, so the visual is a cross-product lookup and not 93 assignments ([VFX sprite-role map](COMBAT.md#vfx-sprite-role-map)). They pack to their own `effects` sheet — the fifth domain, and still **the one group with no tab in `review.html`**, because it is not a content domain |
 | [x] ~~**Player figures**~~ | 0 | **Done.** The five as-is classes are stamped `player/<class>` and the Priest is authored ([player sprite-role map](RACES-CLASSES.md#player-sprite-role-map)) |
 | [x] ~~**NPC / townsfolk pool**~~ | 0 | **Done, by `npcs.js`.** The upstream `Player0/1` sheet, freed for NPCs because the hero draws a `Commissions` figure instead. **23 bound** under `mob/*` (civilians, four shop keepers, guards, adventurers passing through), 10 held as documented swaps, 17 handed to a future MOBS depth-band pass, 25 excluded, 2 parked ([the NPC pool](TOWN.md#deferred--next-steps)). Most bindings rename: the sheet name is upstream, the roles are ours, and the tool **fails the run if any role starts with `player/`** |
-| [ ] **Corpses & gore** (`Flesh`) | 62 | Unclaimed. Wants a death/decay rule before it can be bound |
+| [x] ~~**Corpses & gore** (`Flesh`)~~ | 0 | **Cut — the game has no corpses.** Binding them needs a death/decay rule, and no system wants one: nothing in the design reads a corpse, and a body left on the floor implies persistence a [regenerating level](PROGRESSION.md#descent-structure) does not have. The 62 sprites are a documented exclusion, not a pending pass |
 | [ ] **Loot & tools** | 98 | **Mostly decided — 63 of the 98 now have a role and await only their `manifest.csv` stamps.** `Money` (60) is **floor-pickup art** for treasure, which converts to gold rather than becoming an item ([Treasure is gold, not an item](TOWN.md#the-charisma-economy)); `Key` (3) ships **`key`** as the one-shot Key consumable ([Keys](CONSUMABLES.md#keys-key)) and excludes `lockpicks` (a class skill) and `invitation` (a modern prop). **Genuinely unclaimed: 35** — `Tool` 20, `Music` 15, neither of which any system wants (mining is cut, [Mining](EQUIPMENT.md#mining--cut-aesthetic-only); there is no bard) |
 | [ ] **Item-sheet leftovers** | 119 | Surplus on sheets equipment already bound — `Armor` 45, `LongWep` 18, `Ammo` 16, `ShortWep` 12, `Hat` 8, `Ring` 8, `Boot` 5, `Shield` 4, `MedWep` 3. An audit, not a pass |
 | [ ] **`Template` figure** | 12 | Left `unused` on purpose: it is the Priest's head donor, not a class, and a donor plays no in-game role — same treatment as `ShortWep_pick-axe`, which donates the spiked axe's spike. Bind it only if it becomes an NPC |
 | [ ] **Remaining `Map`/`Hill` review** | — | Excluded wholesale as overworld; revisit only if a world map ever appears |
-| [ ] **The Waystone's sprite** | 1 | Not a pass so much as a single pick, and the **only item in the game with no bound art** ([The Waystone](CONSUMABLES.md#the-waystone--used-but-never-used-up)). `Rock` is the candidate — its stones are otherwise only rubble decor, and the item is literally a stone |
+| [ ] **The Waystone — two picks, not one** | 2 | The **only item in the game with no bound art**, and it needs art **twice**: an **inventory icon** and the **town anchor** you walk up to at the street's left end ([Access & layout](TOWN.md#access--layout)). `Rock` is the candidate for the icon — its stones are otherwise only rubble decor, and the item is literally a stone — but a 16×16 pebble does not read as a landmark, so the anchor wants a standing-stone or monument piece of its own ([The Waystone](CONSUMABLES.md#the-waystone--used-but-never-used-up)) |
+| [ ] **The Forge** | 1 | No anvil or forge sprite exists in DawnLike **at all**. Currently staged from `decor/sparks` + `decor/smoke` against the `wall/fort` interior — **a substitution, not a binding**, and the one town fixture with no real art ([Utilities](TOWN.md#utilities)) |
 
 ### Plumbing
 
@@ -1153,12 +1196,12 @@ in both cases it was. Two more rows in `recolor-spec.tsv`; nothing drawn.
       and a fountain proved to be one category. Four punctuation marks (`7` `8` `9` `` ` ``) are unspent
       reserve.
 
-## Next step (from [Immediate next steps](PLAN.md#immediate-next-steps))
+## Next step — what the build needs from this repo
 
 Promote `manifest.csv` into the concrete **sprite-role map**: decide *which* named sprites fill each
 planned Neomoria monster/item/feature role — the manifest is the raw index of what exists, a name and
 a disposition per sprite, not the role assignments. That map becomes the `tile` half of the dual
-`tile + glyph` content records described in [Art & tileset](PLAN.md#art--tileset). It is a **naming** exercise, not a
+`tile + glyph` content records described in [Display modes](UI.md#display-modes--tile--classic-glyph). It is a **naming** exercise, not a
 coordinate one: sprites are referenced by filename and the atlas is packed from the ship set.
 
 **Equipment is done, and so is its bake** — every weapon slot/variant, armor family,

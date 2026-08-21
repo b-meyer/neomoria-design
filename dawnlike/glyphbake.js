@@ -10,7 +10,7 @@
  * WHY TILES AND NOT A FONT AT RUNTIME
  *
  * The classic-glyph mode is a *secondary* goal and an explicit scope-reduction lever, with the
- * renderer parked in Phase 5 ([PLAN.md] "Secondary presentation"). Rendering it as text would make it
+ * toggle parked in Phase 3b (UI.md "Display modes"). Rendering it as text would make it
  * a second rendering path — a font resource, glyph metrics, text layout, its own draw call — which is
  * exactly the kind of work that gets a deferred feature cut. Baking the alphabet into the same 16x16
  * indexed tiles the sprites use makes the toggle a *different atlas*, not a different renderer: an

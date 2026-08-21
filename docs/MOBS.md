@@ -5,11 +5,11 @@ archetypes and depth bands. The **shared combat vocabulary** (damage types, resi
 statuses, saves, behaviors) that both monsters and races/classes speak now lives in
 [COMBAT.md](COMBAT.md); the roster below is tagged in its terms.
 
-**Deliberately deferred** (per [Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge), [Open questions & deferred work](PLAN.md#open-questions--deferred-work)): exact stats (HP, damage, to-hit,
+**Deliberately deferred** (per [Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge), [Open questions & deferred work](PLAN.md#open-questions--deferred-work)): exact stats (HP, damage, to-hit,
 AC), drop tables, and spawn weights. Those wait for the player power curve (the classes pass
 + balance pass). This doc decides the *cast and its shape*, not its numbers.
 
-Content is **DawnLike-driven** ([Art & tileset](PLAN.md#art--tileset)): the tileset's creature families
+Content is **DawnLike-driven** ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)): the tileset's creature families
 ([DAWNLIKE.md](DAWNLIKE.md)) are the scaffold. We keep Umoria's touchstones (floating-eye
 gaze, breeders, molds, wraith drain, orc war-parties, the Balor) and *expand* where DawnLike
 gives us more — a **dragon per damage type**, elemental hound packs, giant/troll/ogre/genie
@@ -585,7 +585,7 @@ Fire-themed fiends; **resist fire, vulnerable radiant**; home of the end-boss.
 | **Demon-lords** — asmodeus, orcus, demogorgon, baalzebub, yeenoghu, juiblex, dispater, geryon, marilith, nalfeshnee, pit-fiend, cthulhu | Boss (uniques) | Fire/Necrotic/multi; summon | IV |
 | **The Balor** | **Boss/Unique** | Fire + physical; **kill = win, run ends** (no drop) | Boss |
 
-> **The Balor is the one reserved homage** ([Vision](PLAN.md#vision)–[Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)). **Art:** it is
+> **The Balor is the one reserved homage** ([Vision](VISION.md#vision)–[Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)). **Art:** it is
 > **`Demon_balor`** — DawnLike's own `balrog` sprite, the largest/most imposing fiend on the sheet,
 > carried over under the renamed vocabulary (the balrog→balor call). *Not* a placeholder and *not*
 > from-scratch art. Its **presence** comes from a full-screen **red tint /
@@ -640,16 +640,27 @@ have **dedicated sprites** (see [DAWNLIKE.md](DAWNLIKE.md)) and are in the roste
 ---
 
 ## Next steps (after this pass)
-1. **Monster numbers pass** — HP/damage/AC/XP, **action cadence** (normal / innately hasted /
-   slowed — no continuous speed stat, [Turn economy](STATS.md#turn-economy--1-action--1-turn)), drop tables, spawn weights —
-   alongside the balance pass, once a playable power curve exists.
+
+**No creature's HP, damage, armor or XP is authored, so none of it is on this list.** Every one of those
+is `mlvl(depth)` through an [archetype multiplier](#the-archetype-multipliers)
+([Statblocks](#statblocks--what-an-mlvl-buys)) — tuning them means moving a multiplier, not filling a
+table. What is genuinely per-creature, and outstanding:
+
+1. **Spawn weights** — how often each creature wins its slot. [GENERATION.md](GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide)
+   fixes how a creature is *chosen*; this is the roster's own number. *(Pack sizes are **not** here —
+   they are a property of the [behaviour archetype](#the-archetype-multipliers).)*
+2. **Drop tables**, alongside [LOOT.md's](LOOT.md#deferred--what-the-balance-pass-decides) drop volume.
+3. **Action cadence** per creature — normal / innately hasted / slowed, there being no continuous speed
+   stat ([Turn economy](STATS.md#turn-economy--1-action--1-turn)).
+4. **The per-creature special-action roster** — *which* bolt a Caster casts, *which* drain a Drainer
+   uses. Data rather than design; the archetype tag is what the AI reads ([AI.md](AI.md#deferred)).
 
 ---
 
 ## Sprite-role map (tile bindings)
 
 Binds each [The roster](#the-roster-by-dawnlike-family) creature to a DawnLike **sprite** — the *tile* half of the
-dual `tile + glyph` record ([Art & tileset](PLAN.md#art--tileset)). Because content is **DawnLike-driven**, families ≈ sheets,
+dual `tile + glyph` record ([Display modes](UI.md#display-modes--tile--classic-glyph)). Because content is **DawnLike-driven**, families ≈ sheets,
 so the roster is a natural 1:1 for the cast.
 
 > **This pass is landed, per sprite, and every mob is `as-is`.** The bindings are stamped into
@@ -750,7 +761,7 @@ roster rows to say what a stage already says.
 ### Modifications & adjustments (the non–as-is cases)
 
 Everything that isn't a clean 1:1, and the fix (preferred order **as-is → recolor → edit →
-substitute**, [Art & tileset](PLAN.md#art--tileset)):
+substitute**, [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)):
 
 | Case | Why it's not 1:1 | Adjustment |
 |------|------------------|-----------|
@@ -769,7 +780,7 @@ substitute**, [Art & tileset](PLAN.md#art--tileset)):
 ### Notes
 
 - **Two halves, one record.** These tile bindings pair with an **ASCII glyph + palette color** for
-  the optional classic-glyph mode ([Art & tileset](PLAN.md#art--tileset)) — assigned in **[Glyph bindings](#glyph-bindings-the-ascii-half)** below.
+  the optional classic-glyph mode ([Display modes](UI.md#display-modes--tile--classic-glyph)) — assigned in **[Glyph bindings](#glyph-bindings-the-ascii-half)** below.
 - **Platino easter-egg (license term) — placed.** `Reptile_platino_0/1` is bound `as-is` and ships in
   the atlas unconditionally; its **hiding place is the Balor**, gated on naming your character
   `Platino` ([The Platino easter egg](DAWNLIKE.md#the-platino-easter-egg--name-yourself-platino-and-the-balor-wears-his-skin)).
@@ -780,7 +791,7 @@ substitute**, [Art & tileset](PLAN.md#art--tileset)):
 
 ### Glyph bindings (the ASCII half)
 
-The companion to [Sheet bindings](#sheet-bindings-by-family) for the optional **classic-glyph mode** ([Art & tileset](PLAN.md#art--tileset); the bundled DawnLike
+The companion to [Sheet bindings](#sheet-bindings-by-family) for the optional **classic-glyph mode** ([Display modes](UI.md#display-modes--tile--classic-glyph); the bundled DawnLike
 monospace fonts back it — [GUI & fonts](DAWNLIKE.md#gui--fonts)). Lineage-faithful (Umoria/Angband):
 **case = size/rank** (`d` young dragon vs `D` great dragon), and **color disambiguates** creatures
 that share a glyph — drawn from the **same DawnBringer 16 palette** as the tiles, so both render
@@ -885,6 +896,6 @@ modes stay consistent. First pass; glyphs/colors are tunable.
 
 ## References
 - [COMBAT.md](COMBAT.md) — the shared combat vocabulary (damage types, statuses, saves, archetypes) this roster is tagged in
-- [PLAN.md](PLAN.md) — project plan & design philosophy
+- [VISION.md](VISION.md) — the design philosophy this roster is drawn under · [PLAN.md](PLAN.md) — the build sequence
 - [DAWNLIKE.md](DAWNLIKE.md) — tileset inventory & the creature families this draws on
 - [The Moria Manual](https://gmoria.nongnu.org/moria.html) — Umoria lineage reference

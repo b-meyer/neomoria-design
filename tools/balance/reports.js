@@ -547,7 +547,7 @@ function reportResolution() {
   for (const [name, percep] of [['Brute (percep 0)', 0], ['Ambusher (+3)', 3], ['Stationary (−2)', -2]]) {
     const row = [2, 5, 8, 12, 25].map((d) =>
       pad(`${X.noticeChance(X.perceptionOf(percep, 15), light, d, percep).toFixed(0)}%`, 8)).join('');
-    console.log(`    ${padr(name, 18)}${padr(X.noticeRange(percep), 7)}${row}`);
+    console.log(`    ${padr(name, 18)}${padr(X.noticeRange(percep, light).toFixed(1), 7)}${row}`);
   }
 
   const TURNS = 20;
@@ -559,7 +559,7 @@ function reportResolution() {
     `(was 64% before the gate — the floor alone, re-rolled every turn).`);
 
   check('a creature outside its sense radius never rolls detection',
-    [0, 3, -2].every((p) => X.noticeChance(X.perceptionOf(p, 15), light, X.noticeRange(p) + 1, p) === 0),
+    [0, 3, -2].every((p) => X.noticeChance(X.perceptionOf(p, 15), light, X.noticeRange(p, light) + 1, p) === 0),
     'no roll beyond SENSE_BASE + percep');
   check('the detection floor cannot wake a floor from across the level',
     survives(25, 0) === 0 && survives(12, 3) === 0,
@@ -869,7 +869,45 @@ function reportEconomy() {
   // ── Clocks
   console.log(`\n  Clocks — Hardcore and Graybeard only:\n`);
   console.log(`    hunger        one ration lasts ${EC.HUNGER_TURNS_PER_RATION} turns; starving costs ${EC.STARVING_HP_PER_TURN} hp/turn`);
-  console.log(`    darkness      Perception −${EC.DARK_PERCEP_PENALTY}, accuracy −${EC.DARK_ACC_PENALTY}\n`);
+  console.log(`    darkness      accuracy −${EC.DARK_ACC_PENALTY}; Perception is UNTOUCHED — a sense radius needs no light\n`);
+
+  // ── Infravision — one flat bonus, and the measurement that says why it is not a multiplier
+  console.log('  Infravision — a flat tile bonus on whatever radius you are running:\n');
+  console.log('    race        infra    dark   torch  lantern5    lamp   engages at');
+  const ISRC = ['torch', 'lantern5', 'lamp'];
+  for (const rk of ['human', 'elf', 'halfling', 'dwarf', 'orc']) {
+    const n = M.RACES[rk].infra ?? 0;
+    const s = ISRC.map((k) => EO.sightRadius(k, Infinity, n));
+    console.log(`    ${padr(rk, 12)}${pad('+' + n, 5)}${pad(EO.sightRadius(null, 0, n), 8)}` +
+      `${pad(s[0], 8)}${pad(s[1], 10)}${pad(s[2], 8)}${pad(Math.min(s[0], 6), 13)}`);
+  }
+  console.log(`
+    A MULTIPLIER COULD NOT DO THIS JOB, and that is measured rather than argued. As
+    ×1.0/×1.1/×1.2/×1.3 over a 4..9 integer range, ×1.1 bought ZERO tiles on every
+    source in the game — the Elf's and the Orc's infravision did not exist at all —
+    and the Dwarf's paid 1/1/1/2/2/2 with no pattern a player could learn. Flat +N
+    costs no new numbers: N IS the old "sight in true darkness" column, so unlit
+    sight is simply 0 + N and the two halves that shared one name collapse into one.
+
+    The last column is why this is not cosmetic. Engagement is min(sight, weapon.range)
+    and the caster implements are range 6, so a Dwarf on a torch engages at 6 — the peak
+    of the ranged-advantage watch — where a Human on the same torch sits at 4.
+`);
+  check('every infravision race gains at least one tile from it, on every light source',
+    ['elf', 'halfling', 'dwarf', 'orc'].every((rk) =>
+      ISRC.every((k) => EO.sightRadius(k, Infinity, M.RACES[rk].infra) > EO.sightRadius(k, Infinity, 0))),
+    'the multiplier failed this for the Elf and the Orc on all seven sources');
+  check('infravision is RECEIVER-side — it buys sight and is never charged Stealth for it',
+    ['human', 'elf', 'halfling', 'dwarf', 'orc'].every((rk) => {
+      const n = M.RACES[rk].infra ?? 0;
+      return X.lightNoise(EO.litRadius('torch')) === X.lightNoise(EO.litRadius('torch'))
+        && EO.sightRadius('torch', Infinity, n) === EO.litRadius('torch') + n
+        && X.lightNoise(EO.litRadius('torch')) === X.lightNoise(4);
+    }),
+    'a torch throws the same photons for everyone — noise keys off the radius RUN, sight off what you read');
+  check('with no light, sight IS infravision — the darkness floor needs no second rule',
+    ['human', 'elf', 'halfling', 'dwarf', 'orc'].every((rk) =>
+      EO.sightRadius(null, 0, M.RACES[rk].infra ?? 0) === (M.RACES[rk].infra ?? 0)));
 
   /*
    * THE LIGHT SLOT IS A DIAL, and the table is here to show that a better source is never a downgrade

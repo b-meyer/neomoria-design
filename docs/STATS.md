@@ -324,21 +324,18 @@ Five **combat** stats (STR/DEX/CON/INT/WIS), each with an **active** (offense/ut
   [growth budget](RACES-CLASSES.md#stat-growth--the-matrix). Two consequences are worth stating because
   they are *not* free:
 
-  - **Both orderings are now genuine, and neither has a tie in it.** They used to read
-    `Mage = Priest` on Stamina and `Rogue = Warrior` on Mana, with a footnote explaining that `=` meant
-    *no gear contribution* rather than equal numbers: those four classes invested in neither feeding
-    stat, the term floored at zero, and the `/lvl` rate was the whole pool. With the rates deleted and
-    the matrix dense, every class has a real term in every pool, so all six order honestly.
+  - **Both orderings are strict, and neither carries a tie.** That is what the matrix's **density**
+    buys: a Warrior's row holds a little INT/WIS and a Mage's a little DEX, so every class has a real
+    term in every pool and all six order honestly rather than bunching at zero.
 
-    > **Priest > Mage on Stamina is the direction this doc's own prose already wanted.** It said the
-    > Priest's rate "is the only reason the Priest gets around a floor faster than the class that owns
-    > a teleport" — a claim the ordering table then contradicted with a tie. The matrix settles it:
-    > the Priest spends 18 growth on DEX to the Mage's 10.
+    > **Priest > Mage on Stamina is what the roster's prose requires.** The Priest's Stamina is "the
+    > only reason the Priest gets around a floor faster than the class that owns a teleport"
+    > ([Classes](RACES-CLASSES.md#classes)), and the matrix delivers it: the Priest spends 18 growth
+    > on DEX to the Mage's 10.
     >
-    > **These four cells are also no longer the least race-sensitive numbers in the design.** Race
-    > reaches them now, because it scales the growth column that feeds them
+    > **These four cells are race-sensitive**, because race scales the growth column that feeds them
     > ([Races](RACES-CLASSES.md#races)) — a Dwarf Warrior's Mana genuinely differs from an Elf
-    > Warrior's, where before every race landed on the same number.
+    > Warrior's.
   - **The Ranger sits *above* the Warrior on Stamina, and the stat term is what puts it there.**
     Stamina double-weights DEX, the Ranger holds DEX as its primary, and its growth column spends 55
     points there — so the Ranger collects on the full-weight side of the term while the Warrior's 58
@@ -346,7 +343,7 @@ Five **combat** stats (STR/DEX/CON/INT/WIS), each with an **active** (offense/ut
     **A DEX-first class having the deepest rhythm resource is the intent**, not an accident of tuning:
     Stamina funds martial actives and running, and those are the things a Rogue and a Ranger do most.
     `K_SP` cannot reorder it in either direction, because it multiplies the side the DEX classes
-    already lead — and there is no longer a Warrior `SP/lvl` rate to trade against it.
+    already lead — and there is no Warrior `SP/lvl` rate to trade against it.
 
     > **Pool depth and "who covers ground" are the different questions this doc already separates.** A
     > deeper Stamina pool does not make the Warrior the class that gets around: nearly every ability it
@@ -396,7 +393,13 @@ The two skills that gate the pre-combat loop. Both come from the **race×class m
 race sets a baseline lean, class sets the growth.
 
 - **Stealth** — whether/when monsters notice you and how close you get. Enables avoiding
-  fights and the Rogue **sneak attack**. Reduced by heavy armor weight (ties to [Defense](#defense--armor-vs-evasion-and-the-stealth-cost-of-weight)).
+  fights and the Rogue **sneak attack**. Reduced by heavy armor weight (ties to [Defense](#defense--armor-vs-evasion-and-the-stealth-cost-of-weight))
+  and by the light radius you choose to run.
+  **It does both halves of detection, and there is no separate noise stat.** The score decides how
+  likely a creature is to notice you, and its **low end — being loud — widens how far away one is
+  allowed to try** ([Detection](RESOLUTION.md#detection--stealth-against-perception)). That is also the
+  whole of being *heard*: a creature that lost you re-rolls the same contest while it searches, so
+  breaking contact is something a quiet build does and a plate build cannot.
 - **Perception** — a **sense radius in tiles**, `SENSE_BASE + Perception`
   ([Constants](RESOLUTION.md#constants)), inside which you know a creature is there each turn: traps,
   secret doors, hidden/invisible/ambushing monsters (mimics, gargoyles), and item awareness. This is
@@ -545,7 +548,7 @@ the most part, 1 action = 1 turn."
   [Encumbrance](RESOLUTION.md#encumbrance-and-the-two-summon-caps).
 
 **Running is not tempo either** — a **sprint** is still 1 tile/turn; it just costs SP **per
-sprint** ([Resources](#resources--three-first-class-pools), [Quality-of-life features](PLAN.md#quality-of-life-features)), never granting extra actions.
+sprint** ([Resources](#resources--three-first-class-pools), [The quality-of-life set](UI.md#the-quality-of-life-set--what-separates-this-from-a-port)), never granting extra actions.
 
 ---
 
@@ -613,17 +616,18 @@ of the [growth matrix](RACES-CLASSES.md#stat-growth--the-matrix).
 ---
 
 ## Next steps
-1. Fill the **race×class matrix** with concrete modifier values (stat mods, HP/MP/SP growth,
-   Stealth/Perception baselines, intrinsics).
-2. ~~Define each class's **ability list** (the Stamina/Mana buttons)~~ — **done.** All six kits are
-   authored to 15 slots with an explicit cost and gate per ability ([ABILITIES.md](ABILITIES.md)); only
-   the magnitudes are outstanding, in each class's own damage/cost pass.
-3. Spec the **weapon-type table** (dice, accuracy, crit, hands, range, scaling — the accuracy↔variance axis, [Combat & damage pipeline](#combat--damage-pipeline)/EQUIPMENT [Damage profile](EQUIPMENT.md#damage-profile--accuracy-vs-variance)) and **armor table** (Armor value +
-   weight) — bridges to the item design and the DawnLike item sheets.
-4. Lock the **turn model** (1 action = 1 turn; Haste/Slow the only exceptions) with the tech design.
+
+The structural work this doc was waiting on is done. What is left is one balance-pass entry:
+
+- **Magnitudes.** The per-race stat mods, the per-class growth columns and the coefficient values every
+  formula here multiplies by are all `†` and belong to
+  [the balance pass](PLAN.md#phase-2--the-slice-biomes-12-and-the-balance-pass). The **shapes** are
+  fixed — the [growth matrix](RACES-CLASSES.md#stat-growth--the-matrix) is authored and its rows sum
+  exactly, and a pool [is its stat term](#resources--three-first-class-pools) with no rate left to tune
+  against it.
 
 ## References
 - [COMBAT.md](COMBAT.md) — the shared combat vocabulary (damage types, statuses, saves) these systems hook into
 - [MOBS.md](MOBS.md) — the monster roster tagged in that vocabulary
 - [RACES-CLASSES.md](RACES-CLASSES.md) — the locked 5-race / 6-class roster
-- [PLAN.md](PLAN.md) — project plan
+- [VISION.md](VISION.md) — the design philosophy · [PLAN.md](PLAN.md) — the build sequence

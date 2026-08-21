@@ -85,7 +85,7 @@ hiding place is documented in
 | `dawnlike/named/` | 5,350 upstream sprites, **pixel-for-pixel as DragonDePlatino drew them**. Only the *filenames* are ours — split one sprite per PNG and renamed into a greppable scheme by `rename.js` | no |
 | `dawnlike/font/` | `SDS_6x6.ttf`, `SDS_8x8.ttf` — the bitmap fonts from the same distribution's `GUI/` folder, unmodified | no |
 | `dawnlike/generated/` | 415 derivative sprites: **290** palette-swapped material tiers, **31** hand pixel-edits, **94** ASCII glyph tiles rasterized from the SDS fonts | derivative |
-| `dawnlike/packed/` | The same pixels rearranged for a game engine: four 16×16-cell sheets holding all **3,716** shipping sprites, plus `index.json`. No sprite is altered — `packsheets.js` remaps each one onto a shared 17-entry DawnBringer palette and blits it, so a packed cell is pixel-identical to its source | derivative (arrangement only) |
+| `dawnlike/packed/` | The same pixels rearranged for a game engine: six 16×16-cell sheets holding all **4,208** shipping sprites, plus `index.json`. No sprite is altered — `packsheets.js` remaps each one onto a shared 17-entry DawnBringer palette and blits it, so a packed cell is pixel-identical to its source | derivative (arrangement only) |
 | `dawnlike/image_names.tsv` | Tommy Ettinger's grid reference from DawnLikeAtlas: which sprite name sits at which sheet cell. `rename.js` reads it to build `named/`. Included for provenance, unmodified — **not our work**, though it is substantively a factual index of generic Angband/NetHack vocabulary rather than authored expression | no |
 | `dawnlike/manifest.csv`, `recolor-spec.tsv`, `*.js` | The ledger and the tools — which sprite plays which role, and how each derivative is produced | ours |
 

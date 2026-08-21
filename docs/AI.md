@@ -36,7 +36,7 @@ DORMANT  ──notices you──▶  HUNTING  ──loses you for AWARE_MEMORY t
 |---|---|
 | **Dormant** | Nothing, or an idle wander at `WANDER_CHANCE`. Rolls [detection](RESOLUTION.md#detection--stealth-against-perception) once per turn — but **only while you are inside its sense radius**; further out it does not roll at all |
 | **Hunting** | Knows where you are. Runs the [decision procedure](#the-decision-procedure) |
-| **Searching** | Lost you. Moves to your **last known position**, then wanders near it for `SEARCH_PATIENCE` turns |
+| **Searching** | Lost you. Moves to your **last known position**, re-rolling [detection](RESOLUTION.md#detection--stealth-against-perception) each turn — a win refreshes that position to where you actually are — then wanders near it for `SEARCH_PATIENCE` turns |
 
 ```
 spawn_dormant(depth) = DORMANT_SHALLOW + (DORMANT_DEEP − DORMANT_SHALLOW) · (depth−1)/(DEPTH_MAX−1)
@@ -78,6 +78,14 @@ creature simply stops animating ([*Asleep* costs no art at all](COMBAT.md#asleep
 > looking in the wrong place ([Rogue](ABILITIES.md#rogue--stealth-burst--escape)). The **last known
 > position** is the whole mechanism — a creature searches where you *were*, which is what makes moving
 > after you break contact matter.
+>
+> **What decides whether moving is *enough* is the same detection contest that noticed you in the first
+> place**, re-rolled each turn against your current position
+> ([Detection](RESOLUTION.md#detection--stealth-against-perception)). **There is no separate noise
+> model, and there is no room for one:** loudness is the low end of `stealth(p)`, armor weight and light
+> radius already feed it, and being loud widens the *reach* at which that contest runs. So a plate
+> Warrior with a lantern up cannot break contact by turning a corner, and a cloth Rogue running dark
+> keeps the creature looking at empty floor — out of one score, not two systems.
 
 ---
 
@@ -150,7 +158,7 @@ FLEE_THRESHOLD = 0.20 †     // only for archetypes that flee at all
 
 **Only the Thief flees on damage, and only the *feared* status makes anything else run.** This is a
 deliberate narrowing of a genre default, and the reason is
-[a stated design pressure rather than taste](PLAN.md#quality-of-life-features): **on a phone, fewer taps
+[a stated design pressure rather than taste](UI.md#the-quality-of-life-set--what-separates-this-from-a-port): **on a phone, fewer taps
 is a core design pressure**. A monster that flees at 20% health converts every won fight into a chase —
 several extra taps, at the least interesting moment of the fight, on the smallest screen we target.
 
@@ -277,10 +285,10 @@ decided:
   bolt or drain each of the 476 creatures carries is a content pass, and it is data
   ([MonsterDef](TECH.md#project-layout)) rather than design. The archetype tag is what the AI reads.
 - **The Balor's script** — the one Boss/Unique, and [deferred by nature](PLAN.md#open-questions--deferred-work).
-- **Whether `SEARCHING` should path to the last known position or to the *sound* of you.** A noise model
-  is parked, not designed: worn-armor weight already feeds detection
-  ([Detection](RESOLUTION.md#detection--stealth-against-perception)), and a second positional channel for it
-  is more than v1 needs.
+- **`REACH_PER_NOISE`** ([Detection](RESOLUTION.md#detection--stealth-against-perception)). The rule is
+  settled — a searching creature re-rolls the one detection contest each turn, and loudness widens the
+  reach at which it may — but *how much* a loud build gives away is a balance-pass number, and it is the
+  one that decides whether breaking contact in plate is hard or impossible.
 
 ## References
 - [COMBAT.md](COMBAT.md) — [the fourteen archetypes](COMBAT.md#behavior-archetypes) this doc animates, and [the summon rules](COMBAT.md#summons--companions)

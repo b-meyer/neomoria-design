@@ -124,7 +124,7 @@ hook to hang more on: the channel is what stops town recall being a panic button
 
 ## Food & the hunger clock (`Food`, `Flesh`)
 
-**Food always heals HP; the hunger clock is Hardcore-only** ([Quality-of-life features](PLAN.md#quality-of-life-features), [The clock / descent pressure](PROGRESSION.md#the-clock--descent-pressure)):
+**Food always heals HP; the hunger clock is Hardcore-only** ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard), [The clock / descent pressure](PROGRESSION.md#the-clock--descent-pressure)):
 - **Hardcore** — food **heals *and* satiates hunger**; ignore it and starvation looms.
 - **Casual** — **no hunger clock**; food is purely a **heal** item.
 
@@ -139,25 +139,28 @@ hook to hang more on: the channel is what stops town recall being a panic button
 ## Light & vision (`Light`)
 
 **Every light source lights a radius of tiles; a better source lights more.** Fuel is the
-**Hardcore-only** layer ([Quality-of-life features](PLAN.md#quality-of-life-features), [The clock / descent pressure](PROGRESSION.md#the-clock--descent-pressure)):
+**Hardcore-only** layer ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard), [The clock / descent pressure](PROGRESSION.md#the-clock--descent-pressure)):
 - **Casual** — light is **unlimited** (never burns out); sources differ only in **vision
   radius** (a wider radius is the upgrade). Nothing to manage.
 - **Hardcore** — light **burns down** and must be managed/refuelled; running dry means darkness
-  (wrecks Perception + to-hit). This is the light clock.
+  (costs to-hit; **Perception is untouched** — a sense radius needs no light, so you stay informed and
+  go blind). This is the light clock.
 
 **Three classes, split by fuel.** Radius follows from the class, and within the lantern class from
 its material tier ([Material tiers](EQUIPMENT.md#material-tiers--cosmetic-sprite-ladders)) — so the light slot has the same
 find-a-better-one progression as the rest of gear without needing its own ladder of item types.
 
-> **Race scales the radius, and covers you when it fails.** A carrier's **infravision** multiplies
-> whatever radius the source provides — the same torch reaches further for a Dwarf (×1.3) than for a
-> Human (×1.0) — and a race with infravision keeps a **small sight radius in true darkness** even with
-> no light at all ([Races](RACES-CLASSES.md#races)). That is what makes the Hardcore light clock land
-> differently by race: when a lantern runs dry, a Dwarf still sees three tiles where a Human sees
-> none. Seeing further never extends an **ability's** range ([Targeting, range & line of sight](COMBAT.md#targeting-range--line-of-sight)) — vision is a
-> gate, not a reach. **Balance-pass note:** because it is a multiplier, a better lantern is worth more
-> to a high-infravision race, so the light ladder and the race table compound; the fallback if that
-> compounds too hard is a flat `+N` tiles.
+> **Race adds tiles, and covers you when the light fails.** A carrier's **infravision** adds a flat
+> `+N` to whatever radius the source is running — the same torch shows 4 tiles to a Human and 7 to a
+> Dwarf ([Races](RACES-CLASSES.md#races)). **With no light it is your whole sight**, which is what makes the
+> Hardcore light clock land differently by race: when a lantern runs dry a Dwarf still sees three tiles
+> where a Human sees none. That is one mechanic, not two — the darkness floor is the bonus applied to
+> nothing.
+>
+> **It never touches Stealth.** The noise a light makes keys off the radius the *source* is running, so
+> a torch costs every race the same; infravision buys sight you are not charged for
+> ([Detection](RESOLUTION.md#detection--stealth-against-perception)). And seeing further never extends an
+> **ability's** range ([Targeting, range & line of sight](COMBAT.md#targeting-range--line-of-sight)) — vision is a gate, not a reach.
 
 | Item | Radius cap | Efficiency | Hardcore fuel behavior | Tiers |
 |------|:--:|:--:|------------------------|-------|
@@ -262,7 +265,7 @@ lantern tiers into decoration.
 > Rogue and the Ranger, which it cannot.
 
 **In Casual the radius ladder still applies and the fuel column does not** — a better source reveals
-more tiles, and nothing ever runs dry ([Quality-of-life features](PLAN.md#quality-of-life-features)).
+more tiles, and nothing ever runs dry ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard)).
 That is what keeps the light slot a real upgrade path in both modes while only one of them carries the
 attrition.
 

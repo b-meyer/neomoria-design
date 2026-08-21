@@ -1,7 +1,7 @@
 # Working in this repo
 
 Project knowledge for anyone — human or agent — editing Neomoria's design bible. See
-[README.md](README.md) for what the repo is and [`docs/PLAN.md`](docs/PLAN.md) for the design itself.
+[README.md](README.md) for what the repo is and [`docs/VISION.md`](docs/VISION.md) for the design's north star.
 
 ## What belongs here, and what does not
 
@@ -16,17 +16,43 @@ This repo is **decisions**: the design bible in `docs/`, and the art-binding led
   [the art rule](#all-the-art-is-committed-including-the-derived-art) below — it is not the obvious "no
   binaries in git", and tidying it away would break the point of the repo.
 
-## The house conventions are in PLAN.md — read them before editing any doc
+## The house conventions — read them before editing any doc
 
-The blockquotes at the top of [`docs/PLAN.md`](docs/PLAN.md) state them, and they bind every doc here. They are not restated in this file, because "state each fact in full only in its owning doc" is
-itself one of them. The three that get broken most often:
+**This file owns them.** They bind every doc in `docs/`, including edits made by other agents. The first
+three get broken most often:
 
 1. **No history in the prose.** Edit statements **in place**. Never append "(was X, now Y)",
-   "(LOCKED &lt;date&gt;)" or "(resolved &lt;date&gt;)". Git is the record of change.
-2. **Cross-references are name-anchor links, never numbered.** Headings carry no section numbers. If you
-   rename a heading, fix the links pointing at it — then run `node tools/check-links.js`.
-3. **Link, don't re-explain.** Each fact lives in full in one doc; everywhere else links to it. This
-   bible was de-duplicated once; do not reintroduce the duplicate paragraphs.
+   "(LOCKED &lt;date&gt;)" or "(resolved &lt;date&gt;)". Git is the record of change. No session logs and no
+   dated change-history anywhere in `docs/`.
+2. **Cross-references are name-anchor links, never numbered.** Point at a section with an anchor link to
+   its **name-slug** — same-doc `(#the-six-stats)` or cross-doc `(STATS.md#the-six-stats)` — never a bare
+   "section N". **Headings carry no leading section numbers**, so anchors are name-based and survive
+   reordering. If you add or rename a heading, fix the links pointing at it — then run
+   `node tools/check-links.js`.
+3. **Single source of truth — link, don't re-explain.** State each fact in full only in its owning
+   doc/section; everywhere else, link to it rather than repeating the reasoning. This bible was
+   de-duplicated once; do not reintroduce the duplicate paragraphs.
+4. **Each topic doc stands on its own** and is the single source of truth for its area.
+   [`docs/VISION.md`](docs/VISION.md) is the north star and indexes them;
+   [`docs/PLAN.md`](docs/PLAN.md) is the build sequence. Both **point at** the topic docs and never
+   restate them.
+5. **Every doc states current intent, not how it got there** — read any of them as "what is true now."
+6. **Don't revert settled decisions to older phrasing.** E.g. mobile backgrounding is **pause-only**
+   (not "resume exactly where you were"); stats and resource pools are **emergent** (no "max stats"
+   target, no numeric stat soft-cap); a pool **is** its stat term (no base, no floor, no per-class rate).
+   Change a decision by editing the statement in place, not by pasting back the old wording.
+
+### The two entry-point docs, and the difference between them
+
+- [`docs/VISION.md`](docs/VISION.md) — **what the game is and why**: the vision pillars, the Umoria
+  lineage and where we diverge, the three-repo split, and the index of the bible. Evergreen.
+- [`docs/PLAN.md`](docs/PLAN.md) — **the build sequence for the `neomoria` code repo**, in Phases 0–3,
+  each with a named exit criterion. It plans *the build*, not the design; design decisions land in the
+  topic doc that owns them.
+
+**Do not move design statements into PLAN.md**, and do not put build sequencing into a topic doc. A plan
+that also owns design facts becomes the thing every other doc links into, and then it can no longer be
+re-sequenced without breaking them — which is exactly what the split exists to prevent.
 
 ## Run the checks
 
@@ -48,7 +74,7 @@ node tools/balance/page.js      # the same run as a page — writes tools/balanc
 
 It is the executable mirror of every number in the bible — the scaling spine, combat resolution,
 statblocks, monster AI, loot, the equipment tables, ability magnitudes, the economy and the roster
-budgets — and it holds **225 assertions** across them. A tool, not game code, in the same sense as
+budgets — and it holds **228 assertions** across them. A tool, not game code, in the same sense as
 `dawnlike/scenes.js`. Pass a topic to run one report:
 `mlvl` · `xp` · `pools` · `resolution` · `statblock` · `balor` · `viewport` · `ai` · `equipment` ·
 `loot` · `abilities` · `economy` · `classes` · `biomes`. The last two are the **cross-system** ones —
@@ -117,6 +143,29 @@ changed a **rule** rather than a number — worth knowing before editing near an
   `SENSE_BASE + percep` tiles of knowing-something-is-there, with **no light and no noise**, and it
   never permits targeting. That separation is what makes a lightless build playable: every class
   senses further than a torch lights, so a dark character is *informed*, not blind.
+- **THERE IS ONE DETECTION SYSTEM, AND NOISE IS THE LOW END OF STEALTH.** Not a second channel with
+  its own radius and its own roll — `stealth(p)` already carries armor weight and light radius, and
+  *loudness is simply that score going negative*. Its one job is to **widen `reach`**, the gate at
+  which the single contest may run; everything about *whether* you are noticed stays in the contest.
+  A searching creature re-rolls that same contest, which is the entire mechanism for "it heard you".
+  **The asymmetry is load-bearing and was measured:** loudness widens the gate, quiet never narrows
+  it, because Stealth is already spent inside the contest via `DISTANCE_FALLOFF` and spending it on
+  the gate too counts it twice. Built symmetrically, a Rogue's reach fell to **1.8 tiles**, no roll
+  ran at six, and the light dial went dead at `+0pp` for the very kits it exists for. Do not add a
+  noise model, and do not let a high Stealth shrink the gate.
+- **INFRAVISION IS A FLAT +N TILES, AND IT ATE THE DARKNESS RADIUS.** As a `×1.0–×1.3` multiplier over
+  a 4–9 integer range it bought **zero tiles on every light source in the game** at `×1.1` — the Elf's
+  and the Orc's infravision did not exist — and the Dwarf's paid 1/1/1/2/2/2 with no learnable pattern.
+  Flat `+N` costs **no new numbers** (`N` *is* the old darkness column) and collapses the two mechanics
+  that shared the name: unlit sight is `0 + N`, so the Hardcore fuel-out floor falls out of the bonus
+  instead of being a second rule. **It is receiver-side and light noise is emitter-side** — a torch
+  costs every race the same 3.00 Stealth while showing a Dwarf 7 tiles and a Human 4, so infravision is
+  sight you are never charged for. Do not reintroduce a multiplier, and do not feed `sightRadius` into
+  `stealthOf`; an assertion guards each.
+- **DARKNESS DOES NOT TOUCH PERCEPTION.** `DARK_PERCEP_PENALTY` was 6 against a `SENSE_BASE` of 6 —
+  wired up it would have zeroed a Warrior's sense radius in the dark, contradicting "a sense radius …
+  needs no light". It survived because it was **printed and never consumed**, the third instance of
+  that bug class in this harness. Darkness costs **accuracy**; vision is what it takes.
 - **A light source is a DIAL, and its Stealth cost scales with the radius you run.** At a flat
   penalty per item every upgrade was strictly brighter and therefore strictly louder, so a build that
   wanted the dark would rather carry the *worst* light in the game — a broken ladder. `cap` + `eff`
@@ -383,8 +432,19 @@ README while still breaching the licence.
   review, and `grep`/`sed` skip it silently. A `'\0'` map-key separator works perfectly and still costs
   you reviewability.
 
-## Known open issue
+## The blank `flat` pieces — a guarded artifact, not an open issue
 
-`wall/blue` and `wall/orange` have a **fully blank `flat` peering piece** in all four lighting steps — an
-autotiling hole in two themes DUNGEON.md actively uses. `pit/chasm-*-center` and `tile/light-0` are blank
-*correctly*; these two are not.
+`wall/blue` and `wall/orange` have a **fully blank `flat` peering piece** in all four lighting steps —
+checked against the pixels, the only two of the twelve that do, and both Ruined Deeps themes.
+`pit/chasm-*-center` and `tile/light-0` are blank *correctly*; these two are not.
+
+**It cannot be reached, and that is guaranteed rather than hoped for.** A drawn wall is a closed loop, so
+every drawn cell has at least two drawn neighbours, and `|mask| ≤ 1` is **an assertion with no carve
+exempt** — backed by a no-nub post-pass that fills or clears any wall cell with fewer than two wall
+neighbours, run *after* connectivity so it cannot undo the repair
+([the rule](docs/GENERATION.md#two-placement-constraints-the-art-imposes)). So `flat` is never placed and
+the blank pixels never render. Do not "fix" the sprites; **do not weaken the assertion**, which is the
+only thing standing between them and a live theme. The one real consequence is that
+[the maze floor](docs/GENERATION.md#deferred--what-phase-0-and-the-balance-pass-decide) stays parked: it
+is the one carve that legitimately keeps 1-cell wall pillars, so it would need an exemption from the
+no-nub pass, which in turn would bar it from these two themes.

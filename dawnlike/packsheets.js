@@ -1,24 +1,24 @@
 #!/usr/bin/env node
 'use strict';
 /*
- * packsheets.js — pack the ship set into four tilesheets plus the name -> (sheet, cell) index.
+ * packsheets.js — pack the ship set into six tilesheets plus the name -> (sheet, cell) index.
  *
- * This is the pack step DAWNLIKE.md specifies ("The pack step — four sheets and an index"). It is the
+ * This is the pack step DAWNLIKE.md specifies ("The pack step — six sheets and an index"). It is the
  * cross-repo hand-off: the game repo consumes `packed/` and never reads named/ or generated/ directly.
  *
  *   node packsheets.js --dry   report the layout and every assertion, write nothing
- *   node packsheets.js         write packed/{terrain,mobs,items,glyphs}.png + packed/index.json
+ *   node packsheets.js         write packed/{terrain,mobs,items,effects,glyphs,gui}.png + index.json
  *
  * WHAT SHIPS is a manifest query, not a directory — `ships()` from spritebake.js resolves it across both
  * sprite directories. This tool adds no policy about what is in the game; it only decides where each
  * sprite lands.
  *
- * Four sheets, cut by CONTENT DOMAIN rather than by biome. The whole ship set is 3,716 tiles — a single
- * 1024x944 texture — so a per-biome cut saves nearly nothing while duplicating the ~470 wall/floor tiles
+ * Six sheets, cut by CONTENT DOMAIN rather than by biome. The whole ship set is 4,208 tiles — a single
+ * 1024x1104 texture — so a per-biome cut saves nearly nothing while duplicating the ~470 wall/floor tiles
  * that serve two or three biomes, and it would need a rule for the doors/stairs/traps/portals that the
- * biome ladder assigns to no biome at all. The four we do cut line up with how the renderer consumes
- * them: terrain feeds TileMap layers, mobs and items are entity sprites, and glyphs is the atlas the
- * ASCII toggle swaps to.
+ * biome ladder assigns to no biome at all. The six we do cut line up with how the renderer consumes
+ * them: terrain feeds TileMap layers, mobs and items are entity sprites, effects are transient overlays,
+ * gui is the interface atlas, and glyphs is the atlas the ASCII toggle swaps to.
  *
  * TWO CONSTRAINTS FAIL SILENTLY, and both are re-derived from the emitted index rather than trusted:
  *   - a sprite's animation frames must be HORIZONTALLY ADJACENT, so `animation_columns = 0` animates

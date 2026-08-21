@@ -223,7 +223,7 @@ keep that from breaking the XP curve or a mobile framerate:
   summoner dies** (and/or time out on a duration) — so a Summoner is a priority target: drop it
   and its swarm clears.
 - **All summons reuse existing DawnLike sprites** (beasts, bats, imps…) — no from-scratch art
-  ([Art & tileset](PLAN.md#art--tileset)).
+  ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)).
 - **One summon applies a status, and only one.** The Ranger's companion at **Greater Companion**
   (clvl 30) pounces to apply *rooted*, contested by **Reflex** like any other physical restraint
   ([Status effects & their saves](#status-effects--their-saves)). It fires on the beast's own timer, not a player action — the sole
@@ -482,4 +482,4 @@ information with it — no third treatment had to be invented.
 - [ABILITIES.md](ABILITIES.md) — class kits whose effects use these types/statuses/saves
 - [RACES-CLASSES.md](RACES-CLASSES.md) — race intrinsics (save leans, the Orc's flat typed mitigation — but no damage-type resistance)
 - [EQUIPMENT.md](EQUIPMENT.md) — the curse flag & Remove Curse; gear carries no resistances
-- [PLAN.md](PLAN.md) — project plan
+- [VISION.md](VISION.md) — the design philosophy · [PLAN.md](PLAN.md) — the build sequence

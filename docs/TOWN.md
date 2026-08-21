@@ -33,7 +33,7 @@ The surface level: shops, the altar, your **Home** (stash + bed), and the Waysto
 dungeon combat and no hunger/light clock pressure (those are dungeon concerns); the only ambient
 life is **flavor townsfolk** ([Utilities](#utilities)). You arrive here at character creation,
 via the **Waystone** (town ↔ deepest level, [Descent structure](PROGRESSION.md#descent-structure)), by climbing the
-DL1 up-stair, and — in **Casual** — on death (dive-loot dropped, stash + character kept, [Quality-of-life features](PLAN.md#quality-of-life-features) /
+DL1 up-stair, and — in **Casual** — on death (dive-loot dropped, stash + character kept, [Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard) /
 [Descent structure](PROGRESSION.md#descent-structure)).
 
 The between-dives loop the town exists to serve: **sell** what you looted → **buy/restock**
@@ -345,7 +345,7 @@ forever. Nothing about it is written to the save; the seed is enough to rebuild 
 ([Persistence & save format](TECH.md#persistence--save-format)).
 
 Built entirely from already-bound DawnLike terrain families — **no original art** and **no new
-binding** ([Art & tileset](PLAN.md#art--tileset)); the full list is [the town terrain package](#the-town-terrain-package--one-shell-six-kits) below. The village is
+binding** ([Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)); the full list is [the town terrain package](#the-town-terrain-package--one-shell-six-kits) below. The village is
 **bounded by woodland** — a belt of trees three deep on every side, which blocks as firmly as a wall — so
 you can't wander off the map; the **only way down is the dungeon entrance**.
 
@@ -479,7 +479,7 @@ they are in from the person behind the counter alone:
 - **Two ends — arrive left, descend right.** The street is bookended. The **left end is the arrival
   end**: the **Waystone anchor** and your **spawn point** — where you appear at **character
   creation**, on every **Waystone recall** (town ↔ deepest reached, 
-  [Descent structure](PROGRESSION.md#descent-structure)), when you **climb back up the DL1 up-stair**, and on **Casual respawn** ([Quality-of-life features](PLAN.md#quality-of-life-features)) — with your
+  [Descent structure](PROGRESSION.md#descent-structure)), when you **climb back up the DL1 up-stair**, and on **Casual respawn** ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard)) — with your
   **Home** (stash + bed, [Utilities](#utilities)) the **upper-left** door right beside it, so you land next to your stash
   and bed to drop loot and rest first. From there you walk the street past the shops and **descend at
   the far right end**, the **dungeon entrance** (the down-stair `>` into the Worked Upper Mines —
@@ -503,7 +503,7 @@ they are in from the person behind the counter alone:
 
 ### Navigation & entry (touch-first)
 - **Tap a storefront to enter** its full-screen shop screen (no keyboard "enter store N"); shop UIs
-  are thumb-reachable lists with item comparison ([Quality-of-life features](PLAN.md#quality-of-life-features), [HUD & screens](UI.md#hud--screens)).
+  are thumb-reachable lists with item comparison ([The quality-of-life set](UI.md#the-quality-of-life-set--what-separates-this-from-a-port), [HUD & screens](UI.md#hud--screens)).
 - **Tap-to-travel / auto-travel** walks the street the same as the dungeon ([Input model](UI.md#input-model));
   town has **no combat and no hunger/light clock** ([The town hub](#the-town-hub-dl-0)), so it's a pure services stop.
 - **Static flavor townsfolk** wander the street as harmless ambiance ([The roster](MOBS.md#the-roster-by-dawnlike-family)). The cast is
@@ -520,7 +520,7 @@ they are in from the person behind the counter alone:
 ## Mode interactions (Casual / Hardcore)
 
 - **Casual:** death returns you here with the current dive's loot dropped but **character + level
-  + stash kept** ([Quality-of-life features](PLAN.md#quality-of-life-features), [Descent structure](PROGRESSION.md#descent-structure)) — town is the respawn point and the stash is your
+  + stash kept** ([Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard), [Descent structure](PROGRESSION.md#descent-structure)) — town is the respawn point and the stash is your
   safety net.
 - **Hardcore:** death is permanent; town is simply the hub between dives, and the stash dies with
   the character.
@@ -553,7 +553,7 @@ they are in from the person behind the counter alone:
    | | Gap | State |
    |---|---|---|
    | 1 | ~~**Door numbers 1–6**~~ | **Closed.** The two SDS bitmap fonts are in the working space at `dawnlike/font/`, and `sdsfont.js` rasterizes them back to exact pixel grids (they are bitmaps in a TrueType wrapper — 128 font units per pixel, so sampling each cell centre is lossless). `edits.js` composites the `SDS_8x8` digits onto `Decor_sign-a`'s board as `sign/number-1` … `sign/number-6` ([One main street](#one-main-street-arrive-left--descend-right)). The signpost carries the number, **not** the door — the door has no flat field to put one on. Still a licence-attribution surface: the `.ttf` files are CC-BY like the sheets ([CREDITS.md](DAWNLIKE.md#plumbing)) |
-   | 2 | **The Waystone** | No bound art — the one item in the game with none ([The Waystone](CONSUMABLES.md#the-waystone--used-but-never-used-up)). `Rock` is the candidate |
+   | 2 | **The Waystone — twice** | No bound art at all, and it needs two picks: the **inventory icon** (`Rock` is the candidate) and the **town anchor** at the street's left end, which a 16×16 pebble cannot carry — a landmark wants a standing stone or monument ([The Waystone](CONSUMABLES.md#the-waystone--used-but-never-used-up)) |
    | 3 | **The Forge** | No anvil or forge sprite exists in DawnLike at all; substituted from `decor/sparks` + `decor/smoke` ([above](#the-town-terrain-package--one-shell-six-kits)) |
    | 4 | ~~**Six shop signs**~~ | **Closed — not needed.** A shop is identified by its **number** (the Umoria homage, [One main street](#one-main-street-arrive-left--descend-right)) and confirmed by its **decor kit** once you are inside ([six kits](#the-town-terrain-package--one-shell-six-kits)) — a trade-symbol sign on the street would be a third, redundant channel. It was never a gap in the art so much as a gap in the identification scheme, and the scheme does not have that slot. The nine bound `sign/*` stay available as ordinary street dressing |
    | 5 | ~~**Shopkeepers**~~ | **Closed.** Five shops, five distinct keepers, stamped and shipping ([Five shops, five keepers](#the-town-terrain-package--one-shell-six-kits)) |
@@ -581,7 +581,7 @@ they are in from the person behind the counter alone:
    *titles* are quest-leader names but whose *art* is generic (`arch-priest`, `grand-master`,
    `master-of-thieves`) survive on a rename; the eight whose art carries a specific identity do not —
    a rename cannot fix a fedora.
-6. **Shop UI** — the buy/sell/compare screens, thumb-reachable ([Quality-of-life features](PLAN.md#quality-of-life-features)).
+6. **Shop UI** — the buy/sell/compare screens, thumb-reachable ([The quality-of-life set](UI.md#the-quality-of-life-set--what-separates-this-from-a-port)).
 7. **Optional flavor:** a few holy consumables at the Temple.
 
 ## References
@@ -592,4 +592,4 @@ they are in from the person behind the counter alone:
 - [ABILITIES.md](ABILITIES.md) — Priest Remove Curse (temple uncurse alternative)
 - [PROGRESSION.md](PROGRESSION.md) — town hub, the Waystone, Casual/Hardcore death, stash persistence
 - [DAWNLIKE.md](DAWNLIKE.md) — `Money`/shop sprites, font-overlay shop numbers
-- [PLAN.md](PLAN.md) — project plan ([Quality-of-life features](PLAN.md#quality-of-life-features) QoL, [Open questions & deferred work](PLAN.md#open-questions--deferred-work)-B)
+- [PLAN.md](PLAN.md) — the build plan ([Open questions & deferred work](PLAN.md#open-questions--deferred-work)) · [Difficulty modes](PROGRESSION.md#difficulty-modes--casual-hardcore--graybeard)

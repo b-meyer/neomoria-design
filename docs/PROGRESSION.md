@@ -271,8 +271,8 @@ otherwise fails silently — a curve that looks plausible and puts the player tw
 ### What this spine does *not* settle
 
 - **Pool growth per level.** The `HP`/`MP`/`SP` formulas are [STATS.md's](STATS.md#resources--three-first-class-pools)
-  and their coefficients wait on one open decision about the *shape* of the stat term
-  ([Open questions & deferred work](PLAN.md#open-questions--deferred-work)).
+  and a pool **is** its stat term — no base, no floor, no per-class rate — so what is open is the
+  coefficient — a balance-pass value rather than a decision ([the balance pass](PLAN.md#phase-2--the-slice-biomes-12-and-the-balance-pass)).
 - **What an `mlvl` actually buys a monster** — HP, damage, to-hit, Armor, saves — is
   [Statblocks](MOBS.md#statblocks--what-an-mlvl-buys), denominated in this curve. `xp_award` above is
   the flat rate; the **per-archetype multiplier** on top of it lives there too, alongside the rule that
@@ -300,11 +300,40 @@ The full model — the three-way split, no permanent stat potions, and the *temp
 
 ---
 
+## Difficulty modes — Casual, Hardcore & Graybeard
+
+**Chosen at character creation, fixed for the run.** This is the authoritative statement of the split;
+every other doc's per-mode item or screen behaviour hangs off it.
+
+| Mode | Permadeath | Attrition clocks | Presentation |
+|---|---|---|---|
+| **Casual** | **No** — death drops the current dive's loot and returns you to town; character, level and stashed gear kept | **Neither.** Food heals only; light never runs out, a better source just reveals more tiles | Toggleable |
+| **Hardcore** | **Yes** — death ends the run. **The default and the "real" way to play** | **Both on.** Food heals *and* feeds; light burns down and must be refuelled | Toggleable |
+| **Graybeard** | Yes — inherits every Hardcore rule | Both on | **Classic-glyph locked on** for the run, no toggle back |
+
+- **Graybeard inherits every Hardcore rule**, so wherever a rule in any doc says "Hardcore" it also binds
+  Graybeard; it adds only the render lock. Since rendering is **visual-only**, Graybeard is **not
+  mechanically harder** than Hardcore — it is the old-school badge (play as the graybeards did, no tile
+  crutch), tracked as its own score/legacy distinction.
+- **Graybeard rides on the classic-glyph toggle**, which is a **secondary-priority goal** and the project's
+  explicit scope-reduction lever ([Display modes](UI.md#display-modes--tile--classic-glyph)). If that
+  toggle is deferred, **Graybeard defers with it.**
+- **All three modes win the same way** — killing the Balor ends the run as a victory
+  ([Saves, checkpoints & death](#saves-checkpoints--death)).
+
+Where the consequences land: death and checkpoint handling →
+[Saves, checkpoints & death](#saves-checkpoints--death); the two clocks →
+[The clock / descent pressure](#the-clock--descent-pressure); the per-mode item behaviour →
+[Food & the hunger clock](CONSUMABLES.md#food--the-hunger-clock-food-flesh) and
+[Light & vision](CONSUMABLES.md#light--vision-light); Casual's town respawn → [TOWN.md](TOWN.md).
+
+---
+
 ## Descent structure
 
 - **Stairs** down (and up) on each level; the classic `>` / `<`.
 - **Regenerating levels:** leaving a floor and returning generates a **fresh** layout,
-  monsters, and loot. No persistent state to sync — good for the web save format ([Technology](PLAN.md#technology)),
+  monsters, and loot. No persistent state to sync — good for the web save format ([Technology](TECH.md)),
   and it means you can't clear-and-stash; you can re-dive for another roll, but you can't
   farm a known-good floor in place.
 - **Trap-doors / shafts** can drop you down a level unexpectedly (fast, dangerous descent).
@@ -321,7 +350,7 @@ The full model — the three-way split, no permanent stat potions, and the *temp
 
 ### Saves, checkpoints & death
 
-One simple model, shared by all three modes (Casual / Hardcore / Graybeard — [Quality-of-life features](PLAN.md#quality-of-life-features)):
+One simple model, shared by all three modes (Casual / Hardcore / Graybeard — [Difficulty modes](#difficulty-modes--casual-hardcore--graybeard)):
 - **One checkpoint per character** — no multiple slots, no mid-level saving.
 - **Checkpoint on level entry.** Entering a level writes the checkpoint: your **character
   status + current depth + which stair you took to get here**, *not* the level layout. Because levels
@@ -341,17 +370,17 @@ One simple model, shared by all three modes (Casual / Hardcore / Graybeard — [
   is **not running** (process killed, relaunched, or a cold start), it **always** returns to
   **character select** and loads the checkpoint (current depth) into a **freshly generated** level —
   there is **no same-layout resume**. Only that the pause itself behaves cleanly is a **Phase-0
-  validation** ([Open questions & deferred work](PLAN.md#open-questions--deferred-work)-A / [Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)), not an open design decision.
+  validation** ([Phase 0](PLAN.md#phase-0--viability-gate--sim-skeleton) / [Phase 0 viability gate & open technical questions](TECH.md#phase-0-viability-gate--open-technical-questions)), not an open design decision.
 - **Death overwrites the checkpoint immediately** — a *resolved* death can't be reloaded away:
   - **Hardcore & Graybeard:** the checkpoint becomes **dead** — permadeath, run over. (Graybeard =
-    Hardcore rules + locked classic-glyph presentation, [Quality-of-life features](PLAN.md#quality-of-life-features) / [Art & tileset](PLAN.md#art--tileset); identical death handling.)
+    Hardcore rules + locked classic-glyph presentation, [Difficulty modes](#difficulty-modes--casual-hardcore--graybeard) / [Display modes](UI.md#display-modes--tile--classic-glyph); identical death handling.)
   - **Casual:** the checkpoint becomes **back in town**, with the current dive's loot dropped
-    (character + level kept) — the no-permadeath consequence ([Quality-of-life features](PLAN.md#quality-of-life-features)).
+    (character + level kept) — the no-permadeath consequence ([Difficulty modes](#difficulty-modes--casual-hardcore--graybeard)).
 - **Victory is terminal too — killing the Balor ends the run (win).** Reaching DL49+ and killing
   the **Balor** ([The roster](MOBS.md#the-roster-by-dawnlike-family)) ends the run as a **victory** (victory screen); the
   checkpoint resolves to **completed**, mirroring how death resolves it to dead/town. The Balor
   drops **nothing** (the run's over — [Drop sources](EQUIPMENT.md#drop-sources)); the run is recorded to
-  score/legacy ([Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)). All three difficulty modes win the same way.
+  score/legacy ([Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)). All three difficulty modes win the same way.
 - **Save-scum is intentionally tolerated (within limits).** A player who *senses* a lethal blow
   can quit before it resolves and reload — landing back at the current level's entry in a new
   layout, having **lost that level's progress**. Accepted trade: it's mostly a **casual game
@@ -367,18 +396,18 @@ One simple model, shared by all three modes (Casual / Hardcore / Graybeard — [
 
 No hard turn limit. Pressure is **soft and resource-based**, and both attrition clocks are
 **Hardcore-only** (and therefore also on in **Graybeard**, which inherits every Hardcore rule —
-[Quality-of-life features](PLAN.md#quality-of-life-features)):
+[Difficulty modes](#difficulty-modes--casual-hardcore--graybeard)):
 - **Hunger** (Hardcore/Graybeard) — food depletes over turns → starvation if ignored.
 - **Light fuel** (Hardcore/Graybeard) — light sources burn down and must be refuelled → darkness
-  (wrecks Perception and to-hit) if they run dry.
+  (costs to-hit; Perception is untouched — you stay informed and go blind) if they run dry.
 - **Casual** has **neither** clock. The per-mode item behavior (food heals-only vs heals-and-
   feeds; light unlimited vs fuelled) is the authority in [Food & the hunger clock](CONSUMABLES.md#food--the-hunger-clock-food-flesh)
-  (food) / [Light & vision](CONSUMABLES.md#light--vision-light) (light); the mode split itself is [Quality-of-life features](PLAN.md#quality-of-life-features).
+  (food) / [Light & vision](CONSUMABLES.md#light--vision-light) (light); the mode split itself is [Difficulty modes](#difficulty-modes--casual-hardcore--graybeard).
 
 So in **Casual** the only anti-grind pressure is **level regeneration** ([Descent structure](#descent-structure) — you can't farm a
 floor in place); **Hardcore** stacks the food/light "keep moving" squeeze on top; **Graybeard**
 adds nothing mechanical beyond Hardcore — its extra is the **locked classic-glyph presentation**
-([Art & tileset](PLAN.md#art--tileset)), a purist challenge, not a rules change.
+([Display modes](UI.md#display-modes--tile--classic-glyph)), a purist challenge, not a rules change.
 
 ---
 

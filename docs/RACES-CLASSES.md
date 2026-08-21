@@ -4,11 +4,11 @@ Starting the player-character design the same way we did mobs: **compare Umoria'
 what DawnLike depicts**, decide the cast, and design against the shared combat vocabulary in
 [COMBAT.md](COMBAT.md) — *not* the exact numbers yet.
 
-**Deferred** (per [Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge), [Open questions & deferred work](PLAN.md#open-questions--deferred-work)): per-race stat modifiers, per-class ability
+**Deferred** (per [Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge), [Open questions & deferred work](PLAN.md#open-questions--deferred-work)): per-race stat modifiers, per-class ability
 lists / spell schools, XP curves, and race×class restriction tables. This pass decides
 *which races and classes exist* and *what art backs them*.
 
-Per the not-1:1 stance ([Vision](PLAN.md#vision)–[Lineage](PLAN.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)): Umoria sets the *shape*, DawnLike offers the *art*, and
+Per the not-1:1 stance ([Vision](VISION.md#vision)–[Lineage](VISION.md#lineage--what-we-keep-from-umoria-and-where-we-diverge)): Umoria sets the *shape*, DawnLike offers the *art*, and
 we deviate where DawnLike gives us something better.
 
 ---
@@ -154,7 +154,8 @@ balance pass.
 is applied to the roll, so race is full value at clvl 1 and picking one visibly shifts your stats. A
 **growth mod** ([below](#stat-growth--the-matrix)) then scales the class's growth column, so the
 advantage widens across a run instead of washing out. Stealth/Perc are baseline leans (added to class
-growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gear-boosted —
+growth in [Classes](#classes)). Infra in **tiles added to your sight radius**, not Umoria's feet —
+the old 30/40/50 was a label nothing consumed. **CHR is creation-only** (not gear-boosted —
 [The six stats](STATS.md#the-six-stats)) and therefore appears in the creation table alone.
 
 > **Every axis here is budgeted, and the budgets are not the same size.** Sizing them by what each axis
@@ -197,10 +198,10 @@ growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gea
 | Race | STR | DEX | CON | INT | WIS | CHR | Σ | Infra | Stealth | Percep | Owns | Intrinsics |
 |------|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|---|------------|
 | **Human** | 0 | 0 | 0 | 0 | 0 | 0 | 0 | — | 0 | 0 | *all three, shallowly* | **Even-tempered** — **+1 to Fortitude, Reflex *and* Will**: no lean, and no hole either. **Fast learner** — **+X% XP** (levels quicker, felt most **early**; not an XP tax on anyone else, [Character leveling](PROGRESSION.md#character-leveling)) |
-| **Elf** | −5 | +2 | −3 | **+5** | +1 | 0 | 0 | 30 | +1 | +2 | **Will** | **See invisible.** **Fey-minded** — immune to magical **Sleep**, strong resist vs **charm / confusion / fear** (magnitudes → balance pass). The mind-defense race — but **magical blind, gaze-paralyze, and psychic *damage* still land** |
-| **Halfling** | −5 | **+5** | −3 | 0 | −2 | **+5** | 0 | 40 | **+3** | 0 | **Reflex** | **Lucky** — +Reflex saves. **Fortune** — the **quality roll** on drops leans richer ([The quality ladder](EQUIPMENT.md#the-quality-ladder)); luck expressed on loot rather than on a second save |
-| **Dwarf** | +3 | −2 | +2 | −3 | +2 | −2 | 0 | 50 | −2 | +1 | **Fortitude** | **Stout** — +Fortitude saves; the stonecunning eye for secret doors and stonework rides its Percep. **Armor-born** — worn-armor weight is exempt from the carry→Slowed threshold ([Turn economy](STATS.md#turn-economy--1-action--1-turn)), so it wears the heaviest armor unpenalized |
-| **Orc** | **+5** | 0 | +2 | −4 | **0** | −3 | 0 | 30 | −1 | −2 | *none — the control magnet* | **Thick hide** — flat 10% reduction vs all **typed (non-physical)** damage (the 9 elemental/magical types — [Damage types](COMBAT.md#damage-types); **physical hits full**); a flat mitigation layer, not a COMBAT resist tier. **Berserk** — **melee** damage scales with missing HP, up to +25% near death |
+| **Elf** | −5 | +2 | −3 | **+5** | +1 | 0 | 0 | **+1** | +1 | +2 | **Will** | **See invisible.** **Fey-minded** — immune to magical **Sleep**, strong resist vs **charm / confusion / fear** (magnitudes → balance pass). The mind-defense race — but **magical blind, gaze-paralyze, and psychic *damage* still land** |
+| **Halfling** | −5 | **+5** | −3 | 0 | −2 | **+5** | 0 | **+2** | **+3** | 0 | **Reflex** | **Lucky** — +Reflex saves. **Fortune** — the **quality roll** on drops leans richer ([The quality ladder](EQUIPMENT.md#the-quality-ladder)); luck expressed on loot rather than on a second save |
+| **Dwarf** | +3 | −2 | +2 | −3 | +2 | −2 | 0 | **+3** | −2 | +1 | **Fortitude** | **Stout** — +Fortitude saves; the stonecunning eye for secret doors and stonework rides its Percep. **Armor-born** — worn-armor weight is exempt from the carry→Slowed threshold ([Turn economy](STATS.md#turn-economy--1-action--1-turn)), so it wears the heaviest armor unpenalized |
+| **Orc** | **+5** | 0 | +2 | −4 | **0** | −3 | 0 | **+1** | −1 | −2 | *none — the control magnet* | **Thick hide** — flat 10% reduction vs all **typed (non-physical)** damage (the 9 elemental/magical types — [Damage types](COMBAT.md#damage-types); **physical hits full**); a flat mitigation layer, not a COMBAT resist tier. **Berserk** — **melee** damage scales with missing HP, up to +25% near death |
 | | | | | | | | | | **+1** | **+1** | | |
 
 **Per-race identity (rationale):**
@@ -256,10 +257,11 @@ growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gea
 > matter *more* as control density rises with depth. The Human is therefore balanced as a front-loaded
 > perk plus a back-loaded one, and tuning either in isolation will read wrong.
 
-> **Infravision is light affinity, not darkvision.** It does two things: it grants a **small sight
-> radius in true darkness**, and
-> it **multiplies the radius of any light source you carry** ([Light & vision](CONSUMABLES.md#light--vision-light)) — the same torch
-> reaches further for a Dwarf than for a Human.
+> **Infravision is light affinity, not darkvision — and it is exactly one number.** It adds a **flat
+> `+N` tiles to whatever radius you are running** ([Light & vision](CONSUMABLES.md#light--vision-light)): the same torch
+> shows 4 tiles to a Human and 7 to a Dwarf. **With no light at all it is the whole of your sight**, so
+> the darkness radius is not a second rule sitting beside the bonus — it is `0 + N`, the bonus applied
+> to nothing.
 >
 > **It is the *race* half of the dark build, sitting under the class half.**
 > [Perception](STATS.md#skills--stealth--perception-kept) tells you where things *are* without a light; infravision is what
@@ -268,16 +270,30 @@ growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gea
 > a materially better Rogue than a Human does, which is the intended shape: this is one of the axes
 > gear cannot reach, and race identity is supposed to live in exactly those.
 >
-> **The multiplier compounds with the [light dial](CONSUMABLES.md#a-light-source-is-a-dial-not-a-fixed-radius), and that is the point.**
-> A Dwarf running a lamp dimmed to 3 sees 3.9 tiles for the Stealth cost of 3 — it buys back part of
-> what dimming gave away, so the races that want to be dark are the races best at being dark.
+> **It was a multiplier, and the arithmetic killed that.** Over a 4–9 integer range, `×1.1` bought
+> **zero tiles on every light source in the game** — the Elf's and the Orc's infravision did not exist —
+> the Halfling's did nothing on a torch, and the Dwarf's paid 1/1/1/2/2/2 with no pattern a player could
+> learn. A multiplier over a handful of whole tiles cannot help but do that. Flat `+N` costs **no new
+> numbers**: `N` is the darkness column, and the two halves that used to share the name became one.
 >
-> | Race | Infra | Sight in true darkness | Light radius |
-> |---|:--:|:--:|:--:|
-> | **Human** | — | 0 | **×1.0** — the baseline |
-> | **Elf** · **Orc** | 30 | 1 tile | ×1.1 |
-> | **Halfling** | 40 | 2 tiles | ×1.2 |
-> | **Dwarf** | 50 | 3 tiles | ×1.3 |
+> **It is receiver-side, and the Stealth cost is emitter-side.** A Dwarf's torch throws exactly as many
+> photons as anyone else's — it is the Dwarf that reads them further. So light noise keys off the
+> **radius you run** and never off what you see ([Detection](RESOLUTION.md#detection--stealth-against-perception)):
+> a torch costs every race the same 3.00 Stealth while showing the Dwarf 7 tiles and the Human 4.
+> **Infravision is sight you are not charged for**, bounded at +3 and unreachable by gear — which is
+> exactly where race identity is supposed to live.
+>
+> | Race | Infravision | Sight in true darkness | On a torch (4) | On a lamp (9) |
+> |---|:--:|:--:|:--:|:--:|
+> | **Human** | — | 0 | 4 | 9 |
+> | **Elf** · **Orc** | **+1** | 1 tile | 5 | 10 |
+> | **Halfling** | **+2** | 2 tiles | 6 | 11 |
+> | **Dwarf** | **+3** | 3 tiles | 7 | 12 |
+>
+> **The torch column is not cosmetic.** Engagement is `min(sight, weapon.range)` and the caster
+> implements are range 6, so a Dwarf on a torch engages at **6** — the peak of the
+> [ranged-advantage watch](RESOLUTION.md#engagement-distance--the-dial-that-was-setting-melee-against-ranged) — where a
+> Human on the same torch sits at 4. Race moves you along that curve.
 >
 > Three properties this is designed around. It **matters in lit play**, not only in the dark, which is
 > what makes it worth having at all — classic darkvision is dead weight for anyone carrying a lamp. The
@@ -324,7 +340,7 @@ growth in [Classes](#classes)). Infra in feet. **CHR is creation-only** (not gea
 > Dwarf's dropped poison-**resist** / blind-immunity are **intentional, not gaps to fill** — **Stout**
 > gives it a strong Fortitude *save* vs poison, which is the answer the design wants; hard-countering a
 > whole damage type is a design
-> smell, so poison stays a universal save-and-antidote threat. Tracked in [Open questions & deferred work](PLAN.md#open-questions--deferred-work)-C.)*
+> smell, so poison stays a universal save-and-antidote threat.)*
 
 > **Anti-synergy is the point — and the balance pass's job is not to flatten it.** Every one of the 30
 > combos is legal ([Decisions](#decisions)), and the matrix deliberately makes some of them harder than others.
@@ -489,8 +505,8 @@ canonized as the **twelve builds** (light/offense · heavy/defense per class) in
 > therefore near-zero for both, which is why they sit at the bottom of the Stamina ordering. **The
 > Priest's 18 DEX against the Mage's 10 is the whole of the difference in how often either can run** —
 > and it is the only reason the Priest gets around a floor faster than the class that owns a teleport
-> ([Role budget](#role-budget--the-balancing-guide)). That ordering used to be written as a tie, which
-> contradicted this very sentence; the matrix settles it.
+> ([Role budget](#role-budget--the-balancing-guide)) — a strict ordering rather than a tie, and the
+> matrix is what settles it.
 
 #### Role budget — the balancing guide
 

@@ -6,7 +6,7 @@
  *
  *   node tools/check-links.js        exit 0 if clean, 1 with a report if not
  *
- * PLAN.md's house conventions require that cross-references be name-anchor links and that renaming a
+ * CLAUDE.md's house conventions require that cross-references be name-anchor links and that renaming a
  * section updates the links pointing at it — and then say the repo-wide check is cheap, so run it. This
  * is that check. It exists because anchors are the one convention that fails *silently*: a broken
  * `(FOO.md#bar)` still renders as a link and still looks right in a diff.

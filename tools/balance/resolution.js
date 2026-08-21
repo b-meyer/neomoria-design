@@ -44,6 +44,12 @@ const R = {
   // Perception is a SENSE RADIUS in tiles — STATS.md "Skills": "passive detection radius each turn …
   // this is your information economy". It was a crit coefficient and nothing else until now.
   SENSE_BASE: 6,
+  // NOISE IS THE LOUD END OF STEALTH, AND IT ONLY EVER WIDENS THE REACH — it never narrows it.
+  // Stealth is already spent inside the contest via DISTANCE_FALLOFF; letting a high score ALSO shrink
+  // the gate spends it twice and makes a quiet build flatly unreachable past a couple of tiles, which
+  // measured as the light dial going dead for the very kits it exists for. Only negative stealth moves
+  // the gate, so the guard keeps its floor and loudness keeps its consequence.
+  REACH_PER_NOISE: 0.25,
   // Carrying light costs Stealth IN PROPORTION TO THE RADIUS YOU ARE RUNNING, not a flat penalty:
   // a lamp turned up is a brighter beacon. 0.75/tile reproduces the old flat 3 at a torch's 4.
   LIGHT_NOISE_PER_RADIUS: 0.75,
@@ -143,10 +149,22 @@ const stealthOf = (stealthSkill, dexScore, armorWeight, litRadius = 0) =>
   - R.ARMOR_NOISE * armorWeight - lightNoise(litRadius);
 
 /**
- * A creature's own sense radius — the SAME radius the player has, read from the other side, which is
- * why the gate below costs no constant of its own.
+ * HOW FAR a creature can notice you — its own perception, WIDENED by however loud you are.
+ *
+ * This is NOT the player's senseRadius read from the other side. That symmetry was the bug: it made a
+ * plate-clad character in a lantern's glare undetectable at exactly the same distance as a Rogue
+ * running dark, and it left "hearing" with no mechanism, so it had to be bolted on as a second channel
+ * beside the contest. There is no second channel: NOISE IS NEGATIVE STEALTH, and widening this reach
+ * is the whole of what it does.
+ *
+ * The asymmetry is deliberate and was measured. Stealth is already spent inside the contest through
+ * DISTANCE_FALLOFF; letting a high score shrink the gate as well spends it twice, and the harness
+ * caught it immediately — at 0.25/point a Rogue's reach fell to 1.8 tiles, so no roll ran at 6 and
+ * "the light dial is a real decision for the light-armor kits" failed with every kit at +0pp. A guard
+ * against P_MIN compounding has to keep its floor; only the loud end may move it.
  */
-const noticeRange = (percepSkill) => Math.max(1, R.SENSE_BASE + percepSkill);
+const noticeRange = (percepSkill, stealth) =>
+  Math.max(1, R.SENSE_BASE + percepSkill + R.REACH_PER_NOISE * Math.max(0, -stealth));
 
 /**
  * THE RANGE GATE IS LOAD-BEARING, and it is what stops P_MIN waking the whole floor.
@@ -160,7 +178,7 @@ const noticeRange = (percepSkill) => Math.max(1, R.SENSE_BASE + percepSkill);
  * Bounding the RANGE rather than the FLOOR fixes it and leaves P_MIN's real job untouched.
  */
 const noticeChance = (perc, stealth, walkDistance, percepSkill = 0) =>
-  (walkDistance > noticeRange(percepSkill)
+  (walkDistance > noticeRange(percepSkill, stealth)
     ? 0
     : contest(perc - R.DISTANCE_FALLOFF * walkDistance, stealth));
 

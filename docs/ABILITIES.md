@@ -321,8 +321,8 @@ cost(tier, class, pool, clvl)   = max(1, round(COST[tier] · nominal_pool(…)))
 | **channel** | 0.10 †/turn | 3 | 14 | 9 | 13 |
 
 *(at clvl 30. `nominal_pool` reads the [growth matrix](RACES-CLASSES.md#stat-growth--the-matrix) through
-the pool formulas in [Resources](STATS.md#resources--three-first-class-pools) — it used to read a
-per-class `/lvl` rate, and those no longer exist.)*
+the pool formulas in [Resources](STATS.md#resources--three-first-class-pools) — a pool **is** its stat
+term, so there is no per-class `/lvl` rate for it to read.)*
 
 **Two properties are the whole reason cost is not a flat table**, and the first was found by the
 harness rather than by review:
@@ -916,7 +916,7 @@ Wounds in for attrition, or the weapon swap for the crossbow.
 > abilities, only the turn.
 
 > **Animal Companion (clvl 10) & Greater Companion (capstone, clvl 30) — detail.** One beast ally at a
-> time (a DawnLike Dog/Cat/beast sprite — no from-scratch art, [Art & tileset](PLAN.md#art--tileset)). It **follows and fights
+> time (a DawnLike Dog/Cat/beast sprite — no from-scratch art, [Art — DawnLike-derived only](DAWNLIKE.md#art--dawnlike-derived-only)). It **follows and fights
 > automatically** (targets the Ranger's foe / nearest enemy — no micromanagement, low tap-load on
 > mobile), follows through stairs, and **scales with Ranger level** so it stays relevant. If slain
 > it's gone but **resummonable on a cooldown** — forgiving, not run-ending. **Persistent means
@@ -1513,7 +1513,7 @@ passive-heavy kit when the band is in fact 3–4 across all six.
 | **Ranger** | 9 | 3 | 3 | **8** (Snares collapse) | 5 (companion needs no hotkey) | 3 | **Low, with one exception.** The beast needs no hotkey, **Marked Shot** folds Hunter's Mark into the rotation from clvl 18, and **Snares** puts both root deliveries under one thumb. The exception is **Cure Wounds** — the whole of a Defense 2, wanted the turn you are hurt rather than the turn you planned for it, and the one row the class would group if it had a second rung to group it with |
 | **Paladin** | 10 | 2 | 3 | **7** (oaths and hammers collapse) | 5 | 2 | **Low.** Two groups hand back three slots, so **Smite** and **Cleansing Light** — the clvl-2 identity row, and the only heal *and* only cleanse — both stay bound. The reserve is Consecrate and Rebuke, and both are stairs decisions: you know before a fight whether you are holding ground or facing undead |
 | **Mage** | 11 | 1 | 3 | **8** (Bolts and Conflagration collapse) | 5 | 3 | **High, but cheap.** Bolts settles the *element* question and Conflagration the *blast* one; what still changes is which of the remaining **shapes** it carries — and shape is a property of the floor, so it re-binds at the stairs rather than mid-fight. **Sleep** is the exception that isn't cheap: a hard disable is wanted when something dangerous closes, which is not a stairs decision |
-| **Priest** | 10 | 1 | **4** | **6** (Absolution, Wards and Radiance collapse) | 5 | 1 | **Lowest, and it used to be the highest.** Three groups and one supersession take the widest kit in the roster down to six buttons, so every rung of every line sits under the thumb and the sole reserve is **Turn Undead** — a spike against two families you can see coming. The reactive tools that made this the worst fit are a long-press away rather than a menu deep |
+| **Priest** | 10 | 1 | **4** | **6** (Absolution, Wards and Radiance collapse) | 5 | 1 | **Lowest, off the roster's highest active count.** Three groups and one supersession take the widest kit in the roster down to six buttons, so every rung of every line sits under the thumb and the sole reserve is **Turn Undead** — a spike against two families you can see coming. The reactive tools that made this the worst fit are a long-press away rather than a menu deep |
 
 **The ⤴ column is the only lever on the first one.** Every kit holds exactly **12 active-type rows** —
 the Priest 11, since it spends a fifteenth slot on a fourth passive — so `live actives = active rows −
